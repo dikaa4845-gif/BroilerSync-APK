@@ -1,0 +1,11 @@
+{
+  "appId": "com.barnofarm.broilersyncpro",
+  "appName": "BroilerSync Pro",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}
