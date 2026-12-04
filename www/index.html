@@ -8,13 +8,16 @@
     :root {
       --bg: #070d19;
       --panel: #0f172a;
+      --panel-2: #111b30;
       --field: #151e32;
       --field-border: #283548;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --btn-green: #10b981;
-      --btn-green-hover: #059669;
-      --btn-quick: #1e293b;
+      --green: #10b981;
+      --green-dark: #059669;
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
       --danger-bg: rgba(127, 29, 29, 0.35);
       --danger-border: rgba(248, 113, 113, 0.45);
       --danger-text: #fca5a5;
@@ -22,7 +25,7 @@
     * { box-sizing: border-box; pointer-events: auto; }
     body {
       margin: 0;
-      padding: 0 0 82px;
+      padding: 0 0 84px;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
@@ -30,15 +33,15 @@
       touch-action: manipulation;
     }
     .wrap {
-      max-width: 520px;
+      max-width: 540px;
       margin: 0 auto;
       padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 12px;
-      position: relative;
-      z-index: 5;
     }
+
+    /* ================= LOGIN SCREEN (UNCHANGED LAYOUT + RESET PASSWORD) ================= */
     .login-shell {
       background: var(--panel);
       border-radius: 20px;
@@ -80,26 +83,9 @@
       cursor: pointer;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
     }
-    .mascot-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .hero-title {
-      margin: 0;
-      font-size: 22px;
-      font-weight: 900;
-      letter-spacing: -0.3px;
-      color: #ffffff;
-    }
-    .hero-sub {
-      margin: 5px auto 0;
-      max-width: 340px;
-      font-size: 12px;
-      line-height: 1.45;
-      color: #d1fae5;
-    }
+    .mascot-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hero-title { margin: 0; font-size: 22px; font-weight: 900; letter-spacing: -0.3px; color: #fff; }
+    .hero-sub { margin: 5px auto 0; max-width: 340px; font-size: 12px; line-height: 1.45; color: #d1fae5; }
     .login-body { padding: 18px 16px 16px; }
     .sec-label {
       display: block;
@@ -110,12 +96,7 @@
       color: var(--muted);
       margin-bottom: 8px;
     }
-    .role-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
+    .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
     .role-btn {
       padding: 12px 10px;
       border-radius: 12px;
@@ -131,20 +112,20 @@
       gap: 6px;
     }
     .role-btn.active {
-      border-color: #10b981;
+      border-color: var(--green);
       background: rgba(16, 185, 129, 0.14);
-      color: #ffffff;
+      color: #fff;
       box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.25);
     }
-    .field-group { margin-bottom: 12px; }
+    .field-group { margin-bottom: 11px; }
     .field-group label {
       display: block;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
       letter-spacing: 0.4px;
       text-transform: uppercase;
-      color: #cbd5e1;
-      margin-bottom: 6px;
+      color: #94a3b8;
+      margin-bottom: 5px;
     }
     .req-star { color: #34d399; }
     input[type="text"],
@@ -154,14 +135,14 @@
     input[type="date"],
     select {
       width: 100%;
-      padding: 12px 13px;
+      padding: 11px 12px;
       border-radius: 11px;
       border: 1px solid var(--field-border);
       background: var(--field);
       color: var(--text);
       font-size: 14px;
     }
-    input:focus, select:focus { outline: none; border-color: #10b981; }
+    input:focus, select:focus { outline: none; border-color: var(--green); }
     .pin-row { display: flex; gap: 8px; align-items: stretch; }
     .pin-row input { flex: 1; min-width: 0; }
     .lihat-btn {
@@ -180,20 +161,20 @@
       padding: 13px 14px;
       border-radius: 12px;
       border: none;
-      background: var(--btn-green);
-      color: #ffffff;
+      background: var(--green);
+      color: #fff;
       font-size: 14px;
       font-weight: 800;
       cursor: pointer;
       margin-top: 4px;
     }
-    .btn-main-green:active { background: var(--btn-green-hover); }
+    .btn-main-green:active { background: var(--green-dark); }
     .btn-quick-login {
       width: 100%;
       padding: 12px 14px;
       border-radius: 12px;
       border: 1px solid #334155;
-      background: var(--btn-quick);
+      background: #1e293b;
       color: #e2e8f0;
       font-size: 13px;
       font-weight: 700;
@@ -203,6 +184,31 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+    }
+    .reset-link-row {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: #34d399;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 0;
+      text-decoration: underline;
+    }
+    .reset-box {
+      display: none;
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #0b1222;
+      border: 1px solid #334155;
     }
     .error-box {
       display: none;
@@ -229,84 +235,199 @@
       text-align: center;
       font-weight: 600;
     }
-    .security-foot {
-      margin-top: 13px;
-      text-align: center;
-      font-size: 11px;
-      color: var(--muted);
-    }
-    .app-footer-tag {
-      text-align: center;
-      font-size: 11px;
-      color: #64748b;
-      padding: 6px 0 4px;
-    }
+    .security-foot { margin-top: 12px; text-align: center; font-size: 11px; color: var(--muted); }
+    .app-footer-tag { text-align: center; font-size: 11px; color: #64748b; padding: 6px 0 4px; }
 
-    /* MAIN APP */
+    /* ================= MAIN HEADER (VIDEO STYLE) ================= */
     .hdr {
-      display: flex;
+      display: none;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       position: sticky;
       top: 0;
-      z-index: 40;
-      background: rgba(7, 13, 25, 0.95);
+      z-index: 45;
+      background: rgba(7, 13, 25, 0.96);
       backdrop-filter: blur(10px);
-      padding: 10px 14px;
+      padding: 10px 12px;
       border-bottom: 1px solid #1e293b;
     }
-    .hdr-left { display: flex; align-items: center; gap: 10px; }
+    .hdr-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
     .hdr-logo {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
       padding: 0;
-      border: 1.5px solid #f97316;
+      border: 1.5px solid #10b981;
       background: #090d16;
       overflow: hidden;
       cursor: pointer;
+      flex-shrink: 0;
     }
+    .ver-pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .hdr-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 8px #10b981; }
+    .profile-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px 4px 4px;
+      border-radius: 999px;
+      background: #151e32;
+      border: 1px solid #283548;
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .profile-chip-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #10b981;
+      color: #052e16;
+      font-size: 11px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .profile-chip-avatar img { width: 100%; height: 100%; object-fit: cover; display: none; }
+
+    /* ================= CARDS & METRICS (VIDEO STYLE) ================= */
     .card {
       background: var(--panel);
       border: 1px solid #1e293b;
       border-radius: 16px;
-      padding: 15px;
+      padding: 14px;
+    }
+    .hero-age-card {
+      background: linear-gradient(145deg, #0d1d2f 0%, #0f172a 65%, #111c33 100%);
+      border: 1px solid #1e3a5f;
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .clock-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .age-big { font-size: 26px; font-weight: 900; letter-spacing: -0.5px; margin: 2px 0 4px; color: #fff; }
+    .warn-banner {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .biomass-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid #1e293b;
     }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .kpi {
-      background: var(--field);
-      border: 1px solid var(--field-border);
-      border-radius: 12px;
-      padding: 10px;
+      background: var(--panel);
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 12px;
     }
-    .kpi-label { font-size: 11px; color: var(--muted); }
-    .kpi-val { font-size: 16px; font-weight: 800; margin-top: 3px; }
-    .kpi-sub { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
-    .pill {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      background: rgba(16, 185, 129, 0.16);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.35);
-    }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 18px;
-      height: 18px;
-      padding: 0 5px;
-      border-radius: 999px;
-      background: #10b981;
+    .kpi-label { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); }
+    .kpi-val { font-size: 19px; font-weight: 900; margin-top: 5px; letter-spacing: -0.3px; }
+    .kpi-sub { font-size: 11.5px; color: #94a3b8; margin-top: 3px; }
+    .val-green { color: #34d399; }
+    .val-cyan { color: #38bdf8; }
+    .val-amber { color: #fbbf24; }
+    .val-rose { color: #fb7185; }
+
+    .cta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .cta-green {
+      padding: 13px 10px;
+      border-radius: 13px;
+      border: none;
+      background: linear-gradient(135deg, #10b981, #059669);
       color: #fff;
-      font-size: 10px;
+      font-size: 13.5px;
       font-weight: 800;
+      cursor: pointer;
     }
+    .cta-dark {
+      padding: 13px 10px;
+      border-radius: 13px;
+      border: 1px solid #334155;
+      background: #151e32;
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* CURVE TABS */
+    .seg-tabs { display: inline-flex; gap: 6px; background: #0b1120; padding: 4px; border-radius: 10px; border: 1px solid #1e293b; }
+    .seg-btn {
+      padding: 6px 13px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .seg-btn.active { background: #10b981; color: #052e16; }
+    .curve-wrap {
+      margin-top: 10px;
+      background: #0b1120;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 10px 8px 6px;
+    }
+
+    /* RECENT LIST */
+    .recent-item {
+      padding: 10px 0;
+      border-bottom: 1px solid #1e293b;
+      font-size: 12.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .recent-item:last-child { border-bottom: none; padding-bottom: 2px; }
+
+    /* TABLE & BUTTONS */
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .btn-sm {
       padding: 7px 11px;
@@ -318,20 +439,59 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .btn-red { background: #450a0a; border-color: #7f1d1d; color: #fecaca; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #1e293b; }
-    th { color: var(--muted); font-size: 11px; }
-    ul.clean-list { list-style: none; padding: 0; margin: 6px 0 0; }
-    ul.clean-list li {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 0;
-      border-bottom: 1px solid #1e293b;
-      font-size: 13px;
+    .btn-amber { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
+    .btn-cyan { background: rgba(56, 189, 248, 0.15); border-color: rgba(56, 189, 248, 0.4); color: #7dd3fc; }
+    .btn-red { background: rgba(244, 63, 94, 0.16); border-color: rgba(244, 63, 94, 0.4); color: #fda4af; }
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 680px; }
+    th, td { text-align: left; padding: 9px 7px; border-bottom: 1px solid #1e293b; white-space: nowrap; }
+    th { color: var(--muted); font-size: 11px; background: #0b1120; position: sticky; top: 0; }
+    .pill-score {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
     }
+    .sc-good { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .sc-warn { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .sc-bad { background: rgba(244, 63, 94, 0.2); color: #fb7185; }
+
+    /* RAPEL INPUT TABLE */
+    .rapel-inp {
+      width: 68px !important;
+      padding: 7px 6px !important;
+      font-size: 12.5px !important;
+      text-align: center;
+    }
+    .rapel-note { width: 110px !important; padding: 7px 8px !important; font-size: 12px !important; }
+
+    /* HARVEST SIMULATOR */
+    .sim-card {
+      border-radius: 14px;
+      padding: 13px;
+      background: #0b1222;
+      border: 1px solid #1e293b;
+    }
+    .sim-card.green-tint { background: rgba(6, 78, 59, 0.25); border-color: rgba(16, 185, 129, 0.35); }
+    .sim-card.cyan-tint { background: rgba(12, 74, 110, 0.28); border-color: rgba(56, 189, 248, 0.35); }
+
+    /* PROFILE PHOTO */
+    .avatar-lg {
+      width: 74px;
+      height: 74px;
+      border-radius: 18px;
+      border: 2px solid #10b981;
+      background: #151e32;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .avatar-lg img { width: 100%; height: 100%; object-fit: cover; display: none; }
+
+    /* BOTTOM NAV (5 TABS LIKE VIDEO: Home, Input, Riwayat, Panen, Atur) */
     .nav-bar {
       position: fixed;
       bottom: 0;
@@ -343,24 +503,45 @@
       display: none;
       justify-content: center;
     }
-    .nav-inner {
-      width: 100%;
-      max-width: 520px;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-    }
+    .nav-inner { width: 100%; max-width: 540px; display: grid; grid-template-columns: repeat(5, 1fr); }
     .nav-btn {
       border: none;
       background: transparent;
       color: var(--muted);
-      padding: 10px 4px;
+      padding: 9px 4px 10px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
     }
     .nav-btn.active { color: #34d399; background: rgba(16, 185, 129, 0.08); }
     .tab-pane { display: none; }
     .tab-pane.active { display: flex; flex-direction: column; gap: 12px; }
+
+    /* MODAL */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(2, 6, 23, 0.82);
+      padding: 14px;
+      overflow-y: auto;
+      align-items: flex-start;
+      justify-content: center;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      margin: 16px auto;
+      background: var(--panel);
+      border: 1px solid #334155;
+      border-radius: 18px;
+      padding: 15px;
+    }
     .toast {
       display: none;
       position: fixed;
@@ -386,24 +567,34 @@
 <body>
   <div id="bsNotifToast" class="toast"></div>
 
-  <header id="mainHeader" class="hdr" style="display:none;">
+  <!-- HEADER DALAM APLIKASI (SESUAI VIDEO: NAMA KANDANG, VERSI, PERAN, ID, LIVE, PROFIL) -->
+  <header id="mainHeader" class="hdr">
     <div class="hdr-left">
-      <button type="button" id="hdrLogoBtn" class="hdr-logo" title="Info broilerku">
-        <img src="logo-broilerku.png" alt="Logo broilerku" class="mascot-img" />
+      <button type="button" id="hdrLogoBtn" class="hdr-logo" title="broilerku">
+        <img src="logo-broilerku.png" alt="Logo" class="mascot-img" />
       </button>
-      <div>
-        <div id="hdrFarmTitle" style="font-size:15px;font-weight:800;">broilerku</div>
-        <div id="hdrRoomMeta" style="font-size:11px;color:#94a3b8;">ID Kandang: -</div>
+      <div style="min-width:0;">
+        <div class="row" style="gap:6px;flex-wrap:nowrap;">
+          <span id="hdrFarmTitle" style="font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Kandang Baru</span>
+          <span class="ver-pill">v8.9</span>
+        </div>
+        <div id="hdrRoomMeta" style="font-size:11px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">-</div>
       </div>
     </div>
-    <div class="row">
-      <span id="hdrRoleBadge" class="pill">Pemilik / Bos</span>
-      <button type="button" id="hdrSignOutBtn" class="btn-red btn-sm">Keluar</button>
+    <div class="hdr-right">
+      <span class="live-pill"><span class="live-dot"></span>Live</span>
+      <button type="button" id="hdrProfileChip" class="profile-chip" title="Profil & Pengaturan">
+        <span class="profile-chip-avatar">
+          <img id="hdrAvatarImg" alt="Profil" />
+          <span id="hdrAvatarInitial">A</span>
+        </span>
+        <span id="hdrShortName">User</span>
+      </button>
     </div>
   </header>
 
   <main class="wrap">
-    <!-- LAYAR LOGIN DIPERTAHANKAN PERSIS SEPERTI TAMPILAN BROILERSYNC ONLINE + LOGO BROILERKU -->
+    <!-- ================= LAYAR LOGIN (KEAMANAN SEKARANG + RESET PASSWORD) ================= -->
     <section id="loginCard" class="login-shell">
       <div class="hero-banner">
         <div class="hero-badge">BROILERSYNC PRO v8.9</div>
@@ -419,28 +610,24 @@
       <div class="login-body">
         <span class="sec-label">MASUK SEBAGAI PERAN</span>
         <div class="role-grid">
-          <button type="button" id="roleOwnerBtn" class="role-btn active">
-            <span>Pemilik / Bos</span>
-          </button>
-          <button type="button" id="roleAbkBtn" class="role-btn">
-            <span>ABK Kandang</span>
-          </button>
+          <button type="button" id="roleOwnerBtn" class="role-btn active"><span>Pemilik / Bos</span></button>
+          <button type="button" id="roleAbkBtn" class="role-btn"><span>ABK Kandang</span></button>
         </div>
 
         <div class="field-group">
-          <label for="petugasNameInput">NAMA PETUGAS (OPSIONAL)</label>
-          <input type="text" id="petugasNameInput" placeholder="Contoh: Ari Andika / Budi ABK" />
+          <label for="petugasNameInput">NAMA PETUGAS / EMAIL AKUN <span class="req-star">*</span></label>
+          <input type="text" id="petugasNameInput" placeholder="Contoh: ari@gmail.com atau Ari Andika" />
         </div>
 
         <div class="field-group">
           <label for="roomIdInput">USERNAME / ID KANDANG <span class="req-star">*</span></label>
-          <input type="text" id="roomIdInput" placeholder="Contoh: kandangbaru01" />
+          <input type="text" id="roomIdInput" placeholder="Contoh: kandang1" />
         </div>
 
         <div class="field-group">
           <label for="ownerPinInput">PASSWORD / PIN PEMILIK (BOS) <span class="req-star">*</span></label>
           <div class="pin-row">
-            <input type="password" id="ownerPinInput" placeholder="Masukkan PIN Pemilik / Bos" />
+            <input type="password" id="ownerPinInput" placeholder="Masukkan Password / PIN" />
             <button type="button" id="toggleOwnerPinBtn" class="lihat-btn">Lihat</button>
           </div>
         </div>
@@ -456,213 +643,436 @@
         <button type="button" id="enterRoomBtn" class="btn-main-green">Masuk / Buat Ruang Kandang</button>
 
         <button type="button" id="quickLoginBtn" class="btn-quick-login">
-          <span id="quickLoginLabel">Masuk Cepat (Ari Andika • kandang1)</span>
+          <span id="quickLoginLabel">Masuk Cepat Biometrik (kandang1)</span>
         </button>
+
+        <div class="reset-link-row">
+          <span style="color:#64748b;">Lupa kata sandi akun?</span>
+          <button type="button" id="toggleResetBtn" class="link-btn">Reset Password</button>
+        </div>
+
+        <!-- PANEL RESET PASSWORD -->
+        <div id="resetPasswordBox" class="reset-box">
+          <div style="font-size:12px;font-weight:800;color:#e2e8f0;margin-bottom:6px;">Reset Password via Email</div>
+          <div style="font-size:11px;color:#94a3b8;margin-bottom:8px;">Masukkan email akun Firebase Anda untuk menerima tautan pengaturan ulang kata sandi.</div>
+          <div class="pin-row">
+            <input type="email" id="resetEmailInput" placeholder="nama@email.com" />
+            <button type="button" id="sendResetEmailBtn" class="btn-sm" style="background:#10b981;border-color:#10b981;color:#052e16;">Kirim</button>
+          </div>
+        </div>
 
         <div id="loginErrorBox" class="error-box"></div>
         <div id="loginOkBox" class="ok-box"></div>
 
         <div class="security-foot">
-          PIN terenkripsi SHA-256 • Akses Bos &amp; ABK Terpisah
+          Autentikasi Terenkripsi + Biometrik • Akses Bos &amp; ABK Terpisah
         </div>
       </div>
     </section>
 
     <div id="builtByFooter" class="app-footer-tag">Built with HTML to APK Builder • broilerku</div>
 
-    <!-- DASHBOARD SETELAH MASUK -->
+    <!-- ================= DASHBOARD DALAM APLIKASI (SESUAI VIDEO) ================= -->
     <div id="mainDashboard" style="display:none;flex-direction:column;gap:12px;">
-      <section id="pane-ringkasan" class="tab-pane active">
-        <div class="card">
-          <div class="row" style="justify-content:space-between;margin-bottom:10px;">
-            <div>
-              <h2 id="dashRoomName" style="margin:0;font-size:16px;">Kandang</h2>
-              <div id="dashRoomSub" style="font-size:12px;color:#94a3b8;">Chick-In: - • Strain: COBB</div>
-            </div>
-            <span id="dashDayPill" class="pill">Hari ke-0</span>
-          </div>
 
-          <div class="grid-2" style="margin-bottom:8px;">
-            <div class="kpi">
-              <div class="kpi-label">Populasi Hidup</div>
-              <div id="kpiPop" class="kpi-val">0 ekor</div>
-              <div id="kpiMortSub" class="kpi-sub">Mati: 0 ekor</div>
-            </div>
-            <div class="kpi">
-              <div class="kpi-label">Bobot Rata-rata (BW)</div>
-              <div id="kpiBw" class="kpi-val">0 gr</div>
-              <div id="kpiBiomass" class="kpi-sub">Biomassa: 0 kg</div>
-            </div>
+      <!-- TAB 1: HOME -->
+      <section id="pane-home" class="tab-pane active">
+        <div class="hero-age-card">
+          <div class="clock-bar">
+            <span id="liveDateText">📅 -</span>
+            <span id="liveClockText">🕒 00:00:00</span>
           </div>
+          <div style="font-size:10.5px;font-weight:800;letter-spacing:0.6px;color:#34d399;">UMUR AKTUAL (KALENDER)</div>
+          <div id="heroAgeText" class="age-big">Umur Hari ke-0</div>
+          <div id="heroStrainMeta" style="font-size:12px;color:#cbd5e1;">Chick-in: - | Strain: Cobb 500</div>
+          <div id="missingLogBanner" class="warn-banner" style="display:none;">⚠️ Data tercatat s.d. H-0 (Belum input hari terbaru)</div>
 
-          <div class="grid-3">
-            <div class="kpi">
-              <div class="kpi-label">Total Pakan</div>
-              <div id="kpiFeedKg" class="kpi-val">0 kg</div>
-              <div id="kpiFeedZak" class="kpi-sub">0.0 zak</div>
-            </div>
-            <div class="kpi">
-              <div class="kpi-label">FCR</div>
-              <div id="kpiFcr" class="kpi-val">0.000</div>
-              <div id="kpiIpLabel" class="kpi-sub">Pakan / BB</div>
-            </div>
-            <div class="kpi">
-              <div class="kpi-label">IP</div>
-              <div id="kpiIp" class="kpi-val">0</div>
-              <div id="kpiIpGrade" class="kpi-sub">Indeks</div>
-            </div>
+          <div class="biomass-box">
+            <div style="font-size:11px;color:#94a3b8;">Estimasi Biomassa Hidup</div>
+            <div id="heroBiomassVal" style="font-size:21px;font-weight:900;color:#38bdf8;margin:2px 0;">0 kg</div>
+            <div id="heroFeedPerBird" style="font-size:11.5px;color:#cbd5e1;">Konsumsi: 0 g/ekor</div>
           </div>
         </div>
 
+        <div class="grid-2">
+          <div class="kpi">
+            <div class="kpi-label">POPULASI HIDUP</div>
+            <div id="kpiPop" class="kpi-val">0 ekor</div>
+            <div id="kpiLivePct" class="kpi-sub">Daya Hidup: 100%</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">SISA STOK GUDANG</div>
+            <div id="kpiStockKg" class="kpi-val val-amber">0 kg</div>
+            <div id="kpiStockZak" class="kpi-sub">0.0 Sak</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="kpi">
+            <div class="kpi-label">BOBOT SAMPLING TERAKHIR</div>
+            <div id="kpiBw" class="kpi-val">0 g</div>
+            <div id="kpiBwStd" class="kpi-sub">Standar: - g</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">FCR KUMULATIF</div>
+            <div id="kpiFcr" class="kpi-val">0.000</div>
+            <div id="kpiFcrStd" class="kpi-sub">Standar: -</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="kpi">
+            <div class="kpi-label">TOTAL KEMATIAN &amp; AFKIR</div>
+            <div id="kpiDeplesi" class="kpi-val val-rose">0 ekor</div>
+            <div id="kpiDeplesiSplit" class="kpi-sub">Mati: 0 | Afkir: 0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">INDEKS PERFORMA (IP)</div>
+            <div id="kpiIp" class="kpi-val val-green">0</div>
+            <div id="kpiIpGrade" class="kpi-sub">Belum ada data</div>
+          </div>
+        </div>
+
+        <div class="cta-grid">
+          <button type="button" id="ctaCatatHarian" class="cta-green">+ Catat Harian</button>
+          <button type="button" id="ctaRapelData" class="cta-dark">📥 Impor / Rapel Data</button>
+        </div>
+
+        <!-- GRAFIK KURVA INTERAKTIF (BOBOT / FCR / MATI) -->
         <div class="card">
           <div class="row" style="justify-content:space-between;margin-bottom:8px;">
-            <strong style="font-size:14px;">Log Harian Terakhir</strong>
-            <button type="button" id="jumpInputBtn" class="btn-sm" style="background:#10b981;border-color:#10b981;color:#fff;">+ Input Log</button>
+            <strong id="curveChartTitle" style="font-size:14px;">Kurva Bobot (Hijau: Aktual | Kuning: Standar)</strong>
           </div>
-          <div style="overflow-x:auto;">
-            <table>
-              <thead>
-                <tr>
-                  <th>Hari</th>
-                  <th>Mati</th>
-                  <th>Pakan</th>
-                  <th>BW</th>
-                  <th>FCR</th>
-                  <th>IP</th>
-                </tr>
-              </thead>
-              <tbody id="recentLogRows">
-                <tr><td colspan="6" style="color:#94a3b8;">Belum ada data log.</td></tr>
-              </tbody>
-            </table>
+          <div class="seg-tabs">
+            <button type="button" class="seg-btn active" data-curve="bw">Bobot</button>
+            <button type="button" class="seg-btn" data-curve="fcr">FCR</button>
+            <button type="button" class="seg-btn" data-curve="mort">Mati</button>
+          </div>
+          <div class="curve-wrap">
+            <svg id="mainCurveSvg" viewBox="0 0 360 165" width="100%" height="165" style="display:block;"></svg>
+          </div>
+        </div>
+
+        <!-- 3 CATATAN TERAKHIR -->
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+            <strong style="font-size:14px;">3 Catatan Terakhir</strong>
+            <button type="button" id="btnLihatSemua" class="btn-sm" style="color:#34d399;border-color:rgba(16,185,129,0.35);">Lihat Semua</button>
+          </div>
+          <div id="recent3List">
+            <div style="font-size:12px;color:#94a3b8;padding:6px 0;">Belum ada catatan harian.</div>
           </div>
         </div>
       </section>
 
+      <!-- TAB 2: INPUT HARIAN -->
       <section id="pane-input" class="tab-pane">
         <div class="card">
-          <h2 style="margin:0 0 10px;font-size:15px;">Input / Update Log Harian</h2>
+          <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+            <h2 style="margin:0;font-size:16px;">Input Laporan Harian Kandang</h2>
+            <button type="button" id="btnOpenRapelFromInput" class="btn-sm btn-amber">📥 Rapel Banyak Hari</button>
+          </div>
+
           <div class="grid-2">
             <div class="field-group">
-              <label for="inDay">Hari Ke- *</label>
+              <label for="inDay">UMUR (HARI KE-)</label>
               <input type="number" id="inDay" min="1" max="120" value="1" />
             </div>
             <div class="field-group">
-              <label for="inMort">Mati (Ekor) *</label>
-              <input type="number" id="inMort" min="0" max="100000" value="0" />
+              <label for="inDate">TANGGAL</label>
+              <input type="date" id="inDate" />
             </div>
           </div>
+
           <div class="grid-2">
             <div class="field-group">
-              <label for="inFeed">Pakan (Zak) *</label>
-              <input type="number" id="inFeed" min="0" step="0.01" max="100000" value="0" />
+              <label for="inMort">AYAM MATI (EKOR)</label>
+              <input type="number" id="inMort" min="0" value="0" />
             </div>
             <div class="field-group">
-              <label for="inBw">Bobot Rata-rata (Gram)</label>
-              <input type="number" id="inBw" min="0" step="1" max="10000" value="0" />
+              <label for="inAfkir">AYAM AFKIR (EKOR)</label>
+              <input type="number" id="inAfkir" min="0" value="0" />
             </div>
           </div>
-          <button type="button" id="saveLogBtn" class="btn-main-green">Simpan Log Harian</button>
-          <div id="logSaveMsg" style="margin-top:8px;font-size:12px;"></div>
+
+          <div class="grid-2">
+            <div class="field-group">
+              <label for="inFeedIn">PAKAN MASUK GUDANG (SAK)</label>
+              <input type="number" id="inFeedIn" min="0" step="0.1" value="0" />
+            </div>
+            <div class="field-group">
+              <label for="inFeedUsed">PAKAN TERPAKAI HARI INI (SAK)</label>
+              <input type="number" id="inFeedUsed" min="0" step="0.1" value="0" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field-group">
+              <label for="inBw">BOBOT SAMPLING (GRAM/EKOR)</label>
+              <input type="number" id="inBw" min="0" step="0.1" placeholder="Opsional" />
+            </div>
+            <div class="field-group">
+              <label for="inTemp">SUHU / KELEMBAPAN</label>
+              <input type="text" id="inTemp" placeholder="Contoh: 29°C / 68%" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="inNote">KETERANGAN</label>
+            <input type="text" id="inNote" placeholder="Contoh: Pakan B11, DO 40 sak" />
+          </div>
+
+          <button type="button" id="saveLogBtn" class="btn-main-green">Simpan &amp; Update ke Semua HP</button>
+          <div id="logSaveMsg" style="margin-top:8px;font-size:12px;text-align:center;"></div>
         </div>
       </section>
 
+      <!-- TAB 3: RIWAYAT HARIAN, FCR & IP -->
       <section id="pane-riwayat" class="tab-pane">
         <div class="card">
-          <h2 style="margin:0 0 8px;font-size:15px;">Riwayat Log Harian</h2>
-          <div style="overflow-x:auto;">
+          <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+            <h2 style="margin:0;font-size:16px;">Riwayat Harian, FCR &amp; IP</h2>
+          </div>
+          <div class="row" style="margin-bottom:10px;">
+            <button type="button" id="btnRapelFromHistory" class="btn-sm btn-amber">📥 Impor / Rapel</button>
+            <button type="button" id="btnExportCsv" class="btn-sm btn-cyan">📤 Export CSV</button>
+          </div>
+          <div class="table-scroll">
             <table>
               <thead>
                 <tr>
                   <th>Hari</th>
-                  <th>Mati</th>
-                  <th>Hidup</th>
-                  <th>Pakan</th>
-                  <th>BW</th>
-                  <th>FCR</th>
+                  <th>Tanggal</th>
+                  <th>Mati+Afkir</th>
+                  <th>Populasi</th>
+                  <th>Masuk (Sak)</th>
+                  <th>Pakai (Sak)</th>
+                  <th>Sisa Gudang</th>
+                  <th>Bobot (g)</th>
+                  <th>FCR Aktual</th>
+                  <th>Std FCR</th>
                   <th>IP</th>
+                  <th>Petugas</th>
+                  <th>Aksi</th>
                 </tr>
               </thead>
-              <tbody id="allLogRows">
-                <tr><td colspan="7" style="color:#94a3b8;">Belum ada data.</td></tr>
+              <tbody id="fullHistoryRows">
+                <tr><td colspan="13" style="color:#94a3b8;">Belum ada riwayat harian.</td></tr>
               </tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <section id="pane-notif" class="tab-pane">
+      <!-- TAB 4: SIMULATOR PANEN & KEUNTUNGAN -->
+      <section id="pane-panen" class="tab-pane">
         <div class="card">
-          <div class="row" style="justify-content:space-between;margin-bottom:8px;">
-            <div class="row">
-              <h2 style="margin:0;font-size:15px;">Notifikasi Update</h2>
-              <span id="notifCountBadge" class="badge">0</span>
+          <h2 style="margin:0 0 12px;font-size:16px;">💰 Simulator Panen &amp; Keuntungan</h2>
+
+          <div class="grid-2">
+            <div class="field-group">
+              <label for="simHarvestAge">RENCANA UMUR PANEN (HARI)</label>
+              <input type="number" id="simHarvestAge" min="15" max="60" value="32" />
             </div>
-            <button type="button" id="markReadBtn" class="btn-sm">Tandai Dibaca</button>
+            <div class="field-group">
+              <label for="simTargetBw">TARGET BOBOT PANEN (GRAM)</label>
+              <input type="number" id="simTargetBw" min="500" max="5000" value="1850" />
+            </div>
           </div>
-          <ul id="notifItems" class="clean-list">
-            <li style="color:#94a3b8;">Belum ada notifikasi baru.</li>
-          </ul>
+
+          <div class="grid-2">
+            <div class="field-group">
+              <label for="simSellPrice">HARGA JUAL (RP/KG HIDUP)</label>
+              <input type="number" id="simSellPrice" min="1000" value="21500" />
+            </div>
+            <div class="field-group">
+              <label for="simExtraFeed">TAMBAHAN PAKAN S.D. PANEN (SAK)</label>
+              <input type="number" id="simExtraFeed" min="0" step="0.5" value="0" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field-group">
+              <label for="simFeedPrice">HARGA PAKAN (RP/KG)</label>
+              <input type="number" id="simFeedPrice" min="1000" value="8800" />
+            </div>
+            <div class="field-group">
+              <label for="simDocOvk">DOC + OVK/LISTRIK (RP/EKOR AWAL)</label>
+              <input type="number" id="simDocOvk" min="500" value="9500" />
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:6px;">
+            <div class="sim-card cyan-tint">
+              <div style="font-size:10.5px;font-weight:800;color:#7dd3fc;">ESTIMASI TONASE PANEN</div>
+              <div id="simTonaseVal" style="font-size:19px;font-weight:900;margin:4px 0;">0 kg</div>
+              <div id="simPopSub" style="font-size:11.5px;color:#cbd5e1;">Populasi: 0 ekor</div>
+            </div>
+            <div class="sim-card green-tint">
+              <div style="font-size:10.5px;font-weight:800;color:#6ee7b7;">PROYEKSI FCR &amp; IP</div>
+              <div id="simFcrIpVal" style="font-size:16px;font-weight:900;color:#34d399;margin:4px 0;">FCR 0.00 | IP 0</div>
+              <div id="simGradeSub" style="font-size:11.5px;color:#cbd5e1;">-</div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:10px;">
+            <div class="sim-card">
+              <div style="font-size:10.5px;font-weight:800;color:#94a3b8;">ESTIMASI OMZET</div>
+              <div id="simOmzetVal" style="font-size:17px;font-weight:900;margin:4px 0;">Rp 0</div>
+              <div id="simBiayaSub" style="font-size:11px;color:#94a3b8;">Est. Biaya: Rp 0</div>
+            </div>
+            <div class="sim-card green-tint">
+              <div style="font-size:10.5px;font-weight:800;color:#6ee7b7;">ESTIMASI LABA BERSIH</div>
+              <div id="simProfitVal" style="font-size:17px;font-weight:900;color:#34d399;margin:4px 0;">Rp 0</div>
+              <div id="simProfitPerBird" style="font-size:11px;color:#cbd5e1;">Rp 0 / ekor DOC</div>
+            </div>
+          </div>
         </div>
       </section>
 
+      <!-- TAB 5: ATUR (PROFIL + UPLOAD FOTO + MULTI-KANDANG + IMPOR/BACKUP + PENGATURAN KANDANG) -->
       <section id="pane-atur" class="tab-pane">
+        <!-- KARTU PROFIL & UPLOAD FOTO -->
         <div class="card">
-          <h2 style="margin:0 0 8px;font-size:15px;">Pengaturan Kandang &amp; Akses</h2>
-          <div style="font-size:12px;color:#cbd5e1;margin-bottom:10px;">
-            <div>Petugas: <strong id="cfgPetugas">-</strong></div>
-            <div>Akun: <strong id="cfgAccountEmail">-</strong></div>
-            <div>Peran: <strong id="cfgRole">-</strong></div>
-            <div>ID Kandang: <strong id="cfgRoomId">-</strong></div>
+          <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+            <h2 style="margin:0;font-size:15px;">👤 Profil Petugas &amp; Foto</h2>
+            <button type="button" id="btnSignOut" class="btn-sm btn-red">Keluar Akun</button>
           </div>
 
-          <div class="field-group">
-            <label for="multiRoomSelect">PINDAH KANDANG TERDAFTAR (MULTI-KANDANG)</label>
+          <div class="row" style="align-items:center;gap:12px;">
+            <div class="avatar-lg">
+              <img id="profilePhotoImg" alt="Foto Profil" />
+              <span id="profilePhotoFallback" style="font-size:22px;font-weight:900;color:#34d399;">BK</span>
+            </div>
+            <div style="flex:1;min-width:180px;">
+              <div id="profNameText" style="font-size:15px;font-weight:800;">-</div>
+              <div id="profEmailText" style="font-size:11.5px;color:#94a3b8;margin-top:2px;">-</div>
+              <div id="profRoleRoomText" style="font-size:11.5px;color:#34d399;margin-top:2px;">-</div>
+              <div class="row" style="margin-top:8px;">
+                <label for="profilePhotoInput" class="btn-sm" style="cursor:pointer;background:#10b981;border-color:#10b981;color:#052e16;">📷 Upload Foto</label>
+                <input type="file" id="profilePhotoInput" accept="image/*" style="display:none;" />
+                <button type="button" id="removePhotoBtn" class="btn-sm btn-red">Hapus</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group" style="margin-top:12px;">
+            <label for="multiRoomSelect">PINDAH KANDANG AKTIF (MULTI-KANDANG)</label>
             <select id="multiRoomSelect"></select>
           </div>
 
-          <div class="row" style="margin-bottom:12px;">
-            <button type="button" id="enrollBioBtn" class="btn-sm">Aktifkan Biometrik Perangkat</button>
+          <div class="row">
+            <button type="button" id="enrollBioBtn" class="btn-sm">🔐 Aktifkan Biometrik Perangkat</button>
+          </div>
+        </div>
+
+        <!-- IMPOR DATA LAMA / RAPEL / BACKUP JSON -->
+        <div class="card">
+          <h2 style="margin:0 0 10px;font-size:15px;">📥 Impor Data Lama / Rapel Harian</h2>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <label for="importJsonCsvInput" class="btn-sm btn-amber" style="text-align:center;cursor:pointer;">📂 Impor JSON / CSV</label>
+            <input type="file" id="importJsonCsvInput" accept=".json,.csv" style="display:none;" />
+            <button type="button" id="btnOpenRapelFromAtur" class="btn-sm" style="background:#10b981;border-color:#10b981;color:#052e16;">📋 Tabel Rapel</button>
+          </div>
+          <button type="button" id="btnDownloadBackup" class="btn-sm" style="width:100%;">💾 Download Backup JSON</button>
+        </div>
+
+        <!-- PENGATURAN KANDANG (SESUAI VIDEO) -->
+        <div class="card">
+          <h2 style="margin:0 0 10px;font-size:15px;">⚙️ Pengaturan Kandang</h2>
+          <div class="field-group">
+            <label for="cfgFarmName">NAMA KANDANG</label>
+            <input type="text" id="cfgFarmName" placeholder="Kandang Baru" />
           </div>
 
-          <div id="ownerOnlyBox" style="display:none;">
+          <div class="grid-2">
             <div class="field-group">
-              <label for="cfgFarmName">Nama Kandang</label>
-              <input type="text" id="cfgFarmName" />
+              <label for="cfgChickIn">TANGGAL CHICK-IN</label>
+              <input type="date" id="cfgChickIn" />
             </div>
             <div class="field-group">
-              <label for="cfgAbkEmails">Email ABK Terdaftar (Pisahkan dengan koma)</label>
-              <input type="text" id="cfgAbkEmails" placeholder="abk1@email.com, abk2@email.com" />
+              <label for="cfgInitPop">POPULASI AWAL DOC</label>
+              <input type="number" id="cfgInitPop" min="1" value="12500" />
             </div>
-            <div class="grid-3">
-              <div class="field-group">
-                <label for="cfgPop">Populasi Awal</label>
-                <input type="number" id="cfgPop" min="1" value="12500" />
-              </div>
-              <div class="field-group">
-                <label for="cfgBw">BW DOC (gr)</label>
-                <input type="number" id="cfgBw" min="1" value="40" />
-              </div>
-              <div class="field-group">
-                <label for="cfgBag">Kg / Zak</label>
-                <input type="number" id="cfgBag" min="1" value="50" />
-              </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field-group">
+              <label for="cfgInitBw">BOBOT AWAL DOC (G)</label>
+              <input type="number" id="cfgInitBw" min="1" value="36" />
+            </div>
+            <div class="field-group">
+              <label for="cfgBagKg">BERAT PER SAK (KG)</label>
+              <input type="number" id="cfgBagKg" min="1" value="50" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="cfgStrain">STRAIN STANDAR</label>
+            <select id="cfgStrain">
+              <option value="Cobb 500">Cobb 500</option>
+              <option value="Ross 308">Ross 308</option>
+              <option value="Lohmann MB">Lohmann MB</option>
+            </select>
+          </div>
+
+          <div id="ownerAccessConfig">
+            <div class="field-group">
+              <label for="cfgAbkEmails">EMAIL ABK TERDAFTAR (AUTO-LINK UID, PISAHKAN KOMA)</label>
+              <input type="text" id="cfgAbkEmails" placeholder="abk1@gmail.com, abk2@gmail.com" />
             </div>
             <button type="button" id="saveCfgBtn" class="btn-main-green">Simpan Pengaturan Kandang</button>
-            <div id="cfgSaveStatus" style="margin-top:8px;font-size:12px;"></div>
+            <div id="cfgSaveStatus" style="margin-top:8px;font-size:12px;text-align:center;"></div>
           </div>
         </div>
       </section>
     </div>
   </main>
 
+  <!-- MODAL RAPEL BANYAK HARI (SESUAI VIDEO) -->
+  <div id="rapelModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+        <strong style="font-size:15px;">📥 Input / Impor Rapel Harian</strong>
+        <button type="button" id="closeRapelBtn" class="btn-sm">Tutup</button>
+      </div>
+      <div class="row" style="margin-bottom:10px;">
+        <div style="flex:1;">
+          <label style="display:block;font-size:10.5px;font-weight:800;color:#94a3b8;margin-bottom:4px;">SAMPAI UMUR (HARI KE-)</label>
+          <input type="number" id="rapelMaxDay" min="1" max="120" value="22" />
+        </div>
+        <button type="button" id="reloadRapelRowsBtn" class="btn-sm" style="margin-top:16px;background:#10b981;border-color:#10b981;color:#052e16;">Muat Ulang Baris</button>
+      </div>
+      <div class="table-scroll" style="max-height:54vh;">
+        <table>
+          <thead>
+            <tr>
+              <th>Hari</th>
+              <th>Tanggal</th>
+              <th>Mati</th>
+              <th>Afkir</th>
+              <th>Masuk (Sak)</th>
+              <th>Pakai (Sak)</th>
+              <th>Bobot (g)</th>
+              <th>Catatan</th>
+            </tr>
+          </thead>
+          <tbody id="rapelTableBody"></tbody>
+        </table>
+      </div>
+      <button type="button" id="saveAllRapelBtn" class="btn-main-green" style="margin-top:12px;">☁️ Simpan Semua ke Cloud</button>
+      <div id="rapelSaveMsg" style="margin-top:8px;font-size:12px;text-align:center;"></div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV (5 TAB SESUAI VIDEO: Home, Input, Riwayat, Panen, Atur) -->
   <nav id="mainNav" class="nav-bar">
     <div class="nav-inner">
-      <button type="button" class="nav-btn active" data-pane="ringkasan">Ringkasan</button>
-      <button type="button" class="nav-btn" data-pane="input">Input</button>
-      <button type="button" class="nav-btn" data-pane="riwayat">Riwayat</button>
-      <button type="button" class="nav-btn" data-pane="notif">Notif <span id="navBadge" class="badge" style="display:none;">0</span></button>
-      <button type="button" class="nav-btn" data-pane="atur">Atur</button>
+      <button type="button" class="nav-btn active" data-pane="home"><span>🏠</span><span>Home</span></button>
+      <button type="button" class="nav-btn" data-pane="input"><span>📝</span><span>Input</span></button>
+      <button type="button" class="nav-btn" data-pane="riwayat"><span>📊</span><span>Riwayat</span></button>
+      <button type="button" class="nav-btn" data-pane="panen"><span>💰</span><span>Panen</span></button>
+      <button type="button" class="nav-btn" data-pane="atur"><span>⚙️</span><span>Atur</span></button>
     </div>
   </nav>
 
@@ -681,64 +1091,71 @@
       let auth = null;
       let db = null;
       try {
-        if (window.firebase && !firebase.apps.length) {
-          firebase.initializeApp(firebaseConfig);
-        }
+        if (window.firebase && !firebase.apps.length) firebase.initializeApp(firebaseConfig);
         if (window.firebase) {
           auth = firebase.auth();
           db = firebase.firestore();
         }
-      } catch (e) {
-        console.error("Init error:", e);
-      }
+      } catch (e) { console.error(e); }
+
+      // Standar kurva Cobb 500 / Ross 308 (hari 0..35)
+      const STD_BW = [40,56,74,96,122,152,186,224,267,315,368,426,489,557,630,708,791,879,972,1069,1170,1275,1384,1496,1611,1729,1850,1973,2098,2225,2353,2482,2612,2742,2872,3002];
+      const STD_FCR = [0,0.22,0.44,0.56,0.65,0.72,0.78,0.83,0.88,0.92,0.96,1.00,1.03,1.06,1.09,1.12,1.15,1.18,1.21,1.24,1.27,1.30,1.33,1.36,1.39,1.42,1.45,1.48,1.51,1.54,1.57,1.60,1.63,1.66,1.69,1.72];
 
       let selectedRole = "owner";
       let activeRoomId = "";
       let activeRoomData = null;
       let logsMap = {};
+      let computedRows = [];
+      let activeCurveTab = "bw";
       let unsubLogs = null;
       let initialLogsLoaded = false;
-      let unreadCount = 0;
-      let notifList = [];
       let toastTimer = null;
 
-      function cleanRoomId(v) {
-        return String(v || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
-      }
-
-      function normalizeEmail(v) {
-        return String(v || "").trim().toLowerCase();
-      }
-
-      function uniqueList(arr) {
-        return Array.from(new Set((arr || []).filter(Boolean)));
-      }
-
+      function cleanRoomId(v) { return String(v || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, ""); }
+      function normalizeEmail(v) { return String(v || "").trim().toLowerCase(); }
+      function uniqueList(arr) { return Array.from(new Set((arr || []).filter(Boolean))); }
       function parseEmailCsv(v) {
-        return uniqueList(
-          String(v || "")
-            .split(",")
-            .map((s) => normalizeEmail(s))
-            .filter((e) => e && e.includes("@"))
-        );
+        return uniqueList(String(v || "").split(",").map(normalizeEmail).filter((e) => e && e.includes("@")));
+      }
+      function fmtInt(n) { return Math.round(Number(n) || 0).toLocaleString("id-ID"); }
+      function fmtRp(n) { return "Rp " + Math.round(Number(n) || 0).toLocaleString("id-ID"); }
+
+      function getStdBw(day, strain) {
+        const mult = strain === "Ross 308" ? 1.02 : (strain === "Lohmann MB" ? 0.98 : 1.0);
+        const idx = Math.min(STD_BW.length - 1, Math.max(0, Math.floor(day)));
+        return Math.round(STD_BW[idx] * mult);
+      }
+
+      function getStdFcr(day) {
+        const idx = Math.min(STD_FCR.length - 1, Math.max(0, Math.floor(day)));
+        return STD_FCR[idx];
+      }
+
+      function addDaysStr(baseDateStr, addDays) {
+        if (!baseDateStr) return "";
+        const d = new Date(baseDateStr + "T00:00:00");
+        if (isNaN(d.getTime())) return "";
+        d.setDate(d.getDate() + addDays);
+        return d.toISOString().slice(0, 10);
       }
 
       function showErr(msg) {
-        const errBox = document.getElementById("loginErrorBox");
-        const okBox = document.getElementById("loginOkBox");
-        if (okBox) okBox.style.display = "none";
-        if (!errBox) return;
-        errBox.textContent = msg;
-        errBox.style.display = msg ? "block" : "none";
+        const e = document.getElementById("loginErrorBox");
+        const o = document.getElementById("loginOkBox");
+        if (o) o.style.display = "none";
+        if (!e) return;
+        e.textContent = msg;
+        e.style.display = msg ? "block" : "none";
       }
 
       function showOk(msg) {
-        const errBox = document.getElementById("loginErrorBox");
-        const okBox = document.getElementById("loginOkBox");
-        if (errBox) errBox.style.display = "none";
-        if (!okBox) return;
-        okBox.textContent = msg;
-        okBox.style.display = msg ? "block" : "none";
+        const e = document.getElementById("loginErrorBox");
+        const o = document.getElementById("loginOkBox");
+        if (e) e.style.display = "none";
+        if (!o) return;
+        o.textContent = msg;
+        o.style.display = msg ? "block" : "none";
       }
 
       function showToast(title, sub) {
@@ -747,7 +1164,7 @@
         el.innerHTML = `<div style="font-weight:800;">${title}</div><div style="font-size:12px;margin-top:2px;">${sub}</div>`;
         el.style.display = "block";
         if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => { el.style.display = "none"; }, 4200);
+        toastTimer = setTimeout(() => { el.style.display = "none"; }, 4000);
       }
 
       async function sha256Hex(text) {
@@ -775,17 +1192,77 @@
         document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
         document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.getAttribute("data-pane") === name));
         document.getElementById(`pane-${name}`)?.classList.add("active");
+        if (name === "panen") recalculateHarvest();
       }
 
+      /* ================= LIVE CLOCK ================= */
+      function updateLiveClock() {
+        const now = new Date();
+        const hari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"][now.getDay()];
+        const bulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"][now.getMonth()];
+        const dateEl = document.getElementById("liveDateText");
+        const clockEl = document.getElementById("liveClockText");
+        if (dateEl) dateEl.textContent = `📅 ${hari}, ${now.getDate()} ${bulan} ${now.getFullYear()}`;
+        if (clockEl) clockEl.textContent = `🕒 ${now.toTimeString().slice(0, 8)}`;
+      }
+      setInterval(updateLiveClock, 1000);
+      updateLiveClock();
+
+      /* ================= PROFILE PHOTO (COMPACT & PERSISTENT) ================= */
+      function renderProfilePhoto() {
+        const dataUrl = localStorage.getItem("broilerku_profile_photo") || "";
+        const imgBig = document.getElementById("profilePhotoImg");
+        const fbBig = document.getElementById("profilePhotoFallback");
+        const imgHdr = document.getElementById("hdrAvatarImg");
+        const fbHdr = document.getElementById("hdrAvatarInitial");
+
+        if (dataUrl) {
+          if (imgBig) { imgBig.src = dataUrl; imgBig.style.display = "block"; }
+          if (fbBig) fbBig.style.display = "none";
+          if (imgHdr) { imgHdr.src = dataUrl; imgHdr.style.display = "block"; }
+          if (fbHdr) fbHdr.style.display = "none";
+        } else {
+          if (imgBig) { imgBig.removeAttribute("src"); imgBig.style.display = "none"; }
+          if (fbBig) fbBig.style.display = "inline";
+          if (imgHdr) { imgHdr.removeAttribute("src"); imgHdr.style.display = "none"; }
+          if (fbHdr) fbHdr.style.display = "inline";
+        }
+      }
+
+      function compressAndSavePhoto(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const maxDim = 320;
+            let w = img.width;
+            let h = img.height;
+            if (w > h && w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else if (h >= w && h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            const compressed = canvas.toDataURL("image/jpeg", 0.82);
+            localStorage.setItem("broilerku_profile_photo", compressed);
+            renderProfilePhoto();
+            showToast("Foto Profil Diperbarui", "Foto berhasil disimpan di profil Anda.");
+          };
+          img.src = String(reader.result || "");
+        };
+        reader.readAsDataURL(file);
+      }
+
+      /* ================= MULTI-ROOM INDEX ================= */
       function renderMultiRoomSelect(rooms, currentId) {
         const sel = document.getElementById("multiRoomSelect");
         if (!sel) return;
         const items = Array.isArray(rooms) && rooms.length
           ? rooms
           : (currentId ? [{ roomId: currentId, farmName: currentId, role: selectedRole }] : []);
-
         sel.innerHTML = items.map((r) =>
-          `<option value="${r.roomId}" ${r.roomId === currentId ? "selected" : ""}>${r.farmName || r.roomId} (${r.roomId}) • ${r.role === "owner" ? "Owner" : "ABK"}</option>`
+          `<option value="${r.roomId}" ${r.roomId === currentId ? "selected" : ""}>${r.farmName || r.roomId} (${r.roomId}) • ${r.role === "owner" ? "Pemilik" : "ABK"}</option>`
         ).join("");
       }
 
@@ -813,89 +1290,403 @@
         } catch (_) {}
       }
 
-      function renderMetrics() {
+      /* ================= CURVE SVG (BOBOT / FCR / MATI) ================= */
+      function renderCurveChart() {
+        const svg = document.getElementById("mainCurveSvg");
+        const titleEl = document.getElementById("curveChartTitle");
+        if (!svg) return;
+
+        const strain = activeRoomData?.strain || "Cobb 500";
+        const W = 360, H = 165, padL = 34, padR = 12, padT = 14, padB = 24;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        if (activeCurveTab === "bw") {
+          titleEl.textContent = "Kurva Bobot (Hijau: Aktual | Kuning: Standar)";
+        } else if (activeCurveTab === "fcr") {
+          titleEl.textContent = "Tren FCR (Hijau: Aktual | Kuning: Standar)";
+        } else {
+          titleEl.textContent = "Grafik Kematian + Afkir Harian (Ekor)";
+        }
+
+        if (!computedRows.length) {
+          svg.innerHTML = `<text x="180" y="88" text-anchor="middle" fill="#64748b" font-size="12">Belum ada data log harian untuk grafik</text>`;
+          return;
+        }
+
+        const n = computedRows.length;
+        const xPos = (i) => padL + (n === 1 ? plotW / 2 : (i / (n - 1)) * plotW);
+
+        if (activeCurveTab === "mort") {
+          const maxVal = Math.max(20, ...computedRows.map((r) => r.deplesiHari));
+          let out = "";
+          for (let g = 0; g <= 3; g++) {
+            const y = padT + (g / 3) * plotH;
+            const lbl = Math.round(maxVal * (1 - g / 3));
+            out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#1e293b" stroke-width="1" />`;
+            out += `<text x="${padL - 5}" y="${y + 3}" text-anchor="end" fill="#64748b" font-size="9">${lbl}</text>`;
+          }
+          const barW = Math.max(5, Math.min(18, (plotW / n) * 0.62));
+          computedRows.forEach((r, i) => {
+            const x = xPos(i) - barW / 2;
+            const hBar = (r.deplesiHari / maxVal) * plotH;
+            const y = padT + plotH - hBar;
+            out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(1, hBar).toFixed(1)}" rx="2" fill="#f43f5e" />`;
+            if (n <= 12 || i % Math.ceil(n / 10) === 0 || i === n - 1) {
+              out += `<text x="${xPos(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#94a3b8" font-size="9">H${r.day}</text>`;
+            }
+          });
+          svg.innerHTML = out;
+          return;
+        }
+
+        const actualVals = computedRows.map((r) => activeCurveTab === "bw" ? r.bw : r.fcr);
+        const stdVals = computedRows.map((r) => activeCurveTab === "bw" ? getStdBw(r.day, strain) : getStdFcr(r.day));
+        const maxVal = Math.max(activeCurveTab === "bw" ? 400 : 1.5, ...actualVals, ...stdVals) * 1.08;
+
+        let out = "";
+        for (let g = 0; g <= 4; g++) {
+          const y = padT + (g / 4) * plotH;
+          const v = maxVal * (1 - g / 4);
+          const lbl = activeCurveTab === "bw" ? `${Math.round(v)}g` : v.toFixed(2);
+          out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#1e293b" stroke-width="1" />`;
+          out += `<text x="${padL - 5}" y="${y + 3}" text-anchor="end" fill="#64748b" font-size="9">${lbl}</text>`;
+        }
+
+        const stdPts = stdVals.map((v, i) => `${xPos(i).toFixed(1)},${(padT + plotH - (v / maxVal) * plotH).toFixed(1)}`).join(" ");
+        const actPts = actualVals.map((v, i) => `${xPos(i).toFixed(1)},${(padT + plotH - (v / maxVal) * plotH).toFixed(1)}`).join(" ");
+
+        out += `<polyline fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3" points="${stdPts}" />`;
+        out += `<polyline fill="none" stroke="#10b981" stroke-width="2.6" points="${actPts}" />`;
+
+        computedRows.forEach((r, i) => {
+          const val = actualVals[i];
+          const cy = padT + plotH - (val / maxVal) * plotH;
+          out += `<circle cx="${xPos(i).toFixed(1)}" cy="${cy.toFixed(1)}" r="2.8" fill="#34d399" />`;
+          if (n <= 12 || i % Math.ceil(n / 10) === 0 || i === n - 1) {
+            out += `<text x="${xPos(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#94a3b8" font-size="9">H${r.day}</text>`;
+          }
+        });
+        svg.innerHTML = out;
+      }
+
+      /* ================= RECALCULATE ALL METRICS ================= */
+      function renderAllDashboard() {
         const r = activeRoomData || {};
         const initPop = Number(r.initPop) || 12500;
-        const initBw = Number(r.initWeight) || 40;
+        const initBw = Number(r.initWeight) || 36;
         const bagKg = Number(r.bagKg) || 50;
-        const title = r.farmName || activeRoomId || "broilerku";
+        const strain = r.strain || "Cobb 500";
+        const farmTitle = r.farmName || activeRoomId || "Kandang Baru";
 
-        document.getElementById("hdrFarmTitle").textContent = title;
-        document.getElementById("hdrRoomMeta").textContent = `ID Kandang: ${activeRoomId}`;
-        document.getElementById("dashRoomName").textContent = title;
-        document.getElementById("dashRoomSub").textContent = `Chick-In: ${r.chickIn || "-"} • Pop. Awal: ${initPop.toLocaleString("id-ID")}`;
+        document.getElementById("hdrFarmTitle").textContent = farmTitle;
+        const days = Object.keys(logsMap).map(Number).filter((d) => d >= 1).sort((a, b) => a - b);
 
-        const days = Object.keys(logsMap).map(Number).filter((n) => n >= 1).sort((a, b) => a - b);
         let cumMort = 0;
-        let cumFeed = 0;
+        let cumAfkir = 0;
+        let cumFeedIn = 0;
+        let cumFeedUsed = 0;
         let lastBw = initBw;
-        let lastDay = 0;
-        const list = [];
+        let lastBwDay = 0;
+        computedRows = [];
 
         days.forEach((d) => {
           const item = logsMap[d] || {};
-          const m = Number(item.mort) || 0;
-          const f = Number(item.feed) || 0;
-          const bw = Number(item.bw) > 0 ? Number(item.bw) : lastBw;
-          cumMort += m;
-          cumFeed += f;
-          lastBw = bw;
-          lastDay = d;
+          const mort = Number(item.mort) || 0;
+          const afkir = Number(item.afkir) || 0;
+          const feedIn = Number(item.feedIn) || 0;
+          const feedUsed = Number(item.feedUsed ?? item.feed) || 0;
+          const rawBw = Number(item.bw) || 0;
 
-          const live = Math.max(0, initPop - cumMort);
+          cumMort += mort;
+          cumAfkir += afkir;
+          cumFeedIn += feedIn;
+          cumFeedUsed += feedUsed;
+          if (rawBw > 0) { lastBw = rawBw; lastBwDay = d; }
+
+          const deplesiHari = mort + afkir;
+          const cumDeplesi = cumMort + cumAfkir;
+          const live = Math.max(0, initPop - cumDeplesi);
+          const stockSak = cumFeedIn - cumFeedUsed;
+          const feedUsedKg = cumFeedUsed * bagKg;
+          const bioKg = (live * lastBw) / 1000;
+          const fcr = bioKg > 0 ? feedUsedKg / bioKg : 0;
           const livePct = initPop > 0 ? (live / initPop) * 100 : 0;
-          const feedKg = cumFeed * bagKg;
-          const bioKg = (live * bw) / 1000;
-          const fcr = bioKg > 0 ? feedKg / bioKg : 0;
-          const ip = (fcr > 0 && d > 0) ? ((livePct * (bw / 1000)) / (fcr * d)) * 100 : 0;
-          list.push({ day: d, mort: m, feed: f, bw, live, fcr, ip });
+          const ip = (fcr > 0 && d > 0) ? ((livePct * (lastBw / 1000)) / (fcr * d)) * 100 : 0;
+
+          computedRows.push({
+            day: d,
+            date: item.date || addDaysStr(r.chickIn, d - 1) || "-",
+            mort,
+            afkir,
+            deplesiHari,
+            live,
+            feedIn,
+            feedUsed,
+            stockSak,
+            rawBw,
+            bw: lastBw,
+            fcr,
+            stdFcr: getStdFcr(d),
+            ip,
+            temp: item.temp || "",
+            note: item.note || "",
+            petugas: item.petugas || r.petugasName || "-"
+          });
         });
 
-        const latest = list[list.length - 1] || { live: initPop, bw: initBw, fcr: 0, ip: 0 };
-        const totalFeedKg = cumFeed * bagKg;
+        const latest = computedRows[computedRows.length - 1] || {
+          day: 0, live: initPop, stockSak: 0, bw: initBw, fcr: 0, ip: 0
+        };
+
+        // Hitung umur kalender
+        let calAge = latest.day;
+        if (r.chickIn) {
+          const ci = new Date(r.chickIn + "T00:00:00");
+          const now = new Date();
+          if (!isNaN(ci.getTime())) {
+            const diff = Math.floor((now - ci) / 86400000) + 1;
+            if (diff >= 1 && diff <= 120) calAge = diff;
+          }
+        }
+
+        document.getElementById("heroAgeText").textContent = `Umur Hari ke-${calAge}`;
+        document.getElementById("heroStrainMeta").textContent = `Chick-in: ${r.chickIn || "-"} | Strain: ${strain}`;
+
+        const missBanner = document.getElementById("missingLogBanner");
+        if (missBanner) {
+          if (calAge > latest.day && calAge > 0) {
+            missBanner.style.display = "block";
+            missBanner.textContent = `⚠️ Data tercatat s.d. H-${latest.day} (Belum input ${calAge - latest.day} hari: s.d. H-${calAge})`;
+          } else {
+            missBanner.style.display = "none";
+          }
+        }
+
         const totalBioKg = (latest.live * latest.bw) / 1000;
+        const totalFeedKg = cumFeedUsed * bagKg;
+        const feedPerBirdG = latest.live > 0 ? Math.round((totalFeedKg * 1000) / latest.live) : 0;
+        const livePct = initPop > 0 ? ((latest.live / initPop) * 100).toFixed(2) : "100.00";
 
-        document.getElementById("dashDayPill").textContent = `Hari ke-${lastDay}`;
-        document.getElementById("kpiPop").textContent = `${latest.live.toLocaleString("id-ID")} ekor`;
-        document.getElementById("kpiMortSub").textContent = `Mati: ${cumMort.toLocaleString("id-ID")} ekor`;
-        document.getElementById("kpiBw").textContent = `${Math.round(latest.bw).toLocaleString("id-ID")} gr`;
-        document.getElementById("kpiBiomass").textContent = `Biomassa: ${Math.round(totalBioKg).toLocaleString("id-ID")} kg`;
-        document.getElementById("kpiFeedKg").textContent = `${Math.round(totalFeedKg).toLocaleString("id-ID")} kg`;
-        document.getElementById("kpiFeedZak").textContent = `${cumFeed.toFixed(1)} zak`;
+        document.getElementById("heroBiomassVal").textContent = `${fmtInt(totalBioKg)} kg`;
+        document.getElementById("heroFeedPerBird").textContent = `Konsumsi: ${fmtInt(feedPerBirdG)} g/ekor`;
+
+        document.getElementById("kpiPop").textContent = `${fmtInt(latest.live)} ekor`;
+        document.getElementById("kpiLivePct").textContent = `Daya Hidup: ${livePct}%`;
+
+        const stockKg = latest.stockSak * bagKg;
+        document.getElementById("kpiStockKg").textContent = `${fmtInt(stockKg)} kg`;
+        document.getElementById("kpiStockZak").textContent = `${latest.stockSak.toFixed(1)} Sak`;
+
+        document.getElementById("kpiBw").textContent = `${fmtInt(latest.bw)} g${lastBwDay ? ` (H-${lastBwDay})` : ""}`;
+        document.getElementById("kpiBwStd").textContent = `Standar: ${fmtInt(getStdBw(lastBwDay || latest.day, strain))} g`;
+
         document.getElementById("kpiFcr").textContent = latest.fcr.toFixed(3);
-        document.getElementById("kpiIp").textContent = Math.round(latest.ip).toString();
-        document.getElementById("kpiIpGrade").textContent = latest.ip >= 350 ? "Sangat Baik" : (latest.ip >= 300 ? "Baik" : "Pantau");
+        document.getElementById("kpiFcrStd").textContent = `Standar: ${getStdFcr(latest.day).toFixed(2)}`;
 
-        const desc = [...list].reverse();
-        document.getElementById("recentLogRows").innerHTML = desc.length
-          ? desc.slice(0, 5).map((x) => `<tr><td><strong>H-${x.day}</strong></td><td>${x.mort}</td><td>${x.feed} zak</td><td>${x.bw}g</td><td>${x.fcr.toFixed(3)}</td><td><strong>${Math.round(x.ip)}</strong></td></tr>`).join("")
-          : `<tr><td colspan="6" style="color:#94a3b8;">Belum ada data log.</td></tr>`;
+        document.getElementById("kpiDeplesi").textContent = `${fmtInt(cumMort + cumAfkir)} ekor`;
+        document.getElementById("kpiDeplesiSplit").textContent = `Mati: ${fmtInt(cumMort)} | Afkir: ${fmtInt(cumAfkir)}`;
 
-        document.getElementById("allLogRows").innerHTML = desc.length
-          ? desc.map((x) => `<tr><td><strong>H-${x.day}</strong></td><td>${x.mort}</td><td>${x.live.toLocaleString("id-ID")}</td><td>${x.feed} zak</td><td>${x.bw}g</td><td>${x.fcr.toFixed(3)}</td><td><strong>${Math.round(x.ip)}</strong></td></tr>`).join("")
-          : `<tr><td colspan="7" style="color:#94a3b8;">Belum ada data.</td></tr>`;
+        const ipVal = Math.round(latest.ip);
+        document.getElementById("kpiIp").textContent = `${ipVal}${latest.day ? ` (H-${latest.day})` : ""}`;
+        document.getElementById("kpiIpGrade").textContent = ipVal >= 400 ? "Istimewa (>=400)" : (ipVal >= 350 ? "Sangat Baik (350-399)" : (ipVal >= 300 ? "Baik (300-349)" : "Perlu Evaluasi"));
+
+        // 3 Catatan Terakhir
+        const desc = [...computedRows].reverse();
+        const recEl = document.getElementById("recent3List");
+        recEl.innerHTML = desc.length
+          ? desc.slice(0, 3).map((x) => `
+              <div class="recent-item">
+                <div>
+                  <strong style="color:#34d399;">H-${x.day}</strong> <span style="color:#94a3b8;">(${x.date})</span>
+                  — Mati+Afkir: <strong>${x.deplesiHari}</strong> | Pakai: <strong>${x.feedUsed} sak</strong>
+                </div>
+                <span style="font-size:11px;color:#38bdf8;font-weight:700;">${x.rawBw > 0 ? x.rawBw + "g" : ""}</span>
+              </div>
+            `).join("")
+          : `<div style="font-size:12px;color:#94a3b8;padding:6px 0;">Belum ada catatan harian.</div>`;
+
+        // Tabel Riwayat Lengkap
+        const histBody = document.getElementById("fullHistoryRows");
+        histBody.innerHTML = computedRows.length
+          ? computedRows.map((x) => {
+              const fcrCls = x.fcr <= x.stdFcr ? "sc-good" : "sc-warn";
+              const ipInt = Math.round(x.ip);
+              const ipCls = ipInt >= 350 ? "sc-good" : (ipInt >= 300 ? "sc-warn" : "sc-bad");
+              return `
+                <tr>
+                  <td><strong>H-${x.day}</strong></td>
+                  <td>${x.date}</td>
+                  <td>${x.deplesiHari}</td>
+                  <td>${fmtInt(x.live)}</td>
+                  <td>${x.feedIn > 0 ? "+" + x.feedIn : "-"}</td>
+                  <td>${x.feedUsed} sak</td>
+                  <td>${x.stockSak.toFixed(1)} sak</td>
+                  <td>${x.rawBw > 0 ? x.rawBw + " g" : "-"}</td>
+                  <td>${x.rawBw > 0 ? `<span class="pill-score ${fcrCls}">${x.fcr.toFixed(3)}</span>` : "-"}</td>
+                  <td>${x.stdFcr.toFixed(2)}</td>
+                  <td>${x.rawBw > 0 ? `<span class="pill-score ${ipCls}">${ipInt}</span>` : "-"}</td>
+                  <td>${x.petugas}</td>
+                  <td>
+                    <button type="button" class="btn-sm btn-cyan" onclick="window.__editDayLog(${x.day})">Edit</button>
+                    <button type="button" class="btn-sm btn-red" onclick="window.__deleteDayLog(${x.day})">Hapus</button>
+                  </td>
+                </tr>
+              `;
+            }).join("")
+          : `<tr><td colspan="13" style="color:#94a3b8;">Belum ada riwayat harian.</td></tr>`;
 
         const inDay = document.getElementById("inDay");
         if (inDay && !inDay.dataset.manual) {
-          inDay.value = Math.min(120, lastDay + 1);
+          const nextD = Math.min(120, latest.day + 1);
+          inDay.value = nextD;
+          document.getElementById("inDate").value = addDaysStr(r.chickIn, nextD - 1) || new Date().toISOString().slice(0, 10);
+        }
+
+        renderCurveChart();
+        recalculateHarvest();
+      }
+
+      /* ================= SIMULATOR PANEN & KEUNTUNGAN ================= */
+      function recalculateHarvest() {
+        const r = activeRoomData || {};
+        const initPop = Number(r.initPop) || 12500;
+        const bagKg = Number(r.bagKg) || 50;
+        const latest = computedRows[computedRows.length - 1] || { day: 0, live: initPop };
+        const cumUsedZak = computedRows.reduce((acc, x) => acc + x.feedUsed, 0);
+
+        const targetAge = Math.max(1, Number(document.getElementById("simHarvestAge")?.value) || 32);
+        const targetBwG = Math.max(100, Number(document.getElementById("simTargetBw")?.value) || 1850);
+        const sellPrice = Math.max(0, Number(document.getElementById("simSellPrice")?.value) || 21500);
+        const extraZak = Math.max(0, Number(document.getElementById("simExtraFeed")?.value) || 0);
+        const feedPrice = Math.max(0, Number(document.getElementById("simFeedPrice")?.value) || 8800);
+        const docOvkPerBird = Math.max(0, Number(document.getElementById("simDocOvk")?.value) || 9500);
+
+        const estPop = latest.live;
+        const tonaseKg = (estPop * targetBwG) / 1000;
+        const totalFeedKg = (cumUsedZak + extraZak) * bagKg;
+        const projFcr = tonaseKg > 0 ? totalFeedKg / tonaseKg : 0;
+        const livePct = initPop > 0 ? (estPop / initPop) * 100 : 100;
+        const projIp = (projFcr > 0 && targetAge > 0) ? ((livePct * (targetBwG / 1000)) / (projFcr * targetAge)) * 100 : 0;
+
+        const omzet = tonaseKg * sellPrice;
+        const biaya = (totalFeedKg * feedPrice) + (initPop * docOvkPerBird);
+        const profit = omzet - biaya;
+        const profitPerDoc = initPop > 0 ? profit / initPop : 0;
+
+        document.getElementById("simTonaseVal").textContent = `${(tonaseKg / 1000).toFixed(3)} ton (${fmtInt(tonaseKg)} kg)`;
+        document.getElementById("simPopSub").textContent = `Populasi: ${fmtInt(estPop)} ekor`;
+        document.getElementById("simFcrIpVal").textContent = `FCR ${projFcr.toFixed(2)} | IP ${Math.round(projIp)}`;
+        document.getElementById("simGradeSub").textContent = projIp >= 400 ? "Istimewa (>= 400)" : (projIp >= 350 ? "Sangat Baik (350-399)" : "Baik / Standar");
+        document.getElementById("simOmzetVal").textContent = fmtRp(omzet);
+        document.getElementById("simBiayaSub").textContent = `Est. Biaya: ${fmtRp(biaya)}`;
+        document.getElementById("simProfitVal").textContent = fmtRp(profit);
+        document.getElementById("simProfitPerBird").textContent = `${fmtRp(profitPerDoc)} / ekor DOC`;
+      }
+
+      /* ================= EDIT & DELETE LOG ================= */
+      window.__editDayLog = function (day) {
+        const d = logsMap[day] || {};
+        const inDay = document.getElementById("inDay");
+        inDay.dataset.manual = "1";
+        inDay.value = day;
+        document.getElementById("inDate").value = d.date || addDaysStr(activeRoomData?.chickIn, day - 1) || "";
+        document.getElementById("inMort").value = d.mort || 0;
+        document.getElementById("inAfkir").value = d.afkir || 0;
+        document.getElementById("inFeedIn").value = d.feedIn || 0;
+        document.getElementById("inFeedUsed").value = d.feedUsed ?? d.feed ?? 0;
+        document.getElementById("inBw").value = d.bw || "";
+        document.getElementById("inTemp").value = d.temp || "";
+        document.getElementById("inNote").value = d.note || "";
+        switchPane("input");
+      };
+
+      window.__deleteDayLog = async function (day) {
+        if (!db || !activeRoomId) return;
+        if (!confirm(`Hapus catatan Hari ke-${day}?`)) return;
+        try {
+          const docId = `day_${String(day).padStart(3, "0")}`;
+          await db.collection("kandang_rooms").doc(activeRoomId).collection("logs").doc(docId).delete();
+          showToast("Catatan Dihapus", `Log Hari ke-${day} telah dihapus.`);
+        } catch (err) {
+          alert(err?.message || "Gagal menghapus catatan (hanya Pemilik/Bos yang dapat menghapus).");
+        }
+      };
+
+      /* ================= RAPEL MODAL ================= */
+      function buildRapelRows() {
+        const maxD = Math.min(120, Math.max(1, Number(document.getElementById("rapelMaxDay").value) || 22));
+        const tbody = document.getElementById("rapelTableBody");
+        let html = "";
+        for (let d = 1; d <= maxD; d++) {
+          const ex = logsMap[d] || {};
+          const dt = ex.date || addDaysStr(activeRoomData?.chickIn, d - 1) || "";
+          html += `
+            <tr data-rday="${d}">
+              <td><strong>H-${d}</strong></td>
+              <td><input type="date" class="rapel-date" value="${dt}" style="width:122px;padding:6px;font-size:11.5px;" /></td>
+              <td><input type="number" class="rapel-inp r-mort" min="0" value="${ex.mort || 0}" /></td>
+              <td><input type="number" class="rapel-inp r-afkir" min="0" value="${ex.afkir || 0}" /></td>
+              <td><input type="number" class="rapel-inp r-fin" min="0" step="0.1" value="${ex.feedIn || 0}" /></td>
+              <td><input type="number" class="rapel-inp r-fused" min="0" step="0.1" value="${ex.feedUsed ?? ex.feed ?? 0}" /></td>
+              <td><input type="number" class="rapel-inp r-bw" min="0" step="0.1" placeholder="-" value="${ex.bw || ""}" /></td>
+              <td><input type="text" class="rapel-note r-note" placeholder="Ket." value="${ex.note || ""}" /></td>
+            </tr>
+          `;
+        }
+        tbody.innerHTML = html;
+      }
+
+      function openRapelModal() {
+        const maxExisting = Math.max(22, ...Object.keys(logsMap).map(Number));
+        document.getElementById("rapelMaxDay").value = Math.min(120, maxExisting);
+        buildRapelRows();
+        document.getElementById("rapelSaveMsg").textContent = "";
+        document.getElementById("rapelModal").style.display = "flex";
+      }
+
+      async function saveAllRapel() {
+        const msg = document.getElementById("rapelSaveMsg");
+        if (!db || !activeRoomId) return;
+        const rows = document.querySelectorAll("#rapelTableBody tr[data-rday]");
+        if (!rows.length) return;
+        msg.style.color = "#94a3b8";
+        msg.textContent = "Menyimpan data rapel ke cloud...";
+        try {
+          const batch = db.batch();
+          const petugas = document.getElementById("profNameText").textContent || "Petugas";
+          const nowIso = new Date().toISOString();
+
+          rows.forEach((tr) => {
+            const day = Number(tr.getAttribute("data-rday"));
+            const date = tr.querySelector(".rapel-date")?.value || "";
+            const mort = Number(tr.querySelector(".r-mort")?.value) || 0;
+            const afkir = Number(tr.querySelector(".r-afkir")?.value) || 0;
+            const feedIn = Number(tr.querySelector(".r-fin")?.value) || 0;
+            const feedUsed = Number(tr.querySelector(".r-fused")?.value) || 0;
+            const bw = Number(tr.querySelector(".r-bw")?.value) || 0;
+            const note = (tr.querySelector(".r-note")?.value || "").trim();
+
+            if (mort > 0 || afkir > 0 || feedIn > 0 || feedUsed > 0 || bw > 0 || note || logsMap[day]) {
+              const docRef = db.collection("kandang_rooms").doc(activeRoomId).collection("logs").doc(`day_${String(day).padStart(3, "0")}`);
+              batch.set(docRef, {
+                day, date, mort, afkir, feedIn, feedUsed,
+                feed: feedUsed,
+                bw, note, petugas, updatedAt: nowIso
+              }, { merge: true });
+            }
+          });
+          await batch.commit();
+          msg.style.color = "#34d399";
+          msg.textContent = "Semua baris rapel berhasil disimpan!";
+          setTimeout(() => { document.getElementById("rapelModal").style.display = "none"; }, 800);
+        } catch (err) {
+          msg.style.color = "#fca5a5";
+          msg.textContent = err?.message || "Gagal menyimpan rapel.";
         }
       }
 
-      function renderNotifs() {
-        const badge = document.getElementById("notifCountBadge");
-        const navBadge = document.getElementById("navBadge");
-        const ul = document.getElementById("notifItems");
-        if (badge) badge.textContent = String(unreadCount);
-        if (navBadge) {
-          navBadge.textContent = String(unreadCount);
-          navBadge.style.display = unreadCount > 0 ? "inline-flex" : "none";
-        }
-        if (!ul) return;
-        ul.innerHTML = notifList.length
-          ? notifList.slice(0, 25).map((n) => `<li style="display:block;"><div style="font-weight:700;">${n.title}</div><div style="font-size:11px;color:#94a3b8;">${n.sub}</div></li>`).join("")
-          : `<li style="color:#94a3b8;">Belum ada notifikasi baru.</li>`;
-      }
-
+      /* ================= FIRESTORE REAL-TIME LISTENER ================= */
       function subscribeLogs(roomId) {
         if (typeof unsubLogs === "function") unsubLogs();
         logsMap = {};
@@ -911,43 +1702,35 @@
               return;
             }
             if (dayNum) logsMap[dayNum] = d;
-
-            if (initialLogsLoaded && selectedRole === "owner") {
-              const title = `Update Log (${roomId}) • Hari ke-${dayNum || "?"}`;
-              const sub = `Mati: ${d.mort ?? 0} | Pakan: ${d.feed ?? 0} zak | BB: ${d.bw ?? 0} gr`;
-              unreadCount += 1;
-              notifList.unshift({ title, sub: `${sub} • ${new Date().toLocaleTimeString("id-ID")}` });
-              renderNotifs();
-              showToast(title, sub);
+            if (initialLogsLoaded) {
+              showToast(`Update H-${dayNum} (${roomId})`, `Mati+Afkir: ${(d.mort || 0) + (d.afkir || 0)} | Pakai: ${d.feedUsed ?? d.feed ?? 0} sak`);
             }
           });
           initialLogsLoaded = true;
-          renderMetrics();
-        }, (err) => {
-          console.error("Logs listener:", err);
-        });
+          renderAllDashboard();
+        }, (err) => console.error("Logs listener:", err));
       }
 
+      /* ================= AUTHENTICATION + BIOMETRIC + AUTO-LINK UID ================= */
       async function authenticateUser(petugasRaw, passwordRaw) {
         if (!auth) throw new Error("Firebase Auth belum tersedia.");
         const petugas = String(petugasRaw || "").trim();
         const secret = String(passwordRaw || "").trim();
-        if (!secret || secret.length < 4) {
-          throw new Error("Masukkan Password / PIN (minimal 4 karakter).");
-        }
+        if (!secret || secret.length < 4) throw new Error("Masukkan Password / PIN (minimal 4 karakter).");
 
         const emailCandidate = normalizeEmail(petugas);
         if (emailCandidate && emailCandidate.includes("@")) {
-          if (secret.length < 6) {
-            throw new Error("Untuk login dengan Email, Password minimal 6 karakter.");
-          }
+          if (secret.length < 6) throw new Error("Untuk akun Email, Password minimal 6 karakter.");
           try {
             const cred = await auth.signInWithEmailAndPassword(emailCandidate, secret);
             return cred.user;
           } catch (err) {
-            if (err?.code === "auth/user-not-found" || err?.code === "auth/invalid-credential") {
+            if (err?.code === "auth/user-not-found") {
               const created = await auth.createUserWithEmailAndPassword(emailCandidate, secret);
               return created.user;
+            }
+            if (err?.code === "auth/wrong-password" || err?.code === "auth/invalid-credential") {
+              throw new Error("Password salah untuk email ini. Gunakan tombol Reset Password di bawah jika lupa.");
             }
             throw err;
           }
@@ -966,19 +1749,11 @@
           if (!avail?.isAvailable) return false;
           await bio.setCredentials({
             username: payload.petugas || payload.roomId,
-            password: JSON.stringify({
-              roomId: payload.roomId,
-              petugas: payload.petugas,
-              secret: payload.secret,
-              abkPin: payload.abkPin || "",
-              role: payload.role
-            }),
+            password: JSON.stringify(payload),
             server: `broilerku_${payload.roomId}`
           });
           return true;
-        } catch (_) {
-          return false;
-        }
+        } catch (_) { return false; }
       }
 
       async function loginWithBiometric() {
@@ -1002,14 +1777,7 @@
               const creds = await bio.getCredentials({ server: `broilerku_${targetRoom}` });
               if (creds?.password) {
                 const parsed = JSON.parse(creds.password);
-                await enterRoomSession({
-                  roomIdRaw: parsed.roomId || targetRoom,
-                  pinRaw: parsed.secret,
-                  abkPinRaw: parsed.abkPin || "",
-                  petugasRaw: parsed.petugas || "",
-                  roleRaw: parsed.role || selectedRole,
-                  fromBiometric: true
-                });
+                await enterRoomSession({ ...parsed, roomIdRaw: parsed.roomId || targetRoom, pinRaw: parsed.secret, petugasRaw: parsed.petugas, roleRaw: parsed.role, fromBiometric: true });
                 return;
               }
             }
@@ -1020,13 +1788,11 @@
 
         const typedPin = String(document.getElementById("ownerPinInput")?.value || "").trim();
         const activePin = typedPin || saved?.secret || "";
-        const activePetugas = String(document.getElementById("petugasNameInput")?.value || "").trim() || saved?.petugas || "Ari Andika";
-
+        const activePetugas = String(document.getElementById("petugasNameInput")?.value || "").trim() || saved?.petugas || "";
         if (!activePin) {
           document.getElementById("ownerPinInput")?.focus();
-          return showErr("Masukkan Password / PIN terlebih dahulu untuk masuk.");
+          return showErr("Masukkan Password / PIN terlebih dahulu sebelum memakai Masuk Cepat.");
         }
-
         await enterRoomSession({
           roomIdRaw: targetRoom,
           pinRaw: activePin,
@@ -1045,15 +1811,11 @@
         const petugas = String(petugasRaw || "").trim() || (roleRaw === "abk" ? "Petugas ABK" : "Pemilik / Bos");
         const requestedRole = roleRaw === "abk" ? "abk" : "owner";
 
-        if (!roomId || roomId.length < 3) {
-          return showErr("Isi Username / ID Kandang (minimal 3 karakter).");
-        }
-        if (!secret || secret.length < 4) {
-          return showErr("Masukkan Password / PIN (minimal 4 karakter).");
-        }
+        if (!roomId || roomId.length < 3) return showErr("Isi Username / ID Kandang (minimal 3 karakter).");
+        if (!secret || secret.length < 4) return showErr("Masukkan Password / PIN (minimal 4 karakter).");
 
         try {
-          showOk("Memverifikasi akses ruang kandang...");
+          showOk("Menghubungkan ke ruang kandang...");
           const user = await authenticateUser(petugas, secret);
           const uid = user.uid;
           const userEmail = normalizeEmail(user.email || (petugas.includes("@") ? petugas : ""));
@@ -1063,12 +1825,11 @@
           const docRef = db.collection("kandang_rooms").doc(roomId);
           const snap = await docRef.get();
           const nowIso = new Date().toISOString();
-
           let resolvedRole = requestedRole;
 
           if (!snap.exists) {
             if (requestedRole !== "owner") {
-              return showErr("Ruang kandang belum dibuat. Masuk sebagai Pemilik / Bos untuk membuat kandang baru.");
+              return showErr("Ruang kandang belum ada. Masuk sebagai Pemilik / Bos untuk membuat kandang baru.");
             }
             const newRoom = {
               roomId,
@@ -1082,8 +1843,9 @@
               petugasName: petugas,
               chickIn: nowIso.slice(0, 10),
               initPop: 12500,
-              initWeight: 40,
+              initWeight: 36,
               bagKg: 50,
+              strain: "Cobb 500",
               updatedAt: nowIso
             };
             await docRef.set(newRoom);
@@ -1109,7 +1871,7 @@
             if (requestedRole === "owner") {
               const pinOk = !existing.ownerPinHash || existing.ownerPinHash === ownerHash;
               if (!isRegisteredOwner || !pinOk) {
-                return showErr("Akun / PIN Pemilik tidak sesuai untuk ruang kandang ini.");
+                return showErr("Akun / Password Pemilik tidak cocok dengan ruang kandang ini.");
               }
               const nextOwnerUids = uniqueList([...ownerUids, uid]);
               const nextOwnerEmails = userEmail ? uniqueList([...ownerEmails, userEmail]) : ownerEmails;
@@ -1127,7 +1889,7 @@
               resolvedRole = "owner";
             } else {
               if (!isRegisteredAbk && !isRegisteredOwner) {
-                return showErr("Email/akun atau PIN ABK belum terdaftar untuk kandang ini.");
+                return showErr("Email/akun ABK belum didaftarkan oleh Pemilik kandang ini.");
               }
               if (isRegisteredOwner && !isRegisteredAbk) {
                 const nextOwnerUids = uniqueList([...ownerUids, uid]);
@@ -1147,23 +1909,12 @@
           selectedRole = resolvedRole;
           setRole(resolvedRole);
 
-          const sessionRecord = {
-            roomId,
-            petugas,
-            secret,
-            abkPin,
-            role: resolvedRole,
-            email: userEmail
-          };
+          const sessionRecord = { roomId, petugas, secret, abkPin, role: resolvedRole, email: userEmail };
           localStorage.setItem("broilerku_secure_session", JSON.stringify(sessionRecord));
-          if (!fromBiometric) {
-            await saveBiometricSession(sessionRecord);
-          }
+          if (!fromBiometric) await saveBiometricSession(sessionRecord);
 
-          const lblQuick = document.getElementById("quickLoginLabel");
-          if (lblQuick) {
-            lblQuick.textContent = `Masuk Cepat Biometrik (${petugas} • ${roomId})`;
-          }
+          const displayName = petugas.includes("@") ? petugas.split("@")[0] : petugas;
+          const initialChar = (displayName[0] || "B").toUpperCase();
 
           document.getElementById("loginCard").style.display = "none";
           document.getElementById("builtByFooter").style.display = "none";
@@ -1171,91 +1922,184 @@
           document.getElementById("mainDashboard").style.display = "flex";
           document.getElementById("mainNav").style.display = "flex";
 
-          document.getElementById("hdrRoleBadge").textContent = resolvedRole === "owner" ? "Pemilik / Bos" : "ABK Kandang";
-          document.getElementById("cfgPetugas").textContent = petugas;
-          document.getElementById("cfgAccountEmail").textContent = userEmail || "Sesi Terenkripsi";
-          document.getElementById("cfgRole").textContent = resolvedRole === "owner" ? "Pemilik / Bos" : "ABK Kandang";
-          document.getElementById("cfgRoomId").textContent = roomId;
-          document.getElementById("ownerOnlyBox").style.display = resolvedRole === "owner" ? "block" : "none";
+          document.getElementById("hdrRoomMeta").textContent = `${displayName} (${resolvedRole === "owner" ? "Pemilik / Bos" : "ABK"}) • ID: ${roomId}`;
+          document.getElementById("hdrShortName").textContent = displayName.slice(0, 12);
+          document.getElementById("hdrAvatarInitial").textContent = initialChar;
+          document.getElementById("profilePhotoFallback").textContent = initialChar;
 
+          document.getElementById("profNameText").textContent = petugas;
+          document.getElementById("profEmailText").textContent = userEmail || "Login PIN / ID Kandang";
+          document.getElementById("profRoleRoomText").textContent = `${resolvedRole === "owner" ? "Pemilik / Bos" : "ABK Kandang"} • ID: ${roomId}`;
+
+          document.getElementById("ownerAccessConfig").style.display = resolvedRole === "owner" ? "block" : "none";
           document.getElementById("cfgFarmName").value = activeRoomData.farmName || roomId;
+          document.getElementById("cfgChickIn").value = activeRoomData.chickIn || nowIso.slice(0, 10);
+          document.getElementById("cfgInitPop").value = activeRoomData.initPop || 12500;
+          document.getElementById("cfgInitBw").value = activeRoomData.initWeight || 36;
+          document.getElementById("cfgBagKg").value = activeRoomData.bagKg || 50;
+          document.getElementById("cfgStrain").value = activeRoomData.strain || "Cobb 500";
           document.getElementById("cfgAbkEmails").value = (activeRoomData.abkEmails || []).join(", ");
-          document.getElementById("cfgPop").value = activeRoomData.initPop || 12500;
-          document.getElementById("cfgBw").value = activeRoomData.initWeight || 40;
-          document.getElementById("cfgBag").value = activeRoomData.bagKg || 50;
 
+          renderProfilePhoto();
           showOk("");
-          switchPane("ringkasan");
+          switchPane("home");
           await syncUserRooms(uid, roomId, activeRoomData.farmName || roomId, resolvedRole);
           await loadUserRooms(uid, roomId);
           subscribeLogs(roomId);
-          renderMetrics();
-          renderNotifs();
+          renderAllDashboard();
         } catch (err) {
           showErr(`Gagal terhubung ke server: ${err?.message || "Periksa koneksi dan kredensial."}`);
         }
       }
 
-      async function saveLog() {
-        const msgEl = document.getElementById("logSaveMsg");
+      /* ================= SAVE SINGLE LOG & CONFIG ================= */
+      async function saveSingleLog() {
+        const msg = document.getElementById("logSaveMsg");
         if (!db || !activeRoomId) return;
         const day = Math.floor(Number(document.getElementById("inDay").value));
+        const date = document.getElementById("inDate").value || new Date().toISOString().slice(0, 10);
         const mort = Number(document.getElementById("inMort").value) || 0;
-        const feed = Number(document.getElementById("inFeed").value) || 0;
+        const afkir = Number(document.getElementById("inAfkir").value) || 0;
+        const feedIn = Number(document.getElementById("inFeedIn").value) || 0;
+        const feedUsed = Number(document.getElementById("inFeedUsed").value) || 0;
         const bw = Number(document.getElementById("inBw").value) || 0;
+        const temp = (document.getElementById("inTemp").value || "").trim();
+        const note = (document.getElementById("inNote").value || "").trim();
+        const petugas = document.getElementById("profNameText").textContent || "Petugas";
+
         if (day < 1 || day > 120) {
-          msgEl.style.color = "#fca5a5";
-          msgEl.textContent = "Hari ke- harus antara 1 sampai 120.";
+          msg.style.color = "#fca5a5";
+          msg.textContent = "Umur hari harus antara 1 sampai 120.";
           return;
         }
         try {
           const docId = `day_${String(day).padStart(3, "0")}`;
           await db.collection("kandang_rooms").doc(activeRoomId).collection("logs").doc(docId).set({
-            day, mort, feed, bw, updatedAt: new Date().toISOString()
+            day, date, mort, afkir, feedIn, feedUsed,
+            feed: feedUsed,
+            bw, temp, note, petugas, updatedAt: new Date().toISOString()
           }, { merge: true });
           document.getElementById("inDay").dataset.manual = "";
-          msgEl.style.color = "#6ee7b7";
-          msgEl.textContent = `Log Hari ke-${day} tersimpan.`;
+          msg.style.color = "#34d399";
+          msg.textContent = `Data H-${day} tersimpan & terkirim ke semua HP!`;
         } catch (err) {
-          msgEl.style.color = "#fca5a5";
-          msgEl.textContent = err?.message || "Gagal menyimpan log.";
+          msg.style.color = "#fca5a5";
+          msg.textContent = err?.message || "Gagal menyimpan laporan.";
         }
       }
 
-      async function saveConfig() {
+      async function saveRoomConfig() {
         const st = document.getElementById("cfgSaveStatus");
         if (!db || !activeRoomId || selectedRole !== "owner") return;
         const farmName = (document.getElementById("cfgFarmName").value || "").trim() || activeRoomId;
+        const chickIn = document.getElementById("cfgChickIn").value || new Date().toISOString().slice(0, 10);
+        const initPop = Number(document.getElementById("cfgInitPop").value) || 12500;
+        const initWeight = Number(document.getElementById("cfgInitBw").value) || 36;
+        const bagKg = Number(document.getElementById("cfgBagKg").value) || 50;
+        const strain = document.getElementById("cfgStrain").value || "Cobb 500";
         const abkEmails = parseEmailCsv(document.getElementById("cfgAbkEmails").value);
-        const initPop = Number(document.getElementById("cfgPop").value) || 12500;
-        const initWeight = Number(document.getElementById("cfgBw").value) || 40;
-        const bagKg = Number(document.getElementById("cfgBag").value) || 50;
         const nowIso = new Date().toISOString();
+
         try {
           await db.collection("kandang_rooms").doc(activeRoomId).update({
-            farmName, abkEmails, initPop, initWeight, bagKg, updatedAt: nowIso
+            farmName, chickIn, initPop, initWeight, bagKg, strain, abkEmails, updatedAt: nowIso
           });
-          activeRoomData = Object.assign({}, activeRoomData, { farmName, abkEmails, initPop, initWeight, bagKg, updatedAt: nowIso });
-          if (auth?.currentUser?.uid) {
-            await syncUserRooms(auth.currentUser.uid, activeRoomId, farmName, selectedRole);
-          }
-          renderMetrics();
-          st.style.color = "#6ee7b7";
-          st.textContent = "Pengaturan kandang tersimpan.";
+          activeRoomData = Object.assign({}, activeRoomData, { farmName, chickIn, initPop, initWeight, bagKg, strain, abkEmails, updatedAt: nowIso });
+          if (auth?.currentUser?.uid) await syncUserRooms(auth.currentUser.uid, activeRoomId, farmName, selectedRole);
+          renderAllDashboard();
+          st.style.color = "#34d399";
+          st.textContent = "Pengaturan kandang berhasil disimpan.";
         } catch (err) {
           st.style.color = "#fca5a5";
           st.textContent = err?.message || "Gagal menyimpan pengaturan.";
         }
       }
 
+      /* ================= EXPORT & IMPORT JSON / CSV ================= */
+      function exportHistoryCsv() {
+        if (!computedRows.length) return alert("Belum ada data untuk diekspor.");
+        const header = ["Hari", "Tanggal", "Mati", "Afkir", "Populasi", "Masuk_Sak", "Pakai_Sak", "Sisa_Sak", "Bobot_g", "FCR", "IP", "Petugas"];
+        const lines = [header.join(",")].concat(
+          computedRows.map((x) => [x.day, x.date, x.mort, x.afkir, x.live, x.feedIn, x.feedUsed, x.stockSak.toFixed(1), x.rawBw || 0, x.fcr.toFixed(3), Math.round(x.ip), `"${x.petugas}"`].join(","))
+        );
+        const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `broilerku_${activeRoomId}_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+      }
+
+      function downloadBackupJson() {
+        const payload = { roomId: activeRoomId, room: activeRoomData, logs: logsMap, exportedAt: new Date().toISOString() };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `backup_${activeRoomId}_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+      }
+
+      async function handleImportFile(file) {
+        if (!file || !db || !activeRoomId) return;
+        const text = await file.text();
+        try {
+          const batch = db.batch();
+          const nowIso = new Date().toISOString();
+          if (file.name.toLowerCase().endsWith(".json")) {
+            const parsed = JSON.parse(text);
+            const logsObj = parsed.logs || parsed;
+            Object.values(logsObj).forEach((item) => {
+              const d = Number(item.day);
+              if (d >= 1 && d <= 120) {
+                const ref = db.collection("kandang_rooms").doc(activeRoomId).collection("logs").doc(`day_${String(d).padStart(3, "0")}`);
+                batch.set(ref, {
+                  day: d,
+                  date: item.date || "",
+                  mort: Number(item.mort) || 0,
+                  afkir: Number(item.afkir) || 0,
+                  feedIn: Number(item.feedIn) || 0,
+                  feedUsed: Number(item.feedUsed ?? item.feed) || 0,
+                  feed: Number(item.feedUsed ?? item.feed) || 0,
+                  bw: Number(item.bw) || 0,
+                  note: item.note || "",
+                  updatedAt: nowIso
+                }, { merge: true });
+              }
+            });
+          } else {
+            const lines = text.split(/\r?\n/).slice(1);
+            lines.forEach((line) => {
+              const cols = line.split(",");
+              const d = Number(cols[0]);
+              if (d >= 1 && d <= 120) {
+                const ref = db.collection("kandang_rooms").doc(activeRoomId).collection("logs").doc(`day_${String(d).padStart(3, "0")}`);
+                batch.set(ref, {
+                  day: d,
+                  date: (cols[1] || "").trim(),
+                  mort: Number(cols[2]) || 0,
+                  afkir: Number(cols[3]) || 0,
+                  feedIn: Number(cols[5]) || 0,
+                  feedUsed: Number(cols[6]) || 0,
+                  feed: Number(cols[6]) || 0,
+                  bw: Number(cols[8]) || 0,
+                  updatedAt: nowIso
+                }, { merge: true });
+              }
+            });
+          }
+          await batch.commit();
+          showToast("Impor Berhasil", "Data lama berhasil dimuat ke cloud.");
+        } catch (err) {
+          alert("Format file impor tidak valid: " + (err?.message || ""));
+        }
+      }
+
       function signOutApp() {
         if (typeof unsubLogs === "function") unsubLogs();
-        if (auth && auth.currentUser) {
-          auth.signOut().catch(() => {});
-        }
+        if (auth?.currentUser) auth.signOut().catch(() => {});
         activeRoomId = "";
         activeRoomData = null;
         logsMap = {};
+        computedRows = [];
         document.getElementById("mainDashboard").style.display = "none";
         document.getElementById("mainNav").style.display = "none";
         document.getElementById("mainHeader").style.display = "none";
@@ -1264,7 +2108,9 @@
         showErr("");
       }
 
+      /* ================= INIT EVENTS ================= */
       function initEvents() {
+        renderProfilePhoto();
         const savedRaw = localStorage.getItem("broilerku_secure_session");
         if (savedRaw) {
           try {
@@ -1272,9 +2118,7 @@
             if (s?.roomId) document.getElementById("roomIdInput").value = s.roomId;
             if (s?.petugas) document.getElementById("petugasNameInput").value = s.petugas;
             const lbl = document.getElementById("quickLoginLabel");
-            if (lbl && s?.petugas && s?.roomId) {
-              lbl.textContent = `Masuk Cepat Biometrik (${s.petugas} • ${s.roomId})`;
-            }
+            if (lbl && s?.petugas && s?.roomId) lbl.textContent = `Masuk Cepat Biometrik (${s.petugas} • ${s.roomId})`;
           } catch (_) {}
         }
 
@@ -1283,11 +2127,23 @@
         document.getElementById("toggleOwnerPinBtn")?.addEventListener("click", () => toggleInputVis("ownerPinInput", "toggleOwnerPinBtn"));
         document.getElementById("toggleAbkPinBtn")?.addEventListener("click", () => toggleInputVis("abkPinInput", "toggleAbkPinBtn"));
 
-        document.getElementById("mascotLogoBtn")?.addEventListener("click", () => {
-          showToast("broilerku • BroilerSync Pro v8.9", "Siap mengelola FCR, IP & log harian kandang");
+        document.getElementById("toggleResetBtn")?.addEventListener("click", () => {
+          const box = document.getElementById("resetPasswordBox");
+          const curEmail = document.getElementById("petugasNameInput")?.value || "";
+          if (curEmail.includes("@")) document.getElementById("resetEmailInput").value = curEmail.trim();
+          box.style.display = box.style.display === "block" ? "none" : "block";
         });
-        document.getElementById("hdrLogoBtn")?.addEventListener("click", () => {
-          showToast("broilerku", `Ruang aktif: ${activeRoomId || "-"}`);
+
+        document.getElementById("sendResetEmailBtn")?.addEventListener("click", async () => {
+          const email = normalizeEmail(document.getElementById("resetEmailInput")?.value);
+          if (!email || !email.includes("@")) return showErr("Masukkan alamat email yang valid untuk reset password.");
+          try {
+            await auth.sendPasswordResetEmail(email);
+            document.getElementById("resetPasswordBox").style.display = "none";
+            showOk(`Tautan reset password telah dikirim ke ${email}. Cek kotak masuk atau folder Spam.`);
+          } catch (err) {
+            showErr(err?.message || "Gagal mengirim email reset password.");
+          }
         });
 
         document.getElementById("enterRoomBtn")?.addEventListener("click", () => {
@@ -1303,19 +2159,51 @@
 
         document.getElementById("quickLoginBtn")?.addEventListener("click", loginWithBiometric);
 
+        // Header profile chip -> Tab Atur (Profil)
+        document.getElementById("hdrProfileChip")?.addEventListener("click", () => switchPane("atur"));
+        document.getElementById("ctaCatatHarian")?.addEventListener("click", () => switchPane("input"));
+        document.getElementById("btnLihatSemua")?.addEventListener("click", () => switchPane("riwayat"));
+
+        // Rapel modal triggers
+        document.getElementById("ctaRapelData")?.addEventListener("click", openRapelModal);
+        document.getElementById("btnOpenRapelFromInput")?.addEventListener("click", openRapelModal);
+        document.getElementById("btnRapelFromHistory")?.addEventListener("click", openRapelModal);
+        document.getElementById("btnOpenRapelFromAtur")?.addEventListener("click", openRapelModal);
+        document.getElementById("closeRapelBtn")?.addEventListener("click", () => { document.getElementById("rapelModal").style.display = "none"; });
+        document.getElementById("reloadRapelRowsBtn")?.addEventListener("click", buildRapelRows);
+        document.getElementById("saveAllRapelBtn")?.addEventListener("click", saveAllRapel);
+
+        // Curve sub-tabs
+        document.querySelectorAll(".seg-btn[data-curve]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeCurveTab = btn.getAttribute("data-curve") || "bw";
+            document.querySelectorAll(".seg-btn[data-curve]").forEach((b) => b.classList.toggle("active", b === btn));
+            renderCurveChart();
+          });
+        });
+
+        // Photo upload
+        document.getElementById("profilePhotoInput")?.addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) compressAndSavePhoto(file);
+        });
+        document.getElementById("removePhotoBtn")?.addEventListener("click", () => {
+          localStorage.removeItem("broilerku_profile_photo");
+          renderProfilePhoto();
+        });
+
+        // Multi-room switch
         document.getElementById("multiRoomSelect")?.addEventListener("change", async (e) => {
           const targetId = cleanRoomId(e.target.value);
           if (!targetId || targetId === activeRoomId) return;
-          const savedRawNow = localStorage.getItem("broilerku_secure_session");
-          let savedNow = null;
-          try { savedNow = savedRawNow ? JSON.parse(savedRawNow) : null; } catch (_) {}
-          if (!savedNow?.secret) return;
+          const saved = JSON.parse(localStorage.getItem("broilerku_secure_session") || "{}");
+          if (!saved.secret) return;
           await enterRoomSession({
             roomIdRaw: targetId,
-            pinRaw: savedNow.secret,
-            abkPinRaw: savedNow.abkPin || "",
-            petugasRaw: savedNow.petugas || "",
-            roleRaw: savedNow.role || selectedRole,
+            pinRaw: saved.secret,
+            abkPinRaw: saved.abkPin || "",
+            petugasRaw: saved.petugas || "",
+            roleRaw: saved.role || selectedRole,
             fromBiometric: true
           });
         });
@@ -1324,7 +2212,30 @@
           const savedRawNow = localStorage.getItem("broilerku_secure_session");
           if (!savedRawNow) return alert("Data sesi belum tersimpan.");
           const ok = await saveBiometricSession(JSON.parse(savedRawNow));
-          alert(ok ? "Biometrik perangkat berhasil diaktifkan untuk kandang ini." : "Biometrik perangkat belum tersedia di lingkungan ini.");
+          alert(ok ? "Biometrik perangkat berhasil diaktifkan." : "Biometrik perangkat belum tersedia di lingkungan ini.");
+        });
+
+        // Inputs & actions
+        document.getElementById("inDay")?.addEventListener("change", () => { document.getElementById("inDay").dataset.manual = "1"; });
+        document.getElementById("saveLogBtn")?.addEventListener("click", saveSingleLog);
+        document.getElementById("saveCfgBtn")?.addEventListener("click", saveRoomConfig);
+        document.getElementById("btnExportCsv")?.addEventListener("click", exportHistoryCsv);
+        document.getElementById("btnDownloadBackup")?.addEventListener("click", downloadBackupJson);
+        document.getElementById("importJsonCsvInput")?.addEventListener("change", (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (f) handleImportFile(f);
+        });
+        document.getElementById("btnSignOut")?.addEventListener("click", signOutApp);
+
+        ["simHarvestAge", "simTargetBw", "simSellPrice", "simExtraFeed", "simFeedPrice", "simDocOvk"].forEach((id) => {
+          document.getElementById(id)?.addEventListener("input", recalculateHarvest);
+        });
+
+        document.querySelectorAll(".nav-btn[data-pane]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const p = btn.getAttribute("data-pane");
+            if (p) switchPane(p);
+          });
         });
 
         document.querySelectorAll("img.mascot-img").forEach((img) => {
@@ -1335,37 +2246,15 @@
               img.style.display = "none";
               const tag = document.createElement("span");
               tag.textContent = "BK";
-              tag.style.cssText = "font-weight:900;font-size:16px;color:#fb923c;";
+              tag.style.cssText = "font-weight:900;font-size:15px;color:#fb923c;";
               btn.appendChild(tag);
             }
           });
         });
-
-        document.getElementById("jumpInputBtn")?.addEventListener("click", () => switchPane("input"));
-        document.getElementById("inDay")?.addEventListener("change", () => {
-          document.getElementById("inDay").dataset.manual = "1";
-        });
-        document.getElementById("saveLogBtn")?.addEventListener("click", saveLog);
-        document.getElementById("markReadBtn")?.addEventListener("click", () => {
-          unreadCount = 0;
-          renderNotifs();
-        });
-        document.getElementById("saveCfgBtn")?.addEventListener("click", saveConfig);
-        document.getElementById("hdrSignOutBtn")?.addEventListener("click", signOutApp);
-
-        document.querySelectorAll(".nav-btn[data-pane]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const p = btn.getAttribute("data-pane");
-            if (p) switchPane(p);
-          });
-        });
       }
 
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", initEvents);
-      } else {
-        initEvents();
-      }
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initEvents);
+      else initEvents();
     })();
   </script>
 </body>
