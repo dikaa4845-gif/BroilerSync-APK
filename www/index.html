@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-512.png" />
-  <title>BroilerSync Pro v9.1 - Smart Poultry Management</title>
+  <title>BroilerSync Pro v9.2 - Smart Poultry Management</title>
   <style>
     :root {
       --bg: #090d16;
@@ -110,7 +110,7 @@
 <div id="loginView">
   <div class="login-card">
     <div class="login-banner">
-      <div class="login-badge">BROILERSYNC PRO v9.1</div>
+      <div class="login-badge">BROILERSYNC PRO v9.2</div>
       <div style="font-size:2.2rem; margin: 4px 0;">🐔</div>
       <h1>BroilerSync Online</h1>
       <p>Manajemen Kandang Close-House, FCR, IP & Estimasi Panen</p>
@@ -153,7 +153,7 @@
       </div>
       <div id="loginStatus" class="status-box"></div>
       <div style="margin-top:12px; text-align:center; font-size:0.72rem; color:#94a3b8;">
-        🔒 PIN dienkripsi SHA-256 • Akses Bos & ABK Terpisah
+        🔒 PIN dienkripsi SHA-256 • Biometrik Ketat &amp; Validasi Input
       </div>
     </div>
   </div>
@@ -164,7 +164,7 @@
     <div class="header-left">
       <button type="button" class="logo-pill" id="btnLogoHome" onclick="switchTab('home')" title="Kembali ke Home">🐔</button>
       <div class="header-title">
-        <h2><span id="hdrFarmName">Kandang 01</span> <span class="ver-tag">v9.1</span></h2>
+        <h2><span id="hdrFarmName">Kandang 01</span> <span class="ver-tag">v9.2</span></h2>
         <small id="hdrSub">ID: - | Akun: -</small>
       </div>
     </div>
@@ -223,7 +223,7 @@
           <div class="kpi-sub" id="kpiFcrStd">Standar: -</div>
         </div>
         <div class="kpi" style="border-color: rgba(244, 63, 94, 0.35);">
-          <div class="kpi-label">Total Kematian & Afkir</div>
+          <div class="kpi-label">Total Kematian &amp; Afkir</div>
           <div class="kpi-val" style="color:#fda4af;" id="kpiTotalMort">0 ekor (0,00%)</div>
           <div class="kpi-sub" style="color:var(--muted);" id="kpiMortDetail">Mati: 0 | Afkir: 0</div>
         </div>
@@ -310,14 +310,14 @@
           <label>Keterangan</label>
           <input type="text" id="inNote" placeholder="Contoh: Pakan B11, DO 40 sak" />
         </div>
-        <button type="button" class="btn btn-primary" id="btnSaveLog" onclick="saveDailyLog()">Simpan & Update ke Semua HP</button>
+        <button type="button" class="btn btn-primary" id="btnSaveLog" onclick="saveDailyLog()">Simpan &amp; Update ke Semua HP</button>
       </div>
     </section>
 
     <section id="tab-history" class="view-section">
       <div class="card">
         <div class="card-title">
-          <span>Riwayat Harian, FCR & IP</span>
+          <span>Riwayat Harian, FCR &amp; IP</span>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="btn btn-warn btn-sm" onclick="openBulkModal()">📥 Impor / Rapel</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="exportCSV()">📤 Export CSV</button>
@@ -350,7 +350,7 @@
 
     <section id="tab-harvest" class="view-section">
       <div class="card">
-        <div class="card-title">💰 Simulator Panen & Keuntungan</div>
+        <div class="card-title">💰 Simulator Panen &amp; Keuntungan</div>
         <div class="grid-2">
           <div class="field">
             <label>Rencana Umur Panen (Hari)</label>
@@ -388,7 +388,7 @@
             <div class="kpi-sub" id="simOutPop">Populasi: 0 ekor</div>
           </div>
           <div class="kpi">
-            <div class="kpi-label">Proyeksi FCR & IP</div>
+            <div class="kpi-label">Proyeksi FCR &amp; IP</div>
             <div class="kpi-val" style="color:#6ee7b7;" id="simOutFcrIp">-</div>
             <div class="kpi-sub" id="simOutIpCat">Kategori IP: -</div>
           </div>
@@ -411,8 +411,8 @@
         <div class="card-title">📥 Impor Data Lama / Rapel Harian</div>
         <div class="grid-2" style="margin-bottom:10px;">
           <label class="btn btn-outline" style="cursor:pointer; text-transform:none; font-size:0.85rem;">
-            📂 Impor JSON / CSV
-            <input type="file" id="importFileInput" accept=".json,.csv,.txt" style="display:none;" onchange="handleImportFile(event)" />
+            📂 Impor JSON
+            <input type="file" id="importFileInput" accept=".json,.txt" style="display:none;" onchange="handleImportFile(event)" />
           </label>
           <button type="button" class="btn btn-primary" onclick="openBulkModal()">📋 Tabel Rapel</button>
         </div>
@@ -457,7 +457,7 @@
 
       <div class="card" id="securitySettingsCard" style="border-color: rgba(245, 158, 11, 0.4);">
         <div class="card-title">
-          <span>🔐 Keamanan & Pemisahan PIN</span>
+          <span>🔐 Keamanan &amp; Pemisahan PIN</span>
           <span class="badge badge-ok">SHA-256 Aktif</span>
         </div>
         <div style="font-size:0.78rem; color:#cbd5e1; margin-bottom:12px; line-height:1.45;">
@@ -475,7 +475,6 @@
         </div>
         <button type="button" class="btn btn-warn" onclick="saveSecurityPins()">Simpan Perubahan PIN Keamanan</button>
       </div>
-
     </section>
 
     <section id="tab-profile" class="view-section">
@@ -521,7 +520,7 @@
             <span class="badge" id="bioStatusBadge" style="background:rgba(148,163,184,0.18); color:#cbd5e1;">Belum Aktif</span>
           </div>
           <div style="font-size:0.75rem; color:#94a3b8; margin-bottom:10px; line-height:1.45;">
-            Aktifkan agar akun <strong id="bioProfileRoleText">-</strong> dapat masuk menggunakan sensor <strong>Sidik Jari / Face Unlock</strong> bawaan HP Android ini tanpa mengetik ulang ID &amp; PIN.
+            Aktifkan agar akun <strong id="bioProfileRoleText">-</strong> dapat masuk menggunakan sensor <strong>Sidik Jari / Face Unlock</strong> asli HP Android ini (tanpa jalan pintas tanpa verifikasi).
           </div>
           <div class="grid-2">
             <button type="button" class="btn btn-outline btn-sm" id="btnEnableBio" onclick="registerBiometricLogin()" style="width:100%; border-color:rgba(56,189,248,0.5); color:#7dd3fc;">🪪 Aktifkan Face ID / Sidik Jari</button>
@@ -627,6 +626,20 @@
   function safeStorageSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function safeStorageRemove(k) { try { localStorage.removeItem(k); } catch (e) {} }
 
+  function parseBoundedNumber(raw, minVal, maxVal, fallbackVal) {
+    var num = Number(raw);
+    if (raw === '' || raw === null || raw === undefined || isNaN(num) || !isFinite(num)) {
+      return fallbackVal;
+    }
+    if (num < minVal) return minVal;
+    if (num > maxVal) return maxVal;
+    return num;
+  }
+
+  function isValidDateStr(str) {
+    return typeof str === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(str);
+  }
+
   function getIpCategory(ip) {
     if (ip >= 400) return { label: 'Istimewa (>= 400)', cls: 'badge-ok' };
     if (ip >= 350) return { label: 'Sangat Baik (350-399)', cls: 'badge-ok' };
@@ -642,7 +655,6 @@
     el.className = 'status-box ' + (isError ? 'status-err' : 'status-info');
   }
 
-  // === JEMBATAN SENSOR BIOMETRIK ASLI ANDROID (CAPACITOR NATIVE) ===
   function getNativeBiometricPlugin() {
     if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeBiometric) {
       return window.Capacitor.Plugins.NativeBiometric;
@@ -691,13 +703,30 @@
     safeStorageSet('broilersync_biometric_vault', JSON.stringify(vault));
   }
 
+  function isStrictBiometricEntry(entry) {
+    return !!(entry && entry.roomId && entry.pinHash && (entry.mode === 'native' || entry.mode === 'webauthn'));
+  }
+
+  function sanitizeBioVault() {
+    var vault = getBioVault();
+    var changed = false;
+    Object.keys(vault).forEach(function(roleKey) {
+      if (!isStrictBiometricEntry(vault[roleKey])) {
+        delete vault[roleKey];
+        changed = true;
+      }
+    });
+    if (changed) saveBioVault(vault);
+    return vault;
+  }
+
   function refreshBiometricLoginButton() {
     var wrap = document.getElementById('biometricQuickWrap');
     var lbl = document.getElementById('bioSavedRoleLabel');
     if (!wrap || !lbl) return;
-    var vault = getBioVault();
+    var vault = sanitizeBioVault();
     var entry = vault[selectedRole];
-    if (entry && entry.roomId && entry.pinHash) {
+    if (isStrictBiometricEntry(entry)) {
       wrap.style.display = 'block';
       lbl.textContent = (entry.userName || selectedRole) + ' • ' + entry.roomId;
     } else {
@@ -712,11 +741,11 @@
     var btnDis = document.getElementById('btnDisableBio');
     if (!badge) return;
     if (roleTxt) roleTxt.textContent = (session.userName || session.role) + ' (' + session.role + ')';
-    var vault = getBioVault();
+    var vault = sanitizeBioVault();
     var entry = vault[session.role];
-    var isActiveForThisRoom = entry && entry.roomId === session.roomId && entry.pinHash;
+    var isActiveForThisRoom = isStrictBiometricEntry(entry) && entry.roomId === session.roomId;
     if (isActiveForThisRoom) {
-      badge.textContent = (entry.mode === 'native' || entry.mode === 'webauthn') ? 'Aktif (Biometrik)' : 'Aktif (Perangkat)';
+      badge.textContent = entry.mode === 'native' ? 'Aktif (Native)' : 'Aktif (WebAuthn)';
       badge.className = 'badge badge-ok';
       if (btnEn) btnEn.textContent = '🔄 Perbarui Face ID / Sidik Jari';
       if (btnDis) btnDis.style.display = 'inline-flex';
@@ -728,15 +757,17 @@
     }
   }
 
-  function saveDeviceQuickEntry(mode, credId) {
-    var vault = getBioVault();
+  function saveStrictBioEntry(mode, credId) {
+    if (mode !== 'native' && mode !== 'webauthn') return;
+    if (!session.roomId || !session.pinHash || !session.role) return;
+    var vault = sanitizeBioVault();
     vault[session.role] = {
       mode: mode,
       credId: credId || '',
       roomId: session.roomId,
       pinHash: session.pinHash,
       role: session.role,
-      userName: session.userName
+      userName: session.userName || session.role
     };
     saveBioVault(vault);
     refreshBiometricProfileCard();
@@ -744,63 +775,76 @@
   }
 
   function registerBiometricLogin() {
+    if (!session.roomId || !session.pinHash) {
+      alert('Sesi login tidak valid. Silakan masuk ulang dengan ID & PIN kandang.');
+      return;
+    }
+
     var nativePlugin = getNativeBiometricPlugin();
     if (nativePlugin) {
       promptNativeBiometric('Aktifkan untuk ' + (session.userName || session.role))
         .then(function() {
-          saveDeviceQuickEntry('native', '');
-          alert('Sidik Jari / Face Unlock berhasil diaktifkan untuk akun ' + (session.userName || session.role) + ' (' + session.role + ')!');
+          saveStrictBioEntry('native', '');
+          alert('Sidik Jari / Face Unlock berhasil diaktifkan untuk akun ' + (session.userName || session.role) + ' (' + session.role + ').');
         })
         .catch(function(err) {
-          alert('Gagal mengaktifkan biometrik: ' + (err && err.message ? err.message : 'Verifikasi dibatalkan'));
+          alert('Aktivasi biometrik gagal atau dibatalkan: ' + (err && err.message ? err.message : 'Verifikasi tidak lolos'));
         });
       return;
     }
 
-    var canWebAuthn = !!(window.PublicKeyCredential && navigator.credentials && window.isSecureContext && window.location.hostname && window.location.hostname !== 'appassets.androidplatform.net' && window.location.hostname !== 'localhost');
-    if (canWebAuthn) {
-      var challenge = new Uint8Array(32);
-      window.crypto.getRandomValues(challenge);
-      var userIdBytes = new TextEncoder().encode(session.roomId + ':' + session.role);
-      navigator.credentials.create({
-        publicKey: {
-          challenge: challenge,
-          rp: { name: 'BroilerSync Pro', id: window.location.hostname },
-          user: {
-            id: userIdBytes,
-            name: (session.userName || session.role) + ' (' + session.roomId + ')',
-            displayName: session.userName || session.role
-          },
-          pubKeyCredParams: [
-            { type: 'public-key', alg: -7 },
-            { type: 'public-key', alg: -257 }
-          ],
-          authenticatorSelection: {
-            authenticatorAttachment: 'platform',
-            userVerification: 'required'
-          },
-          timeout: 60000
-        }
-      }).then(function(cred) {
-        saveDeviceQuickEntry('webauthn', bufToB64Url(cred.rawId));
-        alert('Face ID / Sidik Jari berhasil diaktifkan untuk akun ' + (session.userName || session.role) + ' (' + session.role + ').');
-      }).catch(function() {
-        saveDeviceQuickEntry('device', '');
-        alert('Login Cepat Perangkat diaktifkan untuk akun ' + (session.userName || session.role) + ' (' + session.role + ').');
-      });
-    } else {
-      saveDeviceQuickEntry('device', '');
-      alert('Login Cepat Perangkat berhasil diaktifkan untuk akun ' + (session.userName || session.role) + ' (' + session.role + ')!');
+    var canWebAuthn = !!(
+      window.PublicKeyCredential &&
+      navigator.credentials &&
+      window.isSecureContext &&
+      window.location.hostname &&
+      window.location.hostname !== 'appassets.androidplatform.net' &&
+      window.location.hostname !== 'localhost'
+    );
+
+    if (!canWebAuthn) {
+      alert('Biometrik perangkat tidak tersedia di lingkungan ini. Gunakan login ID & PIN.');
+      return;
     }
+
+    var challenge = new Uint8Array(32);
+    window.crypto.getRandomValues(challenge);
+    var userIdBytes = new TextEncoder().encode(session.roomId + ':' + session.role);
+
+    navigator.credentials.create({
+      publicKey: {
+        challenge: challenge,
+        rp: { name: 'BroilerSync Pro', id: window.location.hostname },
+        user: {
+          id: userIdBytes,
+          name: (session.userName || session.role) + ' (' + session.roomId + ')',
+          displayName: session.userName || session.role
+        },
+        pubKeyCredParams: [
+          { type: 'public-key', alg: -7 },
+          { type: 'public-key', alg: -257 }
+        ],
+        authenticatorSelection: {
+          authenticatorAttachment: 'platform',
+          userVerification: 'required'
+        },
+        timeout: 60000
+      }
+    }).then(function(cred) {
+      saveStrictBioEntry('webauthn', bufToB64Url(cred.rawId));
+      alert('Face ID / Sidik Jari berhasil diaktifkan untuk akun ' + (session.userName || session.role) + ' (' + session.role + ').');
+    }).catch(function(err) {
+      alert('Aktivasi Face ID / Sidik Jari dibatalkan atau gagal: ' + (err && err.message ? err.message : 'Error'));
+    });
   }
 
   function disableBiometricLogin() {
-    var vault = getBioVault();
+    var vault = sanitizeBioVault();
     delete vault[session.role];
     saveBioVault(vault);
     refreshBiometricProfileCard();
     refreshBiometricLoginButton();
-    alert('Login Cepat untuk peran ' + session.role + ' telah dinonaktifkan di HP ini.');
+    alert('Login biometrik untuk peran ' + session.role + ' telah dinonaktifkan di perangkat ini.');
   }
 
   function completeQuickVaultLogin(entry) {
@@ -814,7 +858,11 @@
       var validOwner = existing.pinHash && (existing.pinHash === entry.pinHash);
       var validAbk = existing.abkPinHash ? (existing.abkPinHash === entry.pinHash) : validOwner;
       if (!(isOwnerRole ? validOwner : validAbk)) {
-        showLoginStatus('PIN kandang telah diubah oleh Pemilik. Silakan masuk manual dengan PIN baru lalu aktifkan ulang Login Cepat.', true);
+        var vault = sanitizeBioVault();
+        delete vault[entry.role];
+        saveBioVault(vault);
+        refreshBiometricLoginButton();
+        showLoginStatus('PIN kandang telah berubah. Login biometrik lama dihapus; silakan masuk manual dengan PIN baru.', true);
         return;
       }
       roomData.pinHash = existing.pinHash;
@@ -836,22 +884,22 @@
   }
 
   function loginWithBiometric() {
-    var vault = getBioVault();
+    var vault = sanitizeBioVault();
     var entry = vault[selectedRole];
-    if (!entry || !entry.roomId || !entry.pinHash) {
-      showLoginStatus('Belum ada data Login Cepat tersimpan untuk peran ' + selectedRole + '.', true);
+    if (!isStrictBiometricEntry(entry)) {
+      showLoginStatus('Login biometrik belum aktif untuk peran ' + selectedRole + '. Silakan masuk dengan ID & PIN lalu aktifkan di menu Profil.', true);
       return;
     }
 
     var nativePlugin = getNativeBiometricPlugin();
-    if (nativePlugin) {
+    if (entry.mode === 'native' && nativePlugin) {
       showLoginStatus('Meminta pemindaian Sidik Jari / Face Unlock...', false);
       promptNativeBiometric('Masuk sebagai ' + (entry.userName || selectedRole))
         .then(function() {
           return completeQuickVaultLogin(entry);
         })
         .catch(function(err) {
-          showLoginStatus('Verifikasi Sidik Jari / Wajah dibatalkan atau gagal: ' + (err && err.message ? err.message : err), true);
+          showLoginStatus('Verifikasi biometrik gagal/dibatalkan: ' + (err && err.message ? err.message : err), true);
         });
       return;
     }
@@ -875,11 +923,12 @@
       }).then(function() {
         return completeQuickVaultLogin(entry);
       }).catch(function(err) {
-        showLoginStatus('Verifikasi Face ID / Biometrik dibatalkan: ' + (err && err.message ? err.message : err), true);
+        showLoginStatus('Verifikasi Face ID / Biometrik gagal/dibatalkan: ' + (err && err.message ? err.message : err), true);
       });
-    } else {
-      completeQuickVaultLogin(entry);
+      return;
     }
+
+    showLoginStatus('Metode biometrik tidak tersedia di sesi ini. Silakan masuk menggunakan ID & PIN.', true);
   }
 
   function selectRole(role) {
@@ -1253,8 +1302,30 @@
   }
 
   function logoutRoom() {
-    if (syncTimer) clearInterval(syncTimer);
+    if (syncTimer) {
+      clearInterval(syncTimer);
+      syncTimer = null;
+    }
+    var activeRoomId = session.roomId;
     safeStorageRemove('broilersync_session');
+    if (activeRoomId) {
+      safeStorageRemove('broilersync_cache_' + activeRoomId);
+    }
+
+    session = { roomId: '', pinHash: '', role: '', userName: '' };
+    roomData = {
+      pinHash: '',
+      abkPinHash: '',
+      settings: { farmName: 'Kandang 01', chickIn: '2026-11-13', initPop: 12500, initWeight: 40, bagKg: 50, strain: 'cobb' },
+      logs: []
+    };
+    lastUpdatedAt = '';
+
+    var pinEl = document.getElementById('loginPin');
+    var abkPinEl = document.getElementById('loginAbkPinCreate');
+    if (pinEl) pinEl.value = '';
+    if (abkPinEl) abkPinEl.value = '';
+
     document.getElementById('appView').style.display = 'none';
     document.getElementById('loginView').style.display = 'flex';
     document.getElementById('loginStatus').className = 'status-box';
@@ -1357,7 +1428,7 @@
     roomData.logs.forEach(function(l) { mapLogs[l.day] = l; });
     for (var d = 1; d <= maxDay; d++) {
       var ex = mapLogs[d] || {};
-      var dateStr = ex.date || getDateForDay(d);
+      var dateStr = isValidDateStr(ex.date) ? ex.date : getDateForDay(d);
       var tr = document.createElement('tr');
       tr.innerHTML =
         '<td><strong>H-' + d + '</strong></td>' +
@@ -1385,18 +1456,20 @@
       var inRaw = document.querySelector('#bulkBody input[data-day="' + d + '"][data-field="feedInSak"]').value.trim();
       var usedRaw = document.querySelector('#bulkBody input[data-day="' + d + '"][data-field="feedUsedSak"]').value.trim();
       var wRaw = document.querySelector('#bulkBody input[data-day="' + d + '"][data-field="weight"]').value.trim();
-      var noteRaw = document.querySelector('#bulkBody input[data-day="' + d + '"][data-field="note"]').value.trim();
+      var noteRaw = document.querySelector('#bulkBody input[data-day="' + d + '"][data-field="note"]').value.trim().slice(0, 200);
       if (mortRaw !== '' || cullRaw !== '' || inRaw !== '' || usedRaw !== '' || wRaw !== '' || noteRaw !== '' || mapLogs[d]) {
-        var wVal = wRaw === '' ? null : parseFloat(wRaw);
+        var wParsed = wRaw === '' ? NaN : Number(wRaw);
+        var validW = (!isNaN(wParsed) && wParsed > 0 && wParsed <= 10000) ? wParsed : null;
         mapLogs[d] = {
-          day: d, date: dateStr,
-          mort: Math.max(0, parseInt(mortRaw, 10) || 0),
-          cull: Math.max(0, parseInt(cullRaw, 10) || 0),
-          feedInSak: Math.max(0, parseFloat(inRaw) || 0),
-          feedUsedSak: Math.max(0, parseFloat(usedRaw) || 0),
-          weight: (wVal && wVal > 0) ? wVal : null,
+          day: d,
+          date: dateStr,
+          mort: Math.round(parseBoundedNumber(mortRaw, 0, 100000, 0)),
+          cull: Math.round(parseBoundedNumber(cullRaw, 0, 100000, 0)),
+          feedInSak: parseBoundedNumber(inRaw, 0, 10000, 0),
+          feedUsedSak: parseBoundedNumber(usedRaw, 0, 10000, 0),
+          weight: validW,
           note: noteRaw,
-          by: (mapLogs[d] && mapLogs[d].by) ? mapLogs[d].by : (session.userName + ' (' + (session.role === 'ABK Kandang' ? 'ABK' : 'Bos') + ')')
+          by: (mapLogs[d] && mapLogs[d].by) ? mapLogs[d].by : ((session.userName || session.role) + ' (' + (session.role === 'ABK Kandang' ? 'ABK' : 'Bos') + ')')
         };
       }
     }
@@ -1411,32 +1484,71 @@
   function handleImportFile(event) {
     var file = event.target.files[0];
     if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      alert('Ukuran file maksimal 2 MB.');
+      event.target.value = '';
+      return;
+    }
+
     file.text().then(function(text) {
       var bagKg = Number(roomData.settings.bagKg) || 50;
       var importedLogs = [];
       var importedSettings = null;
-      if (file.name.toLowerCase().slice(-5) === '.json') {
+      var lowerName = file.name.toLowerCase();
+
+      if (lowerName.slice(-5) === '.json' || lowerName.slice(-4) === '.txt') {
         var parsed = JSON.parse(text);
-        if (parsed.settings) importedSettings = parsed.settings;
-        var rawArr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.logs) ? parsed.logs : []);
-        importedLogs = rawArr.map(function(r, idx) {
-          var dayNum = Number(r.day || r.age || r.umur || r.hari || idx + 1);
-          return {
-            day: dayNum,
-            date: r.date || r.tanggal || getDateForDay(dayNum),
-            mort: Math.max(0, Math.round(Number(r.mort != null ? r.mort : (r.mati || 0)) || 0)),
-            cull: Math.max(0, Math.round(Number(r.cull != null ? r.cull : (r.afkir || 0)) || 0)),
-            feedInSak: r.feedInSak !== undefined ? Number(r.feedInSak) : (r.feedInKg ? Number(r.feedInKg) / bagKg : 0),
-            feedUsedSak: r.feedUsedSak !== undefined ? Number(r.feedUsedSak) : (r.feedUsedKg ? Number(r.feedUsedKg) / bagKg : 0),
-            weight: (r.weight && Number(r.weight) > 0) ? Number(r.weight) : null,
-            note: r.note || '',
-            by: r.by || session.userName
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && parsed.settings && typeof parsed.settings === 'object') {
+          var sIn = parsed.settings;
+          importedSettings = {
+            farmName: typeof sIn.farmName === 'string' ? sIn.farmName.trim().slice(0, 60) || roomData.settings.farmName : roomData.settings.farmName,
+            chickIn: isValidDateStr(sIn.chickIn) ? sIn.chickIn : roomData.settings.chickIn,
+            initPop: Math.round(parseBoundedNumber(sIn.initPop, 1, 1000000, roomData.settings.initPop)),
+            initWeight: parseBoundedNumber(sIn.initWeight, 20, 200, roomData.settings.initWeight),
+            bagKg: parseBoundedNumber(sIn.bagKg, 1, 500, roomData.settings.bagKg),
+            strain: sIn.strain === 'ross' ? 'ross' : 'cobb'
           };
+          bagKg = importedSettings.bagKg;
+        }
+
+        var rawArr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed && parsed.logs) ? parsed.logs : []);
+        if (rawArr.length > 365) {
+          throw new Error('Jumlah baris data melebihi batas maksimal (365 baris).');
+        }
+
+        rawArr.forEach(function(r, idx) {
+          if (!r || typeof r !== 'object') return;
+          var dayNum = Math.round(parseBoundedNumber(r.day != null ? r.day : (r.age != null ? r.age : (r.umur != null ? r.umur : (r.hari != null ? r.hari : idx + 1))), 1, 60, NaN));
+          if (isNaN(dayNum)) return;
+
+          var rawW = r.weight;
+          var wNum = (rawW !== null && rawW !== undefined && rawW !== '') ? Number(rawW) : NaN;
+          var validW = (!isNaN(wNum) && wNum > 0 && wNum <= 10000) ? wNum : null;
+
+          importedLogs.push({
+            day: dayNum,
+            date: isValidDateStr(r.date) ? r.date : (isValidDateStr(r.tanggal) ? r.tanggal : getDateForDay(dayNum)),
+            mort: Math.round(parseBoundedNumber(r.mort != null ? r.mort : r.mati, 0, 100000, 0)),
+            cull: Math.round(parseBoundedNumber(r.cull != null ? r.cull : r.afkir, 0, 100000, 0)),
+            feedInSak: parseBoundedNumber(r.feedInSak !== undefined ? r.feedInSak : (r.feedInKg ? Number(r.feedInKg) / bagKg : 0), 0, 10000, 0),
+            feedUsedSak: parseBoundedNumber(r.feedUsedSak !== undefined ? r.feedUsedSak : (r.feedUsedKg ? Number(r.feedUsedKg) / bagKg : 0), 0, 10000, 0),
+            weight: validW,
+            note: typeof r.note === 'string' ? r.note.trim().slice(0, 200) : '',
+            by: typeof r.by === 'string' && r.by.trim() ? r.by.trim().slice(0, 80) : (session.userName || session.role)
+          });
         });
+      } else {
+        throw new Error('Gunakan file backup JSON (.json) yang valid.');
       }
-      if (!importedLogs.length) { alert('File tidak berisi data log yang valid.'); return; }
+
+      if (!importedLogs.length) {
+        alert('File tidak berisi data log yang valid.');
+        return;
+      }
+
       var mergedSettings = importedSettings ? Object.assign({}, roomData.settings, importedSettings) : roomData.settings;
       var sortedLogs = importedLogs.sort(function(a, b) { return a.day - b.day; });
+
       return cloudSaveRoom(session.roomId, roomData.pinHash, roomData.abkPinHash, mergedSettings, sortedLogs).then(function() {
         roomData.settings = mergedSettings;
         roomData.logs = sortedLogs;
@@ -1444,7 +1556,7 @@
         switchTab('history');
       });
     }).catch(function(e) {
-      alert('Gagal impor: ' + e.message);
+      alert('Gagal impor: ' + (e && e.message ? e.message : e));
     }).finally(function() {
       event.target.value = '';
     });
@@ -1463,14 +1575,34 @@
       alert('Hanya Pemilik / Bos yang dapat mengubah pengaturan kandang.');
       return;
     }
+
+    var farmName = document.getElementById('setFarmName').value.trim().slice(0, 60) || 'Kandang 01';
+    var chickIn = document.getElementById('setChickIn').value;
+    if (!isValidDateStr(chickIn)) {
+      alert('Format Tanggal Chick-In tidak valid.');
+      return;
+    }
+
+    var initPop = Math.round(parseBoundedNumber(document.getElementById('setInitPop').value, 1, 1000000, NaN));
+    var initWeight = parseBoundedNumber(document.getElementById('setInitWeight').value, 20, 200, NaN);
+    var bagKg = parseBoundedNumber(document.getElementById('setBagKg').value, 1, 500, NaN);
+    var strainRaw = document.getElementById('setStrain').value;
+    var strain = (strainRaw === 'ross') ? 'ross' : 'cobb';
+
+    if (isNaN(initPop) || isNaN(initWeight) || isNaN(bagKg)) {
+      alert('Periksa kembali angka Populasi Awal, Bobot Awal DOC, dan Berat per Sak.');
+      return;
+    }
+
     var updated = {
-      farmName: document.getElementById('setFarmName').value.trim() || 'Kandang 01',
-      chickIn: document.getElementById('setChickIn').value || '2026-11-13',
-      initPop: Math.max(1, parseInt(document.getElementById('setInitPop').value, 10) || 12500),
-      initWeight: Math.max(20, parseFloat(document.getElementById('setInitWeight').value) || 40),
-      bagKg: Math.max(1, parseFloat(document.getElementById('setBagKg').value) || 50),
-      strain: document.getElementById('setStrain').value || 'cobb'
+      farmName: farmName,
+      chickIn: chickIn,
+      initPop: initPop,
+      initWeight: initWeight,
+      bagKg: bagKg,
+      strain: strain
     };
+
     cloudSaveRoom(session.roomId, roomData.pinHash, roomData.abkPinHash, updated, roomData.logs).then(function() {
       roomData.settings = updated;
       renderAll();
@@ -1479,25 +1611,56 @@
   }
 
   function saveDailyLog() {
-    var day = parseInt(document.getElementById('inDay').value, 10);
-    if (isNaN(day) || day < 1) return;
+    var day = Math.round(parseBoundedNumber(document.getElementById('inDay').value, 1, 60, NaN));
+    if (isNaN(day)) {
+      alert('Umur (Hari ke-) harus berupa angka antara 1 sampai 60.');
+      return;
+    }
+
+    var dateVal = document.getElementById('inDate').value;
+    if (!isValidDateStr(dateVal)) {
+      dateVal = getDateForDay(day);
+    }
+
+    var mort = Math.round(parseBoundedNumber(document.getElementById('inMort').value, 0, 100000, NaN));
+    var cull = Math.round(parseBoundedNumber(document.getElementById('inCull').value, 0, 100000, NaN));
+    var feedInSak = parseBoundedNumber(document.getElementById('inFeedInSak').value, 0, 10000, NaN);
+    var feedUsedSak = parseBoundedNumber(document.getElementById('inFeedUsedSak').value, 0, 10000, NaN);
+
+    if (isNaN(mort) || isNaN(cull) || isNaN(feedInSak) || isNaN(feedUsedSak)) {
+      alert('Input kematian, afkir, dan pakan harus berupa angka valid (tidak negatif).');
+      return;
+    }
+
     var rawW = document.getElementById('inWeight').value.trim();
-    var wVal = rawW === '' ? null : parseFloat(rawW);
+    var wVal = null;
+    if (rawW !== '') {
+      var parsedW = Number(rawW);
+      if (isNaN(parsedW) || parsedW <= 0 || parsedW > 10000) {
+        alert('Bobot sampling harus berada di antara 1 sampai 10.000 gram.');
+        return;
+      }
+      wVal = parsedW;
+    }
+
+    var noteText = document.getElementById('inNote').value.trim().slice(0, 200);
     var entry = {
       day: day,
-      date: document.getElementById('inDate').value,
-      mort: Math.max(0, parseInt(document.getElementById('inMort').value, 10) || 0),
-      cull: Math.max(0, parseInt(document.getElementById('inCull').value, 10) || 0),
-      feedInSak: Math.max(0, parseFloat(document.getElementById('inFeedInSak').value) || 0),
-      feedUsedSak: Math.max(0, parseFloat(document.getElementById('inFeedUsedSak').value) || 0),
-      weight: (wVal && wVal > 0) ? wVal : null,
-      note: document.getElementById('inNote').value.trim(),
-      by: session.userName + ' (' + (session.role === 'ABK Kandang' ? 'ABK' : 'Bos') + ')'
+      date: dateVal,
+      mort: mort,
+      cull: cull,
+      feedInSak: feedInSak,
+      feedUsedSak: feedUsedSak,
+      weight: wVal,
+      note: noteText,
+      by: (session.userName || session.role) + ' (' + (session.role === 'ABK Kandang' ? 'ABK' : 'Bos') + ')'
     };
+
     var newLogs = roomData.logs.slice();
-    var idx = newLogs.findIndex(function(item) { return item.day === day; });
+    var idx = newLogs.findIndex(function(item) { return Number(item.day) === day; });
     if (idx >= 0) newLogs[idx] = entry; else newLogs.push(entry);
-    newLogs.sort(function(a, b) { return a.day - b.day; });
+    newLogs.sort(function(a, b) { return Number(a.day) - Number(b.day); });
+
     cloudSaveRoom(session.roomId, roomData.pinHash, roomData.abkPinHash, roomData.settings, newLogs).then(function() {
       roomData.logs = newLogs;
       renderAll();
@@ -1776,7 +1939,7 @@
     var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'BroilerSync_v9_1_' + (session.roomId || 'kandang') + '.csv';
+    a.download = 'BroilerSync_v9_2_' + (session.roomId || 'kandang') + '.csv';
     a.click();
   }
 
