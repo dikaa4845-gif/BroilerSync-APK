@@ -145,7 +145,7 @@
         </div>
       </div>
 
-            <button type="button" class="btn btn-primary" id="btnEnter" onclick="enterRoom()">Masuk / Buat Ruang Kandang</button>
+      <button type="button" class="btn btn-primary" id="btnEnter" onclick="enterRoom()">Masuk / Buat Ruang Kandang</button>
       <div id="biometricQuickWrap" style="display:none; margin-top:10px;">
         <button type="button" class="btn btn-outline" id="btnBioLogin" onclick="loginWithBiometric()" style="border-color:rgba(56,189,248,0.5); color:#7dd3fc; background:rgba(56,189,248,0.1);">
           🪪 Masuk dengan Face ID / Sidik Jari (<span id="bioSavedRoleLabel">-</span>)
@@ -517,11 +517,11 @@
         </div>
         <div style="margin-top:14px; padding-top:14px; border-top:1px solid var(--border);">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <strong style="font-size:0.84rem; color:#7dd3fc;">🪪 Login Face ID / Biometrik HP Ini</strong>
+            <strong style="font-size:0.84rem; color:#7dd3fc;">🪪 Login Face ID / Sidik Jari HP Ini</strong>
             <span class="badge" id="bioStatusBadge" style="background:rgba(148,163,184,0.18); color:#cbd5e1;">Belum Aktif</span>
           </div>
           <div style="font-size:0.75rem; color:#94a3b8; margin-bottom:10px; line-height:1.45;">
-            Aktifkan agar akun <strong id="bioProfileRoleText">-</strong> dapat masuk sekali ketuk di APK maupun Browser (mendukung Face ID / Sidik Jari jika browser mendukung, serta Kunci Perangkat di APK WebView) tanpa mengetik ulang ID &amp; PIN.
+            Aktifkan agar akun <strong id="bioProfileRoleText">-</strong> dapat masuk menggunakan sensor <strong>Sidik Jari / Face Unlock</strong> bawaan HP Android ini tanpa mengetik ulang ID &amp; PIN.
           </div>
           <div class="grid-2">
             <button type="button" class="btn btn-outline btn-sm" id="btnEnableBio" onclick="registerBiometricLogin()" style="width:100%; border-color:rgba(56,189,248,0.5); color:#7dd3fc;">🪪 Aktifkan Face ID / Sidik Jari</button>
@@ -642,6 +642,30 @@
     el.className = 'status-box ' + (isError ? 'status-err' : 'status-info');
   }
 
+  // === JEMBATAN SENSOR BIOMETRIK ASLI ANDROID (CAPACITOR NATIVE) ===
+  function getNativeBiometricPlugin() {
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeBiometric) {
+      return window.Capacitor.Plugins.NativeBiometric;
+    }
+    return null;
+  }
+
+  function promptNativeBiometric(subtitleText) {
+    var plugin = getNativeBiometricPlugin();
+    if (!plugin) return Promise.reject(new Error('NO_NATIVE_PLUGIN'));
+    return plugin.isAvailable().then(function(res) {
+      if (!res || !res.isAvailable) {
+        throw new Error('Sensor Sidik Jari / Face Unlock tidak tersedia atau belum didaftarkan di Pengaturan HP.');
+      }
+      return plugin.verifyIdentity({
+        reason: 'Verifikasi identitas akses kandang BroilerSync Pro',
+        title: 'Verifikasi Biometrik',
+        subtitle: subtitleText || 'Sidik Jari / Face Unlock',
+        description: 'Tempelkan sidik jari atau arahkan wajah ke sensor HP',
+        useFallback: true
+      });
+    });
+  }
 
   function bufToB64Url(buf) {
     var bytes = new Uint8Array(buf);
@@ -692,7 +716,7 @@
     var entry = vault[session.role];
     var isActiveForThisRoom = entry && entry.roomId === session.roomId && entry.pinHash;
     if (isActiveForThisRoom) {
-      badge.textContent = entry.mode === 'webauthn' ? 'Aktif (Biometrik)' : 'Aktif (Perangkat)';
+      badge.textContent = (entry.mode === 'native' || entry.mode === 'webauthn') ? 'Aktif (Biometrik)' : 'Aktif (Perangkat)';
       badge.className = 'badge badge-ok';
       if (btnEn) btnEn.textContent = '🔄 Perbarui Face ID / Sidik Jari';
       if (btnDis) btnDis.style.display = 'inline-flex';
@@ -720,6 +744,19 @@
   }
 
   function registerBiometricLogin() {
+    var nativePlugin = getNativeBiometricPlugin();
+    if (nativePlugin) {
+      promptNativeBiometric('Aktifkan untuk ' + (session.userName || session.role))
+        .then(function() {
+          saveDeviceQuickEntry('native', '');
+          alert('Sidik Jari / Face Unlock berhasil diaktifkan untuk akun ' + (session.userName || session.role) + ' (' + session.role + ')!');
+        })
+        .catch(function(err) {
+          alert('Gagal mengaktifkan biometrik: ' + (err && err.message ? err.message : 'Verifikasi dibatalkan'));
+        });
+      return;
+    }
+
     var canWebAuthn = !!(window.PublicKeyCredential && navigator.credentials && window.isSecureContext && window.location.hostname && window.location.hostname !== 'appassets.androidplatform.net' && window.location.hostname !== 'localhost');
     if (canWebAuthn) {
       var challenge = new Uint8Array(32);
@@ -749,11 +786,11 @@
         alert('Face ID / Sidik Jari berhasil diaktifkan untuk akun ' + (session.userName || session.role) + ' (' + session.role + ').');
       }).catch(function() {
         saveDeviceQuickEntry('device', '');
-        alert('Login Cepat Perangkat diaktifkan untuk akun ' + (session.userName || session.role) + ' (' + session.role + '). Anda bisa langsung masuk sekali ketuk di HP ini.');
+        alert('Login Cepat Perangkat diaktifkan untuk akun ' + (session.userName || session.role) + ' (' + session.role + ').');
       });
     } else {
       saveDeviceQuickEntry('device', '');
-      alert('Login Cepat Perangkat berhasil diaktifkan untuk akun ' + (session.userName || session.role) + ' (' + session.role + ') di APK ini!');
+      alert('Login Cepat Perangkat berhasil diaktifkan untuk akun ' + (session.userName || session.role) + ' (' + session.role + ')!');
     }
   }
 
@@ -805,6 +842,20 @@
       showLoginStatus('Belum ada data Login Cepat tersimpan untuk peran ' + selectedRole + '.', true);
       return;
     }
+
+    var nativePlugin = getNativeBiometricPlugin();
+    if (nativePlugin) {
+      showLoginStatus('Meminta pemindaian Sidik Jari / Face Unlock...', false);
+      promptNativeBiometric('Masuk sebagai ' + (entry.userName || selectedRole))
+        .then(function() {
+          return completeQuickVaultLogin(entry);
+        })
+        .catch(function(err) {
+          showLoginStatus('Verifikasi Sidik Jari / Wajah dibatalkan atau gagal: ' + (err && err.message ? err.message : err), true);
+        });
+      return;
+    }
+
     if (entry.mode === 'webauthn' && entry.credId && window.PublicKeyCredential && navigator.credentials) {
       var challenge = new Uint8Array(32);
       window.crypto.getRandomValues(challenge);
@@ -861,7 +912,6 @@
         }).join('');
       });
     }
-    // Fallback deterministic hash if SubtleCrypto unavailable on non-HTTPS local preview
     var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
     for (var i = 0; i < text.length; i++) {
       var ch = text.charCodeAt(i);
@@ -983,7 +1033,6 @@
           validOwner = (existing.pinHash === inputHash);
           validAbk = existing.abkPinHash ? (existing.abkPinHash === inputHash) : validOwner;
         } else if (existing.legacyPin) {
-          // Migrate legacy plain-text PIN to SHA-256 hash automatically
           validOwner = (String(existing.legacyPin) === String(pin));
           validAbk = validOwner;
           if (validOwner) needMigration = true;
@@ -1758,7 +1807,6 @@
     if (badge) badge.textContent = '↻ Sync...';
     pollCloudUpdates();
   }
-
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
