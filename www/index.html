@@ -3,50 +3,262 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>broilerku — BroilerSync Pro</title>
+  <title>BroilerSync Online — broilerku</title>
   <style>
     :root {
-      --bg: #020617;
-      --card: #0f172a;
-      --card-2: #1e293b;
-      --border: #334155;
+      --bg: #070d19;
+      --panel: #0f172a;
+      --field: #151e32;
+      --field-border: #283548;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --green: #16a34a;
-      --green-bright: #22c55e;
-      --green-soft: rgba(22, 163, 74, 0.16);
-      --blue: #2563eb;
-      --red: #dc2626;
+      --green-1: #047857;
+      --green-2: #10b981;
+      --btn-green: #10b981;
+      --btn-green-hover: #059669;
+      --btn-quick: #1e293b;
+      --danger-bg: rgba(127, 29, 29, 0.35);
+      --danger-border: rgba(248, 113, 113, 0.45);
+      --danger-text: #fca5a5;
     }
     * { box-sizing: border-box; pointer-events: auto; }
     body {
       margin: 0;
       padding: 0 0 82px;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #17121e 0%, var(--bg) 58%);
+      background: var(--bg);
       color: var(--text);
       min-height: 100vh;
       touch-action: manipulation;
     }
     .wrap {
-      max-width: 540px;
+      max-width: 520px;
       margin: 0 auto;
-      padding: 14px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 12px;
       position: relative;
       z-index: 5;
     }
-    .card {
-      background: rgba(15, 23, 42, 0.96);
+    .login-shell {
+      background: var(--panel);
+      border-radius: 20px;
+      overflow: hidden;
       border: 1px solid #1e293b;
-      border-radius: 16px;
-      padding: 16px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
-      position: relative;
-      z-index: 6;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
     }
+    .hero-banner {
+      background: linear-gradient(160deg, #065f46 0%, #047857 52%, #0f766e 100%);
+      padding: 20px 18px 22px;
+      text-align: center;
+      border-bottom: 1px solid rgba(167, 243, 208, 0.18);
+    }
+    .hero-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(6, 78, 59, 0.65);
+      border: 1px solid rgba(110, 231, 183, 0.35);
+      color: #a7f3d0;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .mascot-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 74px;
+      height: 74px;
+      margin: 0 auto 8px;
+      padding: 0;
+      border-radius: 18px;
+      border: 2px solid rgba(251, 146, 60, 0.85);
+      background: #090d16;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+    .mascot-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .hero-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      color: #ffffff;
+    }
+    .hero-sub {
+      margin: 5px auto 0;
+      max-width: 340px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #d1fae5;
+    }
+    .login-body {
+      padding: 18px 16px 16px;
+    }
+    .sec-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .role-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .role-btn {
+      padding: 12px 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--field-border);
+      background: var(--field);
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .role-btn.active {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.14);
+      color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.25);
+    }
+    .field-group {
+      margin-bottom: 12px;
+    }
+    .field-group label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    .req-star { color: #34d399; }
+    input[type="text"],
+    input[type="password"],
+    input[type="email"],
+    input[type="number"],
+    input[type="date"],
+    select {
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--field-border);
+      background: var(--field);
+      color: var(--text);
+      font-size: 14px;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #10b981;
+    }
+    .pin-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .pin-row input {
+      flex: 1;
+      min-width: 0;
+    }
+    .lihat-btn {
+      padding: 0 14px;
+      border-radius: 11px;
+      border: 1px solid var(--field-border);
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-main-green {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: none;
+      background: var(--btn-green);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .btn-main-green:active { background: var(--btn-green-hover); }
+    .btn-quick-login {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      background: var(--btn-quick);
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .error-box {
+      display: none;
+      margin-top: 10px;
+      padding: 11px 12px;
+      border-radius: 11px;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      font-size: 12px;
+      line-height: 1.45;
+      text-align: center;
+      font-weight: 600;
+    }
+    .ok-box {
+      display: none;
+      margin-top: 10px;
+      padding: 11px 12px;
+      border-radius: 11px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #a7f3d0;
+      font-size: 12px;
+      text-align: center;
+      font-weight: 600;
+    }
+    .security-foot {
+      margin-top: 13px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .app-footer-tag {
+      text-align: center;
+      font-size: 11px;
+      color: #64748b;
+      padding: 6px 0 4px;
+    }
+
+    /* MAIN APP */
     .hdr {
       display: flex;
       align-items: center;
@@ -55,256 +267,48 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(2, 6, 23, 0.94);
+      background: rgba(7, 13, 25, 0.95);
       backdrop-filter: blur(10px);
       padding: 10px 14px;
       border-bottom: 1px solid #1e293b;
     }
-    .brand-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .logo-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 46px;
-      height: 46px;
-      padding: 0;
+    .hdr-left { display: flex; align-items: center; gap: 10px; }
+    .hdr-logo {
+      width: 42px;
+      height: 42px;
       border-radius: 12px;
-      overflow: hidden;
+      padding: 0;
       border: 1.5px solid #f97316;
       background: #090d16;
-      box-shadow: 0 6px 16px rgba(249, 115, 22, 0.25);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .logo-btn-lg {
-      width: 72px;
-      height: 72px;
-      border-radius: 16px;
-    }
-    .logo-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .hdr-title { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.2px; }
-    .hdr-sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
-    .avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
       overflow: hidden;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 15px;
-      color: #fff;
-      flex-shrink: 0;
       cursor: pointer;
     }
-    .avatar-lg {
-      width: 64px;
-      height: 64px;
-      font-size: 22px;
-      cursor: default;
-    }
-    h2, h3 { margin: 0 0 6px; font-size: 15px; font-weight: 700; }
-    .muted { font-size: 12px; color: var(--muted); line-height: 1.45; }
-    .auth-brand-hero {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding-bottom: 14px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid #1e293b;
-    }
-    .auth-brand-name {
-      font-size: 20px;
-      font-weight: 900;
-      letter-spacing: -0.3px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .version-tag {
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(249, 115, 22, 0.2);
-      color: #fdba74;
-      border: 1px solid rgba(251, 146, 60, 0.45);
-    }
-    .auth-mode-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      background: #080d1a;
-      padding: 4px;
-      border-radius: 11px;
+    .card {
+      background: var(--panel);
       border: 1px solid #1e293b;
-      margin-bottom: 14px;
-    }
-    .mode-btn {
-      padding: 9px 10px;
-      border-radius: 8px;
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .mode-btn.active {
-      background: var(--card-2);
-      color: #fff;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-    }
-    label {
-      display: block;
-      font-size: 12px;
-      color: #cbd5e1;
-      margin: 0 0 5px;
-      font-weight: 600;
-    }
-    .input-wrap {
-      position: relative;
-      margin-bottom: 11px;
-    }
-    .input-wrap input {
-      margin-bottom: 0;
-      padding-right: 68px;
-    }
-    .pw-toggle {
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      padding: 5px 9px;
-      font-size: 11px;
-      border-radius: 6px;
-      background: #0f172a;
-      border: 1px solid #475569;
-      color: #e2e8f0;
-      cursor: pointer;
-      z-index: 3;
-    }
-    input[type="text"],
-    input[type="email"],
-    input[type="password"],
-    input[type="number"],
-    input[type="date"],
-    select {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--text);
-      font-size: 14px;
-      margin-bottom: 11px;
-    }
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--green-bright);
-    }
-    .check-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin: 2px 0 13px;
-      font-size: 12px;
-      color: #cbd5e1;
-    }
-    .check-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      margin: 0;
-      cursor: pointer;
-      font-weight: 500;
-    }
-    .check-label input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      margin: 0;
-      accent-color: var(--green);
-      cursor: pointer;
-    }
-    .divider {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin: 13px 0;
-      color: var(--muted);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-    .divider::before, .divider::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: #1e293b;
-    }
-    .auth-info-box {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: rgba(30, 41, 59, 0.55);
-      border: 1px solid #293548;
-      font-size: 11px;
-      color: #cbd5e1;
-      line-height: 1.5;
+      border-radius: 16px;
+      padding: 15px;
     }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .kpi {
-      background: var(--card-2);
-      border: 1px solid #293548;
-      border-radius: 11px;
+      background: var(--field);
+      border: 1px solid var(--field-border);
+      border-radius: 12px;
       padding: 10px;
     }
     .kpi-label { font-size: 11px; color: var(--muted); }
     .kpi-val { font-size: 16px; font-weight: 800; margin-top: 3px; }
     .kpi-sub { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .flex-1 { flex: 1; }
-    button {
-      padding: 10px 13px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      position: relative;
-      z-index: 2;
-    }
-    button:active { transform: scale(0.99); }
-    .btn-green { background: var(--green); border-color: var(--green); color: #fff; }
-    .btn-blue { background: var(--blue); border-color: var(--blue); color: #fff; }
-    .btn-red { background: #450a0a; border-color: #7f1d1d; color: #fecaca; }
-    .btn-ghost { background: transparent; color: var(--muted); }
-    .btn-sm { padding: 6px 10px; font-size: 12px; }
     .pill {
       display: inline-block;
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
-      background: var(--green-soft);
-      color: #86efac;
-      border: 1px solid rgba(34, 197, 94, 0.35);
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
     }
     .badge {
       display: inline-flex;
@@ -314,26 +318,35 @@
       height: 18px;
       padding: 0 5px;
       border-radius: 999px;
-      background: var(--green);
+      background: #10b981;
       color: #fff;
       font-size: 10px;
       font-weight: 800;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td {
-      text-align: left;
-      padding: 8px 6px;
-      border-bottom: 1px solid #1e293b;
-      vertical-align: middle;
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .flex-1 { flex: 1; }
+    button { font-family: inherit; }
+    .btn-sm {
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--field-border);
+      background: var(--field);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
     }
-    th { color: var(--muted); font-weight: 700; font-size: 11px; }
+    .btn-red { background: #450a0a; border-color: #7f1d1d; color: #fecaca; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #1e293b; }
+    th { color: var(--muted); font-size: 11px; }
     ul.clean-list { list-style: none; padding: 0; margin: 6px 0 0; }
     ul.clean-list li {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      padding: 7px 0;
+      padding: 8px 0;
       border-bottom: 1px solid #1e293b;
       font-size: 13px;
     }
@@ -345,35 +358,27 @@
       z-index: 50;
       background: #0b1120;
       border-top: 1px solid #1e293b;
-      display: flex;
+      display: none;
       justify-content: center;
     }
     .nav-inner {
       width: 100%;
-      max-width: 540px;
+      max-width: 520px;
       display: grid;
       grid-template-columns: repeat(5, 1fr);
     }
     .nav-btn {
       border: none;
-      border-radius: 0;
       background: transparent;
       color: var(--muted);
       padding: 10px 4px;
       font-size: 11px;
       font-weight: 700;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
+      cursor: pointer;
     }
-    .nav-btn.active {
-      color: #4ade80;
-      background: rgba(22, 163, 74, 0.08);
-    }
+    .nav-btn.active { color: #34d399; background: rgba(16, 185, 129, 0.08); }
     .tab-pane { display: none; }
     .tab-pane.active { display: flex; flex-direction: column; gap: 12px; }
-    .status-msg { margin-top: 9px; font-size: 12px; min-height: 16px; }
     .toast {
       display: none;
       position: fixed;
@@ -385,14 +390,13 @@
       max-width: 92vw;
       padding: 12px 14px;
       border-radius: 12px;
-      background: #14532d;
-      color: #f0fdf4;
-      border: 1px solid #22c55e;
+      background: #064e3b;
+      color: #ecfdf5;
+      border: 1px solid #10b981;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
     }
   </style>
 
-  <!-- Firebase Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -400,107 +404,735 @@
 <body>
   <div id="bsNotifToast" class="toast"></div>
 
-  <!-- HEADER DENGAN LOGO BROILERKU -->
-  <header class="hdr">
-    <div class="brand-left">
-      <button type="button" id="hdrLogoBtn" class="logo-btn" title="Info broilerku">
-        <img src="logo-broilerku.png" alt="Logo broilerku" class="logo-img" />
+  <header id="mainHeader" class="hdr" style="display:none;">
+    <div class="hdr-left">
+      <button type="button" id="hdrLogoBtn" class="hdr-logo" title="Info broilerku">
+        <img src="logo-broilerku.png" alt="Logo broilerku" class="mascot-img" />
       </button>
       <div>
-        <h1 id="hdrFarmName" class="hdr-title">broilerku</h1>
-        <p id="hdrRoomSub" class="hdr-sub">Silakan masuk ke kandang</p>
+        <div id="hdrFarmTitle" style="font-size:15px;font-weight:800;">broilerku</div>
+        <div id="hdrRoomMeta" style="font-size:11px;color:#94a3b8;">ID Kandang: -</div>
       </div>
     </div>
-    <div style="display:flex;align-items:center;gap:8px;">
-      <span id="hdrRolePill" class="pill" style="display:none;">Owner</span>
-      <button type="button" id="hdrProfAvatarWrap" class="avatar" title="Profil Akun">A</button>
+    <div class="row">
+      <span id="hdrRoleBadge" class="pill">Pemilik / Bos</span>
+      <button type="button" id="hdrSignOutBtn" class="btn-red btn-sm">Keluar</button>
     </div>
   </header>
 
   <main class="wrap">
-    <!-- LAYAR LOGIN & DAFTAR DENGAN LOGO BROILERKU -->
-    <section id="authCard" class="card">
-      <div class="auth-brand-hero">
-        <button type="button" id="loginLogoBtn" class="logo-btn logo-btn-lg" title="Info broilerku">
-          <img src="logo-broilerku.png" alt="Logo broilerku" class="logo-img" />
-        </button>
+    <!-- LAYAR LOGIN SEPERTI BROILERSYNC ONLINE + LOGO MASKOT BROILERKU -->
+    <section id="loginCard" class="login-shell">
+      <div class="hero-banner">
+        <div class="hero-badge">BROILERSYNC PRO v8.9</div>
         <div>
-          <div class="auth-brand-name">
-            <span>broilerku</span>
-            <span class="version-tag">PRO</span>
-          </div>
-          <div class="muted">Pantau FCR, IP, populasi &amp; log harian kandang secara real-time</div>
+          <button type="button" id="mascotLogoBtn" class="mascot-btn" title="Logo broilerku">
+            <img src="logo-broilerku.png" alt="Logo maskot broilerku" class="mascot-img" />
+          </button>
         </div>
+        <h1 class="hero-title">BroilerSync Online</h1>
+        <p class="hero-sub">Manajemen Kandang Close-House, FCR, IP &amp; Estimasi Panen</p>
       </div>
 
-      <!-- PILIH MODE MASUK / DAFTAR -->
-      <div class="auth-mode-switch" role="tablist">
-        <button type="button" id="modeLoginBtn" class="mode-btn active">Masuk Akun</button>
-        <button type="button" id="modeRegisterBtn" class="mode-btn">Daftar Akun Baru</button>
-      </div>
+      <div class="login-body">
+        <span class="sec-label">MASUK SEBAGAI PERAN</span>
+        <div class="role-grid">
+          <button type="button" id="roleOwnerBtn" class="role-btn active">
+            <span>Pemilik / Bos</span>
+          </button>
+          <button type="button" id="roleAbkBtn" class="role-btn">
+            <span>ABK Kandang</span>
+          </button>
+        </div>
 
-      <h2 id="authHeading">Masuk ke Kandang Anda</h2>
-      <p id="authSubtitle" class="muted" style="margin-bottom:12px;">Gunakan email terdaftar dan ID Kandang yang sama dengan tim Anda.</p>
+        <div class="field-group">
+          <label for="petugasNameInput">NAMA PETUGAS (OPSIONAL)</label>
+          <input type="text" id="petugasNameInput" placeholder="Contoh: Ari Andika / Budi ABK" />
+        </div>
 
-      <label for="authEmail">Alamat Email *</label>
-      <input type="email" id="authEmail" placeholder="contoh: owner@kandang.com" autocomplete="email" />
+        <div class="field-group">
+          <label for="roomIdInput">USERNAME / ID KANDANG <span class="req-star">*</span></label>
+          <input type="text" id="roomIdInput" placeholder="Contoh: kandangbaru01" />
+        </div>
 
-      <label for="authPassword">Kata Sandi (min. 6 karakter) *</label>
-      <div class="input-wrap">
-        <input type="password" id="authPassword" placeholder="Masukkan kata sandi" autocomplete="current-password" />
-        <button type="button" id="pwToggleBtn" class="pw-toggle">Lihat</button>
-      </div>
+        <div class="field-group">
+          <label for="ownerPinInput">PASSWORD / PIN PEMILIK (BOS) <span class="req-star">*</span></label>
+          <div class="pin-row">
+            <input type="password" id="ownerPinInput" placeholder="Masukkan PIN Pemilik / Bos" />
+            <button type="button" id="toggleOwnerPinBtn" class="lihat-btn">Lihat</button>
+          </div>
+        </div>
 
-      <label for="authRoomId">ID Kandang *</label>
-      <input type="text" id="authRoomId" placeholder="contoh: barnofarm1 atau kandang1" />
+        <div class="field-group">
+          <label for="abkPinInput">PIN KHUSUS ABK (OPSIONAL SAAT BUAT KANDANG BARU)</label>
+          <div class="pin-row">
+            <input type="password" id="abkPinInput" placeholder="Kosongkan jika sama / atur nanti di pengaturan" />
+            <button type="button" id="toggleAbkPinBtn" class="lihat-btn">Lihat</button>
+          </div>
+        </div>
 
-      <div id="registerExtraFields" style="display:none;">
-        <label for="authDisplayName">Nama Lengkap / Panggilan (Opsional)</label>
-        <input type="text" id="authDisplayName" placeholder="Contoh: Ari Andika" />
+        <button type="button" id="enterRoomBtn" class="btn-main-green">Masuk / Buat Ruang Kandang</button>
 
-        <label for="authCoOwnerEmails">Email Rekan Pemilik Jika Membuat Kandang Baru (Opsional)</label>
-        <input type="text" id="authCoOwnerEmails" placeholder="rekan1@email.com, rekan2@email.com" />
-      </div>
+        <button type="button" id="quickLoginBtn" class="btn-quick-login">
+          <span>Masuk Cepat (Ari Andika • kandang1)</span>
+        </button>
 
-      <div class="check-row">
-        <label class="check-label" for="rememberRoomCheck">
-          <input type="checkbox" id="rememberRoomCheck" checked />
-          <span>Ingat ID Kandang di perangkat ini</span>
-        </label>
-        <span class="muted">ID otomatis huruf kecil</span>
-      </div>
+        <div id="loginErrorBox" class="error-box"></div>
+        <div id="loginOkBox" class="ok-box"></div>
 
-      <button type="button" id="authPrimaryBtn" class="btn-green" style="width:100%;padding:12px;">Masuk Sekarang</button>
-
-      <div class="divider">atau masuk cepat</div>
-
-      <button type="button" id="biometricLoginBtn" style="width:100%;padding:11px;">
-        Masuk dengan Biometrik (Sidik Jari / Face ID)
-      </button>
-
-      <div id="authStatusMsg" class="status-msg"></div>
-
-      <div class="auth-info-box">
-        <strong>Info Akses:</strong> Membuat <strong>ID Kandang baru</strong> otomatis menetapkan Anda sebagai <strong>Owner</strong>. Untuk <strong>ABK</strong> atau rekan pemilik, pastikan email Anda sudah ditambahkan oleh Owner di menu <strong>Atur/Profil</strong> sebelum masuk ke ID Kandang tersebut.
+        <div class="security-foot">
+          PIN terenkripsi SHA-256 • Akses Bos &amp; ABK Terpisah
+        </div>
       </div>
     </section>
 
-    <!-- APLIKASI UTAMA (MUNCUL SETELAH LOGIN BERHASIL) -->
-    <div id="mainApp" style="display:none;flex-direction:column;gap:12px;">
+    <div id="builtByFooter" class="app-footer-tag">Built with HTML to APK Builder • broilerku</div>
 
-      <!-- TAB 1: DASHBOARD RINGKASAN FCR & IP -->
-      <section id="tab-dashboard" class="tab-pane active">
+    <!-- DASHBOARD SETELAH MASUK -->
+    <div id="mainDashboard" style="display:none;flex-direction:column;gap:12px;">
+      <section id="pane-ringkasan" class="tab-pane active">
         <div class="card">
           <div class="row" style="justify-content:space-between;margin-bottom:10px;">
             <div>
-              <h2 id="dashFarmTitle" style="margin:0;">Ringkasan Performa Kandang</h2>
-              <div id="dashFarmMeta" class="muted">Chick-in: - • Strain: -</div>
+              <h2 id="dashRoomName" style="margin:0;font-size:16px;">Kandang</h2>
+              <div id="dashRoomSub" style="font-size:12px;color:#94a3b8;">Chick-In: - • Strain: COBB</div>
             </div>
-            <span id="dashAgePill" class="pill">Umur 0 Hari</span>
+            <span id="dashDayPill" class="pill">Hari ke-0</span>
           </div>
 
           <div class="grid-2" style="margin-bottom:8px;">
             <div class="kpi">
               <div class="kpi-label">Populasi Hidup</div>
-              <div id="kpiLivePop" class="kpi-val">0 ekor</div>
-              <div id="kpiDe
+              <div id="kpiPop" class="kpi-val">0 ekor</div>
+              <div id="kpiMortSub" class="kpi-sub">Mati: 0 ekor</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Bobot Rata-rata (BW)</div>
+              <div id="kpiBw" class="kpi-val">0 gr</div>
+              <div id="kpiBiomass" class="kpi-sub">Biomassa: 0 kg</div>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="kpi">
+              <div class="kpi-label">Total Pakan</div>
+              <div id="kpiFeedKg" class="kpi-val">0 kg</div>
+              <div id="kpiFeedZak" class="kpi-sub">0.0 zak</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">FCR</div>
+              <div id="kpiFcr" class="kpi-val">0.000</div>
+              <div class="kpi-sub">Pakan / BB</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">IP</div>
+              <div id="kpiIp" class="kpi-val">0</div>
+              <div id="kpiIpLabel" class="kpi-sub">Indeks</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+            <strong style="font-size:14px;">Log Harian Terakhir</strong>
+            <button type="button" id="jumpInputBtn" class="btn-sm" style="background:#10b981;border-color:#10b981;color:#fff;">+ Input Log</button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Hari</th>
+                  <th>Mati</th>
+                  <th>Pakan</th>
+                  <th>BW</th>
+                  <th>FCR</th>
+                  <th>IP</th>
+                </tr>
+              </thead>
+              <tbody id="recentLogRows">
+                <tr><td colspan="6" style="color:#94a3b8;">Belum ada data log.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="pane-input" class="tab-pane">
+        <div class="card">
+          <h2 style="margin:0 0 10px;font-size:15px;">Input / Update Log Harian</h2>
+          <div class="grid-2">
+            <div class="field-group">
+              <label for="inDay">Hari Ke- *</label>
+              <input type="number" id="inDay" min="1" max="120" value="1" />
+            </div>
+            <div class="field-group">
+              <label for="inMort">Mati (Ekor) *</label>
+              <input type="number" id="inMort" min="0" max="100000" value="0" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field-group">
+              <label for="inFeed">Pakan (Zak) *</label>
+              <input type="number" id="inFeed" min="0" step="0.01" max="100000" value="0" />
+            </div>
+            <div class="field-group">
+              <label for="inBw">Bobot Rata-rata (Gram)</label>
+              <input type="number" id="inBw" min="0" step="1" max="10000" value="0" />
+            </div>
+          </div>
+          <button type="button" id="saveLogBtn" class="btn-main-green">Simpan Log Harian</button>
+          <div id="logSaveMsg" style="margin-top:8px;font-size:12px;"></div>
+        </div>
+      </section>
+
+      <section id="pane-riwayat" class="tab-pane">
+        <div class="card">
+          <h2 style="margin:0 0 8px;font-size:15px;">Riwayat Log Harian</h2>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Hari</th>
+                  <th>Mati</th>
+                  <th>Hidup</th>
+                  <th>Pakan</th>
+                  <th>BW</th>
+                  <th>FCR</th>
+                  <th>IP</th>
+                </tr>
+              </thead>
+              <tbody id="allLogRows">
+                <tr><td colspan="7" style="color:#94a3b8;">Belum ada data.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="pane-notif" class="tab-pane">
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+            <div class="row">
+              <h2 style="margin:0;font-size:15px;">Notifikasi Update</h2>
+              <span id="notifCountBadge" class="badge">0</span>
+            </div>
+            <button type="button" id="markReadBtn" class="btn-sm">Tandai Dibaca</button>
+          </div>
+          <ul id="notifItems" class="clean-list">
+            <li style="color:#94a3b8;">Belum ada notifikasi baru.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="pane-atur" class="tab-pane">
+        <div class="card">
+          <h2 style="margin:0 0 8px;font-size:15px;">Pengaturan Kandang &amp; Akses</h2>
+          <div style="font-size:12px;color:#cbd5e1;margin-bottom:10px;">
+            <div>Petugas: <strong id="cfgPetugas">-</strong></div>
+            <div>Peran: <strong id="cfgRole">-</strong></div>
+            <div>ID Kandang: <strong id="cfgRoomId">-</strong></div>
+          </div>
+          <div id="ownerOnlyBox" style="display:none;">
+            <div class="field-group">
+              <label for="cfgFarmName">Nama Kandang</label>
+              <input type="text" id="cfgFarmName" />
+            </div>
+            <div class="grid-3">
+              <div class="field-group">
+                <label for="cfgPop">Populasi Awal</label>
+                <input type="number" id="cfgPop" min="1" value="12500" />
+              </div>
+              <div class="field-group">
+                <label for="cfgBw">BW DOC (gr)</label>
+                <input type="number" id="cfgBw" min="1" value="40" />
+              </div>
+              <div class="field-group">
+                <label for="cfgBag">Kg / Zak</label>
+                <input type="number" id="cfgBag" min="1" value="50" />
+              </div>
+            </div>
+            <button type="button" id="saveCfgBtn" class="btn-main-green">Simpan Pengaturan Kandang</button>
+            <div id="cfgSaveStatus" style="margin-top:8px;font-size:12px;"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <nav id="mainNav" class="nav-bar">
+    <div class="nav-inner">
+      <button type="button" class="nav-btn active" data-pane="ringkasan">Ringkasan</button>
+      <button type="button" class="nav-btn" data-pane="input">Input</button>
+      <button type="button" class="nav-btn" data-pane="riwayat">Riwayat</button>
+      <button type="button" class="nav-btn" data-pane="notif">Notif <span id="navBadge" class="badge" style="display:none;">0</span></button>
+      <button type="button" class="nav-btn" data-pane="atur">Atur</button>
+    </div>
+  </nav>
+
+  <script>
+    (function () {
+      const firebaseConfig = {
+        apiKey: "AIzaSyA8B4PkU9Tk7n8bSSeYSW9u9RGX4rAje3Y",
+        authDomain: "broiler-kandang.firebaseapp.com",
+        projectId: "broiler-kandang",
+        storageBucket: "broiler-kandang.firebasestorage.app",
+        messagingSenderId: "390280743554",
+        appId: "1:390280743554:web:868611f418ccea72edc29b",
+        measurementId: "G-ZRCNJFK46D"
+      };
+
+      let auth = null;
+      let db = null;
+      try {
+        if (window.firebase && !firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        if (window.firebase) {
+          auth = firebase.auth();
+          db = firebase.firestore();
+        }
+      } catch (e) {
+        console.error("Init error:", e);
+      }
+
+      let selectedRole = "owner";
+      let activeRoomId = "";
+      let activeRoomData = null;
+      let logsMap = {};
+      let unsubLogs = null;
+      let initialLogsLoaded = false;
+      let unreadCount = 0;
+      let notifList = [];
+      let toastTimer = null;
+
+      function cleanRoomId(v) {
+        return String(v || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+      }
+
+      function showErr(msg) {
+        const errBox = document.getElementById("loginErrorBox");
+        const okBox = document.getElementById("loginOkBox");
+        if (okBox) okBox.style.display = "none";
+        if (!errBox) return;
+        errBox.textContent = msg;
+        errBox.style.display = msg ? "block" : "none";
+      }
+
+      function showOk(msg) {
+        const errBox = document.getElementById("loginErrorBox");
+        const okBox = document.getElementById("loginOkBox");
+        if (errBox) errBox.style.display = "none";
+        if (!okBox) return;
+        okBox.textContent = msg;
+        okBox.style.display = msg ? "block" : "none";
+      }
+
+      function showToast(title, sub) {
+        const el = document.getElementById("bsNotifToast");
+        if (!el) return;
+        el.innerHTML = `<div style="font-weight:800;">${title}</div><div style="font-size:12px;margin-top:2px;">${sub}</div>`;
+        el.style.display = "block";
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.style.display = "none"; }, 4200);
+      }
+
+      async function sha256Hex(text) {
+        const enc = new TextEncoder().encode(String(text || ""));
+        const buf = await crypto.subtle.digest("SHA-256", enc);
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+      }
+
+      function setRole(role) {
+        selectedRole = role === "abk" ? "abk" : "owner";
+        document.getElementById("roleOwnerBtn")?.classList.toggle("active", selectedRole === "owner");
+        document.getElementById("roleAbkBtn")?.classList.toggle("active", selectedRole === "abk");
+      }
+
+      function toggleInputVis(inputId, btnId) {
+        const inp = document.getElementById(inputId);
+        const btn = document.getElementById(btnId);
+        if (!inp || !btn) return;
+        const isPw = inp.type === "password";
+        inp.type = isPw ? "text" : "password";
+        btn.textContent = isPw ? "Sembunyi" : "Lihat";
+      }
+
+      function switchPane(name) {
+        document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.getAttribute("data-pane") === name));
+        document.getElementById(`pane-${name}`)?.classList.add("active");
+      }
+
+      function renderMetrics() {
+        const r = activeRoomData || {};
+        const initPop = Number(r.initPop) || 12500;
+        const initBw = Number(r.initWeight) || 40;
+        const bagKg = Number(r.bagKg) || 50;
+        const title = r.farmName || activeRoomId || "broilerku";
+
+        document.getElementById("hdrFarmTitle").textContent = title;
+        document.getElementById("hdrRoomMeta").textContent = `ID Kandang: ${activeRoomId}`;
+        document.getElementById("dashRoomName").textContent = title;
+        document.getElementById("dashRoomSub").textContent = `Chick-In: ${r.chickIn || "-"} • Pop. Awal: ${initPop.toLocaleString("id-ID")}`;
+
+        const days = Object.keys(logsMap).map(Number).filter((n) => n >= 1).sort((a, b) => a - b);
+        let cumMort = 0;
+        let cumFeed = 0;
+        let lastBw = initBw;
+        let lastDay = 0;
+        const list = [];
+
+        days.forEach((d) => {
+          const item = logsMap[d] || {};
+          const m = Number(item.mort) || 0;
+          const f = Number(item.feed) || 0;
+          const bw = Number(item.bw) > 0 ? Number(item.bw) : lastBw;
+          cumMort += m;
+          cumFeed += f;
+          lastBw = bw;
+          lastDay = d;
+
+          const live = Math.max(0, initPop - cumMort);
+          const livePct = initPop > 0 ? (live / initPop) * 100 : 0;
+          const feedKg = cumFeed * bagKg;
+          const bioKg = (live * bw) / 1000;
+          const fcr = bioKg > 0 ? feedKg / bioKg : 0;
+          const ip = (fcr > 0 && d > 0) ? ((livePct * (bw / 1000)) / (fcr * d)) * 100 : 0;
+          list.push({ day: d, mort: m, feed: f, bw, live, fcr, ip });
+        });
+
+        const latest = list[list.length - 1] || { live: initPop, bw: initBw, fcr: 0, ip: 0 };
+        const totalFeedKg = cumFeed * bagKg;
+        const totalBioKg = (latest.live * latest.bw) / 1000;
+
+        document.getElementById("dashDayPill").textContent = `Hari ke-${lastDay}`;
+        document.getElementById("kpiPop").textContent = `${latest.live.toLocaleString("id-ID")} ekor`;
+        document.getElementById("kpiMortSub").textContent = `Mati: ${cumMort.toLocaleString("id-ID")} ekor`;
+        document.getElementById("kpiBw").textContent = `${Math.round(latest.bw).toLocaleString("id-ID")} gr`;
+        document.getElementById("kpiBiomass").textContent = `Biomassa: ${Math.round(totalBioKg).toLocaleString("id-ID")} kg`;
+        document.getElementById("kpiFeedKg").textContent = `${Math.round(totalFeedKg).toLocaleString("id-ID")} kg`;
+        document.getElementById("kpiFeedZak").textContent = `${cumFeed.toFixed(1)} zak`;
+        document.getElementById("kpiFcr").textContent = latest.fcr.toFixed(3);
+        document.getElementById("kpiIp").textContent = Math.round(latest.ip).toString();
+        document.getElementById("kpiIpLabel").textContent = latest.ip >= 350 ? "Sangat Baik" : (latest.ip >= 300 ? "Baik" : "Pantau");
+
+        const desc = [...list].reverse();
+        document.getElementById("recentLogRows").innerHTML = desc.length
+          ? desc.slice(0, 5).map((x) => `<tr><td><strong>H-${x.day}</strong></td><td>${x.mort}</td><td>${x.feed} zak</td><td>${x.bw}g</td><td>${x.fcr.toFixed(3)}</td><td><strong>${Math.round(x.ip)}</strong></td></tr>`).join("")
+          : `<tr><td colspan="6" style="color:#94a3b8;">Belum ada data log.</td></tr>`;
+
+        document.getElementById("allLogRows").innerHTML = desc.length
+          ? desc.map((x) => `<tr><td><strong>H-${x.day}</strong></td><td>${x.mort}</td><td>${x.live.toLocaleString("id-ID")}</td><td>${x.feed} zak</td><td>${x.bw}g</td><td>${x.fcr.toFixed(3)}</td><td><strong>${Math.round(x.ip)}</strong></td></tr>`).join("")
+          : `<tr><td colspan="7" style="color:#94a3b8;">Belum ada data.</td></tr>`;
+
+        const inDay = document.getElementById("inDay");
+        if (inDay && !inDay.dataset.manual) {
+          inDay.value = Math.min(120, lastDay + 1);
+        }
+      }
+
+      function renderNotifs() {
+        const badge = document.getElementById("notifCountBadge");
+        const navBadge = document.getElementById("navBadge");
+        const ul = document.getElementById("notifItems");
+        if (badge) badge.textContent = String(unreadCount);
+        if (navBadge) {
+          navBadge.textContent = String(unreadCount);
+          navBadge.style.display = unreadCount > 0 ? "inline-flex" : "none";
+        }
+        if (!ul) return;
+        ul.innerHTML = notifList.length
+          ? notifList.slice(0, 25).map((n) => `<li style="display:block;"><div style="font-weight:700;">${n.title}</div><div style="font-size:11px;color:#94a3b8;">${n.sub}</div></li>`).join("")
+          : `<li style="color:#94a3b8;">Belum ada notifikasi baru.</li>`;
+      }
+
+      function subscribeLogs(roomId) {
+        if (typeof unsubLogs === "function") unsubLogs();
+        logsMap = {};
+        initialLogsLoaded = false;
+        if (!db || !roomId) return;
+
+        unsubLogs = db.collection("kandang_rooms").doc(roomId).collection("logs").onSnapshot((snap) => {
+          snap.docChanges().forEach((chg) => {
+            const d = chg.doc.data() || {};
+            const dayNum = Number(d.day) || Number(chg.doc.id.replace(/\D/g, ""));
+            if (chg.type === "removed") {
+              if (dayNum) delete logsMap[dayNum];
+              return;
+            }
+            if (dayNum) logsMap[dayNum] = d;
+
+            if (initialLogsLoaded && selectedRole === "owner") {
+              const title = `Update Log (${roomId}) • Hari ke-${dayNum || "?"}`;
+              const sub = `Mati: ${d.mort ?? 0} | Pakan: ${d.feed ?? 0} zak | BB: ${d.bw ?? 0} gr`;
+              unreadCount += 1;
+              notifList.unshift({ title, sub: `${sub} • ${new Date().toLocaleTimeString("id-ID")}` });
+              renderNotifs();
+              showToast(title, sub);
+            }
+          });
+          initialLogsLoaded = true;
+          renderMetrics();
+        }, (err) => {
+          console.error("Logs listener:", err);
+        });
+      }
+
+      async function ensureAnonAuth() {
+        if (!auth) throw new Error("Firebase Auth belum siap.");
+        if (auth.currentUser) return auth.currentUser;
+        const cred = await auth.signInAnonymously();
+        return cred.user;
+      }
+
+      async function openRoomSession({ roomIdRaw, pinRaw, abkPinRaw, petugasRaw, roleRaw }) {
+        showErr("");
+        const roomId = cleanRoomId(roomIdRaw);
+        const pin = String(pinRaw || "").trim();
+        const abkPin = String(abkPinRaw || "").trim();
+        const petugas = String(petugasRaw || "").trim() || (roleRaw === "abk" ? "Petugas ABK" : "Pemilik / Bos");
+        const role = roleRaw === "abk" ? "abk" : "owner";
+
+        if (!roomId || roomId.length < 3) return showErr("Isi Username / ID Kandang (minimal 3 karakter huruf/angka).");
+        if (!pin || pin.length < 4) return showErr("Masukkan Password / PIN (minimal 4 karakter).");
+
+        try {
+          showOk("Menghubungkan ke ruang kandang...");
+          await ensureAnonAuth();
+          const ownerHash = await sha256Hex(pin);
+          const abkHash = abkPin ? await sha256Hex(abkPin) : ownerHash;
+
+          const docRef = db.collection("kandang_rooms").doc(roomId);
+          const snap = await docRef.get();
+          const nowIso = new Date().toISOString();
+
+          if (!snap.exists) {
+            if (role !== "owner") {
+              return showErr("Ruang kandang belum dibuat. Masuk sebagai Pemilik / Bos untuk membuat kandang baru.");
+            }
+            const newRoom = {
+              roomId,
+              farmName: roomId,
+              ownerPinHash: ownerHash,
+              abkPinHash: abkHash,
+              petugasName: petugas,
+              chickIn: nowIso.slice(0, 10),
+              initPop: 12500,
+              initWeight: 40,
+              bagKg: 50,
+              updatedAt: nowIso
+            };
+            await docRef.set(newRoom);
+            activeRoomData = newRoom;
+          } else {
+            const existing = snap.data() || {};
+            if (role === "owner") {
+              if (existing.ownerPinHash && existing.ownerPinHash !== ownerHash) {
+                return showErr("PIN Pemilik / Bos tidak sesuai dengan ruang kandang ini.");
+              }
+              const patch = {
+                roomId,
+                ownerPinHash: existing.ownerPinHash || ownerHash,
+                abkPinHash: abkPin ? abkHash : (existing.abkPinHash || ownerHash),
+                petugasName: petugas,
+                updatedAt: nowIso
+              };
+              await docRef.set(patch, { merge: true });
+              activeRoomData = Object.assign({}, existing, patch);
+            } else {
+              const validAbk = (existing.abkPinHash && existing.abkPinHash === ownerHash) ||
+                (!existing.abkPinHash && existing.ownerPinHash === ownerHash);
+              if (!validAbk) {
+                return showErr("PIN ABK tidak sesuai untuk ruang kandang ini.");
+              }
+              activeRoomData = existing;
+            }
+          }
+
+          activeRoomId = roomId;
+          selectedRole = role;
+
+          localStorage.setItem("broilerku_quick_login", JSON.stringify({
+            roomId,
+            pin,
+            petugas,
+            role
+          }));
+
+          document.getElementById("loginCard").style.display = "none";
+          document.getElementById("builtByFooter").style.display = "none";
+          document.getElementById("mainHeader").style.display = "flex";
+          document.getElementById("mainDashboard").style.display = "flex";
+          document.getElementById("mainNav").style.display = "flex";
+
+          document.getElementById("hdrRoleBadge").textContent = role === "owner" ? "Pemilik / Bos" : "ABK Kandang";
+          document.getElementById("cfgPetugas").textContent = petugas;
+          document.getElementById("cfgRole").textContent = role === "owner" ? "Pemilik / Bos" : "ABK Kandang";
+          document.getElementById("cfgRoomId").textContent = roomId;
+          document.getElementById("ownerOnlyBox").style.display = role === "owner" ? "block" : "none";
+
+          document.getElementById("cfgFarmName").value = activeRoomData.farmName || roomId;
+          document.getElementById("cfgPop").value = activeRoomData.initPop || 12500;
+          document.getElementById("cfgBw").value = activeRoomData.initWeight || 40;
+          document.getElementById("cfgBag").value = activeRoomData.bagKg || 50;
+
+          showOk("");
+          switchPane("ringkasan");
+          subscribeLogs(roomId);
+          renderMetrics();
+          renderNotifs();
+        } catch (err) {
+          const codeMsg = err?.message || "Gagal terhubung ke server.";
+          showErr(`Gagal terhubung ke server: ${codeMsg}`);
+        }
+      }
+
+      async function saveLog() {
+        const msgEl = document.getElementById("logSaveMsg");
+        if (!db || !activeRoomId) return;
+        const day = Math.floor(Number(document.getElementById("inDay").value));
+        const mort = Number(document.getElementById("inMort").value) || 0;
+        const feed = Number(document.getElementById("inFeed").value) || 0;
+        const bw = Number(document.getElementById("inBw").value) || 0;
+        if (day < 1 || day > 120) {
+          msgEl.style.color = "#fca5a5";
+          msgEl.textContent = "Hari ke- harus antara 1 sampai 120.";
+          return;
+        }
+        try {
+          const docId = `day_${String(day).padStart(3, "0")}`;
+          await db.collection("kandang_rooms").doc(activeRoomId).collection("logs").doc(docId).set({
+            day, mort, feed, bw, updatedAt: new Date().toISOString()
+          }, { merge: true });
+          document.getElementById("inDay").dataset.manual = "";
+          msgEl.style.color = "#6ee7b7";
+          msgEl.textContent = `Log Hari ke-${day} tersimpan.`;
+        } catch (err) {
+          msgEl.style.color = "#fca5a5";
+          msgEl.textContent = err?.message || "Gagal menyimpan log.";
+        }
+      }
+
+      async function saveConfig() {
+        const st = document.getElementById("cfgSaveStatus");
+        if (!db || !activeRoomId || selectedRole !== "owner") return;
+        const farmName = (document.getElementById("cfgFarmName").value || "").trim() || activeRoomId;
+        const initPop = Number(document.getElementById("cfgPop").value) || 12500;
+        const initWeight = Number(document.getElementById("cfgBw").value) || 40;
+        const bagKg = Number(document.getElementById("cfgBag").value) || 50;
+        try {
+          await db.collection("kandang_rooms").doc(activeRoomId).set({
+            farmName, initPop, initWeight, bagKg, updatedAt: new Date().toISOString()
+          }, { merge: true });
+          activeRoomData = Object.assign({}, activeRoomData, { farmName, initPop, initWeight, bagKg });
+          renderMetrics();
+          st.style.color = "#6ee7b7";
+          st.textContent = "Pengaturan kandang tersimpan.";
+        } catch (err) {
+          st.style.color = "#fca5a5";
+          st.textContent = err?.message || "Gagal menyimpan pengaturan.";
+        }
+      }
+
+      function signOutApp() {
+        if (typeof unsubLogs === "function") unsubLogs();
+        activeRoomId = "";
+        activeRoomData = null;
+        logsMap = {};
+        document.getElementById("mainDashboard").style.display = "none";
+        document.getElementById("mainNav").style.display = "none";
+        document.getElementById("mainHeader").style.display = "none";
+        document.getElementById("loginCard").style.display = "block";
+        document.getElementById("builtByFooter").style.display = "block";
+        showErr("");
+      }
+
+      function initEvents() {
+        document.getElementById("roleOwnerBtn")?.addEventListener("click", () => setRole("owner"));
+        document.getElementById("roleAbkBtn")?.addEventListener("click", () => setRole("abk"));
+        document.getElementById("toggleOwnerPinBtn")?.addEventListener("click", () => toggleInputVis("ownerPinInput", "toggleOwnerPinBtn"));
+        document.getElementById("toggleAbkPinBtn")?.addEventListener("click", () => toggleInputVis("abkPinInput", "toggleAbkPinBtn"));
+
+        document.getElementById("mascotLogoBtn")?.addEventListener("click", () => {
+          showToast("broilerku • BroilerSync Pro v8.9", "Siap mengelola FCR, IP & log harian kandang");
+        });
+        document.getElementById("hdrLogoBtn")?.addEventListener("click", () => {
+          showToast("broilerku", `Ruang aktif: ${activeRoomId || "-"}`);
+        });
+
+        document.getElementById("enterRoomBtn")?.addEventListener("click", () => {
+          openRoomSession({
+            roomIdRaw: document.getElementById("roomIdInput")?.value,
+            pinRaw: document.getElementById("ownerPinInput")?.value,
+            abkPinRaw: document.getElementById("abkPinInput")?.value,
+            petugasRaw: document.getElementById("petugasNameInput")?.value,
+            roleRaw: selectedRole
+          });
+        });
+
+        document.getElementById("quickLoginBtn")?.addEventListener("click", () => {
+          const savedRaw = localStorage.getItem("broilerku_quick_login");
+          let saved = null;
+          try { saved = savedRaw ? JSON.parse(savedRaw) : null; } catch (_) {}
+
+          const roomId = cleanRoomId(document.getElementById("roomIdInput")?.value) || saved?.roomId || "kandang1";
+          const pin = String(document.getElementById("ownerPinInput")?.value || "").trim() || saved?.pin || "";
+          const petugas = String(document.getElementById("petugasNameInput")?.value || "").trim() || saved?.petugas || "Ari Andika";
+
+          document.getElementById("roomIdInput").value = roomId;
+          if (!pin) {
+            document.getElementById("ownerPinInput")?.focus();
+            return showErr("Masukkan PIN Anda terlebih dahulu lalu tekan Masuk Cepat.");
+          }
+          openRoomSession({
+            roomIdRaw: roomId,
+            pinRaw: pin,
+            abkPinRaw: "",
+            petugasRaw: petugas,
+            roleRaw: saved?.role || selectedRole
+          });
+        });
+
+        document.querySelectorAll("img.mascot-img").forEach((img) => {
+          img.addEventListener("error", () => {
+            const btn = img.closest("button");
+            if (btn && !btn.dataset.bkFallback) {
+              btn.dataset.bkFallback = "1";
+              img.style.display = "none";
+              const tag = document.createElement("span");
+              tag.textContent = "BK";
+              tag.style.cssText = "font-weight:900;font-size:16px;color:#fb923c;";
+              btn.appendChild(tag);
+            }
+          });
+        });
+
+        document.getElementById("jumpInputBtn")?.addEventListener("click", () => switchPane("input"));
+        document.getElementById("inDay")?.addEventListener("change", () => {
+          document.getElementById("inDay").dataset.manual = "1";
+        });
+        document.getElementById("saveLogBtn")?.addEventListener("click", saveLog);
+        document.getElementById("markReadBtn")?.addEventListener("click", () => {
+          unreadCount = 0;
+          renderNotifs();
+        });
+        document.getElementById("saveCfgBtn")?.addEventListener("click", saveConfig);
+        document.getElementById("hdrSignOutBtn")?.addEventListener("click", signOutApp);
+
+        document.querySelectorAll(".nav-btn[data-pane]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const p = btn.getAttribute("data-pane");
+            if (p) switchPane(p);
+          });
+        });
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initEvents);
+      } else {
+        initEvents();
+      }
+    })();
+  </script>
+</body>
+</html>
