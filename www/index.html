@@ -616,6 +616,11 @@
             <div>ID Kandang: <strong id="cfgRoomId">-</strong></div>
           </div>
 
+          <div class="field-group">
+            <label for="multiRoomSelect">PINDAH KANDANG TERDAFTAR (MULTI-KANDANG)</label>
+            <select id="multiRoomSelect"></select>
+          </div>
+
           <div class="row" style="margin-bottom:12px;">
             <button type="button" id="enrollBioBtn" class="btn-sm">Aktifkan Biometrik Perangkat</button>
           </div>
@@ -705,13 +710,17 @@
         return String(v || "").trim().toLowerCase();
       }
 
+      function uniqueList(arr) {
+        return Array.from(new Set((arr || []).filter(Boolean)));
+      }
+
       function parseEmailCsv(v) {
-        return Array.from(new Set(
+        return uniqueList(
           String(v || "")
             .split(",")
             .map((s) => normalizeEmail(s))
             .filter((e) => e && e.includes("@"))
-        ));
+        );
       }
 
       function showErr(msg) {
@@ -766,6 +775,42 @@
         document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
         document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.getAttribute("data-pane") === name));
         document.getElementById(`pane-${name}`)?.classList.add("active");
+      }
+
+      function renderMultiRoomSelect(rooms, currentId) {
+        const sel = document.getElementById("multiRoomSelect");
+        if (!sel) return;
+        const items = Array.isArray(rooms) && rooms.length
+          ? rooms
+          : (currentId ? [{ roomId: currentId, farmName: currentId, role: selectedRole }] : []);
+
+        sel.innerHTML = items.map((r) =>
+          `<option value="${r.roomId}" ${r.roomId === currentId ? "selected" : ""}>${r.farmName || r.roomId} (${r.roomId}) • ${r.role === "owner" ? "Owner" : "ABK"}</option>`
+        ).join("");
+      }
+
+      async function syncUserRooms(uid, roomId, farmName, role) {
+        if (!db || !uid || !roomId) return;
+        try {
+          const ref = db.collection("user_rooms").doc(uid);
+          const snap = await ref.get();
+          const prev = snap.exists && Array.isArray(snap.data()?.rooms) ? snap.data().rooms : [];
+          const next = [
+            { roomId, farmName: farmName || roomId, role, updatedAt: new Date().toISOString() },
+            ...prev.filter((item) => item.roomId !== roomId)
+          ].slice(0, 30);
+          await ref.set({ rooms: next, updatedAt: new Date().toISOString() }, { merge: true });
+          renderMultiRoomSelect(next, roomId);
+        } catch (_) {}
+      }
+
+      async function loadUserRooms(uid, currentId) {
+        if (!db || !uid) return;
+        try {
+          const snap = await db.collection("user_rooms").doc(uid).get();
+          const rooms = snap.exists && Array.isArray(snap.data()?.rooms) ? snap.data().rooms : [];
+          renderMultiRoomSelect(rooms, currentId);
+        } catch (_) {}
       }
 
       function renderMetrics() {
@@ -979,7 +1024,7 @@
 
         if (!activePin) {
           document.getElementById("ownerPinInput")?.focus();
-          return showErr("Masukkan Email/Password atau PIN terlebih dahulu untuk masuk.");
+          return showErr("Masukkan Password / PIN terlebih dahulu untuk masuk.");
         }
 
         await enterRoomSession({
@@ -998,7 +1043,7 @@
         const secret = String(pinRaw || "").trim();
         const abkPin = String(abkPinRaw || "").trim();
         const petugas = String(petugasRaw || "").trim() || (roleRaw === "abk" ? "Petugas ABK" : "Pemilik / Bos");
-        const role = roleRaw === "abk" ? "abk" : "owner";
+        const requestedRole = roleRaw === "abk" ? "abk" : "owner";
 
         if (!roomId || roomId.length < 3) {
           return showErr("Isi Username / ID Kandang (minimal 3 karakter).");
@@ -1019,8 +1064,10 @@
           const snap = await docRef.get();
           const nowIso = new Date().toISOString();
 
+          let resolvedRole = requestedRole;
+
           if (!snap.exists) {
-            if (role !== "owner") {
+            if (requestedRole !== "owner") {
               return showErr("Ruang kandang belum dibuat. Masuk sebagai Pemilik / Bos untuk membuat kandang baru.");
             }
             const newRoom = {
@@ -1041,28 +1088,31 @@
             };
             await docRef.set(newRoom);
             activeRoomData = newRoom;
+            resolvedRole = "owner";
           } else {
             const existing = snap.data() || {};
-            const ownerUids = Array.isArray(existing.ownerUids) ? existing.ownerUids : [];
-            const ownerEmails = Array.isArray(existing.ownerEmails) ? existing.ownerEmails.map(normalizeEmail) : [];
-            const abkUids = Array.isArray(existing.abkUids) ? existing.abkUids : [];
-            const abkEmails = Array.isArray(existing.abkEmails) ? existing.abkEmails.map(normalizeEmail) : [];
+            const ownerUids = uniqueList(existing.ownerUids);
+            const ownerEmails = uniqueList((existing.ownerEmails || []).map(normalizeEmail));
+            const abkUids = uniqueList(existing.abkUids);
+            const abkEmails = uniqueList((existing.abkEmails || []).map(normalizeEmail));
 
-            if (role === "owner") {
-              const pinMatches = !existing.ownerPinHash || existing.ownerPinHash === ownerHash;
-              const memberMatches =
-                (!ownerUids.length && !ownerEmails.length) ||
-                ownerUids.includes(uid) ||
-                (userEmail && ownerEmails.includes(userEmail)) ||
-                pinMatches;
+            const isRegisteredOwner =
+              ownerUids.includes(uid) ||
+              (userEmail && ownerEmails.includes(userEmail)) ||
+              (!ownerUids.length && !ownerEmails.length && existing.ownerPinHash === ownerHash);
 
-              if (!pinMatches || !memberMatches) {
-                return showErr("Password / PIN Pemilik atau hak akses akun tidak sesuai dengan ruang kandang ini.");
+            const isRegisteredAbk =
+              abkUids.includes(uid) ||
+              (userEmail && abkEmails.includes(userEmail)) ||
+              (existing.abkPinHash ? existing.abkPinHash === ownerHash : existing.ownerPinHash === ownerHash);
+
+            if (requestedRole === "owner") {
+              const pinOk = !existing.ownerPinHash || existing.ownerPinHash === ownerHash;
+              if (!isRegisteredOwner || !pinOk) {
+                return showErr("Akun / PIN Pemilik tidak sesuai untuk ruang kandang ini.");
               }
-
-              const nextOwnerUids = Array.from(new Set([...ownerUids, uid]));
-              const nextOwnerEmails = userEmail ? Array.from(new Set([...ownerEmails, userEmail])) : ownerEmails;
-
+              const nextOwnerUids = uniqueList([...ownerUids, uid]);
+              const nextOwnerEmails = userEmail ? uniqueList([...ownerEmails, userEmail]) : ownerEmails;
               const patch = {
                 roomId,
                 ownerUids: nextOwnerUids,
@@ -1072,39 +1122,37 @@
                 petugasName: petugas,
                 updatedAt: nowIso
               };
-              await docRef.set(patch, { merge: true });
+              await docRef.update(patch);
               activeRoomData = Object.assign({}, existing, patch);
+              resolvedRole = "owner";
             } else {
-              const allowedByList =
-                abkUids.includes(uid) ||
-                (userEmail && abkEmails.includes(userEmail));
-              const validAbkPin =
-                (existing.abkPinHash && existing.abkPinHash === ownerHash) ||
-                (!existing.abkPinHash && existing.ownerPinHash === ownerHash);
-
-              if (!allowedByList && !validAbkPin) {
-                return showErr("Akses ABK ditolak: PIN ABK atau email ABK belum terdaftar untuk kandang ini.");
+              if (!isRegisteredAbk && !isRegisteredOwner) {
+                return showErr("Email/akun atau PIN ABK belum terdaftar untuk kandang ini.");
               }
-
-              const nextAbkUids = Array.from(new Set([...abkUids, uid]));
-              const patch = {
-                abkUids: nextAbkUids,
-                updatedAt: nowIso
-              };
-              await docRef.set(patch, { merge: true });
-              activeRoomData = Object.assign({}, existing, patch);
+              if (isRegisteredOwner && !isRegisteredAbk) {
+                const nextOwnerUids = uniqueList([...ownerUids, uid]);
+                await docRef.update({ ownerUids: nextOwnerUids, updatedAt: nowIso });
+                activeRoomData = Object.assign({}, existing, { ownerUids: nextOwnerUids, updatedAt: nowIso });
+                resolvedRole = "owner";
+              } else {
+                const nextAbkUids = uniqueList([...abkUids, uid]);
+                await docRef.update({ abkUids: nextAbkUids, updatedAt: nowIso });
+                activeRoomData = Object.assign({}, existing, { abkUids: nextAbkUids, updatedAt: nowIso });
+                resolvedRole = "abk";
+              }
             }
           }
 
           activeRoomId = roomId;
-          selectedRole = role;
+          selectedRole = resolvedRole;
+          setRole(resolvedRole);
 
           const sessionRecord = {
             roomId,
             petugas,
             secret,
             abkPin,
-            role,
+            role: resolvedRole,
             email: userEmail
           };
           localStorage.setItem("broilerku_secure_session", JSON.stringify(sessionRecord));
@@ -1123,12 +1171,12 @@
           document.getElementById("mainDashboard").style.display = "flex";
           document.getElementById("mainNav").style.display = "flex";
 
-          document.getElementById("hdrRoleBadge").textContent = role === "owner" ? "Pemilik / Bos" : "ABK Kandang";
+          document.getElementById("hdrRoleBadge").textContent = resolvedRole === "owner" ? "Pemilik / Bos" : "ABK Kandang";
           document.getElementById("cfgPetugas").textContent = petugas;
           document.getElementById("cfgAccountEmail").textContent = userEmail || "Sesi Terenkripsi";
-          document.getElementById("cfgRole").textContent = role === "owner" ? "Pemilik / Bos" : "ABK Kandang";
+          document.getElementById("cfgRole").textContent = resolvedRole === "owner" ? "Pemilik / Bos" : "ABK Kandang";
           document.getElementById("cfgRoomId").textContent = roomId;
-          document.getElementById("ownerOnlyBox").style.display = role === "owner" ? "block" : "none";
+          document.getElementById("ownerOnlyBox").style.display = resolvedRole === "owner" ? "block" : "none";
 
           document.getElementById("cfgFarmName").value = activeRoomData.farmName || roomId;
           document.getElementById("cfgAbkEmails").value = (activeRoomData.abkEmails || []).join(", ");
@@ -1138,6 +1186,8 @@
 
           showOk("");
           switchPane("ringkasan");
+          await syncUserRooms(uid, roomId, activeRoomData.farmName || roomId, resolvedRole);
+          await loadUserRooms(uid, roomId);
           subscribeLogs(roomId);
           renderMetrics();
           renderNotifs();
@@ -1180,11 +1230,15 @@
         const initPop = Number(document.getElementById("cfgPop").value) || 12500;
         const initWeight = Number(document.getElementById("cfgBw").value) || 40;
         const bagKg = Number(document.getElementById("cfgBag").value) || 50;
+        const nowIso = new Date().toISOString();
         try {
-          await db.collection("kandang_rooms").doc(activeRoomId).set({
-            farmName, abkEmails, initPop, initWeight, bagKg, updatedAt: new Date().toISOString()
-          }, { merge: true });
-          activeRoomData = Object.assign({}, activeRoomData, { farmName, abkEmails, initPop, initWeight, bagKg });
+          await db.collection("kandang_rooms").doc(activeRoomId).update({
+            farmName, abkEmails, initPop, initWeight, bagKg, updatedAt: nowIso
+          });
+          activeRoomData = Object.assign({}, activeRoomData, { farmName, abkEmails, initPop, initWeight, bagKg, updatedAt: nowIso });
+          if (auth?.currentUser?.uid) {
+            await syncUserRooms(auth.currentUser.uid, activeRoomId, farmName, selectedRole);
+          }
           renderMetrics();
           st.style.color = "#6ee7b7";
           st.textContent = "Pengaturan kandang tersimpan.";
@@ -1248,6 +1302,23 @@
         });
 
         document.getElementById("quickLoginBtn")?.addEventListener("click", loginWithBiometric);
+
+        document.getElementById("multiRoomSelect")?.addEventListener("change", async (e) => {
+          const targetId = cleanRoomId(e.target.value);
+          if (!targetId || targetId === activeRoomId) return;
+          const savedRawNow = localStorage.getItem("broilerku_secure_session");
+          let savedNow = null;
+          try { savedNow = savedRawNow ? JSON.parse(savedRawNow) : null; } catch (_) {}
+          if (!savedNow?.secret) return;
+          await enterRoomSession({
+            roomIdRaw: targetId,
+            pinRaw: savedNow.secret,
+            abkPinRaw: savedNow.abkPin || "",
+            petugasRaw: savedNow.petugas || "",
+            roleRaw: savedNow.role || selectedRole,
+            fromBiometric: true
+          });
+        });
 
         document.getElementById("enrollBioBtn")?.addEventListener("click", async () => {
           const savedRawNow = localStorage.getItem("broilerku_secure_session");
