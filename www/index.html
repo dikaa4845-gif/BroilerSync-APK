@@ -664,7 +664,7 @@
   <script>
     (function loadFirebaseCompat() {
       const sources = [
-        "./js/", // Prioritas 1: SDK Lokal (anti gagal DNS / CDN / WebView)
+        "./", // Prioritas 1: SDK Lokal sejajar index.html di www/ (anti gagal DNS / CDN / WebView)
         "https://www.gstatic.com/firebasejs/10.12.2/",
         "https://cdn.jsdelivr.net/npm/firebase@10.12.2/compat/",
         "https://unpkg.com/firebase@10.12.2/compat/"
@@ -687,14 +687,14 @@
 
       function trySource(srcIndex) {
         if (srcIndex >= sources.length) {
-          window.__firebaseLoadError = "SDK Firebase gagal dimuat (lokal ./js/ & CDN). Periksa folder ./js/ atau koneksi internet.";
+          window.__firebaseLoadError = "SDK Firebase gagal dimuat (lokal ./ & CDN). Periksa file SDK atau koneksi internet.";
           if (typeof window.__onFirebaseSdkStatus === "function") window.__onFirebaseSdkStatus(false);
           return;
         }
         loadScriptSequential(sources[srcIndex], 0, (err) => {
           if (!err && window.firebase && firebase.auth && firebase.firestore) {
             window.__firebaseLoadError = "";
-            window.__firebaseSdkOrigin = sources[srcIndex] === "./js/" ? "Lokal (./js/)" : sources[srcIndex];
+            window.__firebaseSdkOrigin = sources[srcIndex] === "./" ? "Lokal (www/)" : sources[srcIndex];
             if (typeof window.__onFirebaseSdkReady === "function") window.__onFirebaseSdkReady();
             if (typeof window.__onFirebaseSdkStatus === "function") window.__onFirebaseSdkStatus(true);
           } else {
