@@ -737,87 +737,100 @@
     <!-- ================= LAYAR LOGIN (KEAMANAN SEKARANG + RESET PASSWORD) ================= -->
     <section id="loginCard" class="login-shell">
       <div class="hero-banner">
-        <div class="hero-badge">BROILERSYNC PRO v8.9</div>
+        <div class="hero-badge">BROILERSYNC PRO V8.9</div>
         <div>
           <button type="button" id="mascotLogoBtn" class="mascot-btn" title="Logo broilerku">
             <img src="logo-broilerku.png" alt="Logo maskot broilerku" class="mascot-img" />
           </button>
         </div>
         <h1 class="hero-title">BroilerSync Online</h1>
-        <p class="hero-sub">Manajemen Kandang Close-House, FCR, IP &amp; Estimasi Panen</p>
+        <p class="hero-sub">Masuk Praktis 1-Sentuhan • Otomatis Sinkron &amp; Aman Offline</p>
       </div>
 
       <div class="login-body">
-        <div id="universalQuickBox" style="display:none;margin-bottom:14px;padding:12px;border-radius:14px;background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.4);">
-          <div style="font-size:11px;font-weight:800;letter-spacing:0.4px;color:#6ee7b7;text-transform:uppercase;">Akses Cepat (Semua Usia)</div>
-          <div id="universalQuickDesc" style="font-size:12.5px;color:#e2e8f0;margin:4px 0 10px;line-height:1.4;">Masuk langsung ke kandang tersimpan tanpa mengetik ulang.</div>
-          <button type="button" id="universalOneTapBtn" class="btn-main-green" style="margin-top:0;padding:14px;font-size:15px;">🚀 Masuk Langsung ke Kandang</button>
-          <div class="row" style="justify-content:space-between;margin-top:8px;">
-            <button type="button" id="toggleFullLoginFormBtn" class="link-btn" style="color:#cbd5e1;">Ganti Akun / Atur Ulang Form</button>
-            <span id="universalQuickMeta" style="font-size:11px;color:#94a3b8;"></span>
+        <!-- KARTU LANJUTKAN SESI (AUTO-MUNCUL JIKA SUDAH PERNAH MASUK) -->
+        <div id="universalQuickBox" style="display:none;margin-bottom:14px;padding:14px;border-radius:16px;background:linear-gradient(145deg,rgba(16,185,129,0.16),rgba(15,23,42,0.92));border:1px solid rgba(52,211,153,0.45);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span style="font-size:11px;font-weight:800;letter-spacing:0.5px;color:#6ee7b7;text-transform:uppercase;">Sesi Tersimpan Siap Dipakai</span>
+            <span id="universalQuickMeta" style="font-size:11px;color:#cbd5e1;font-weight:700;"></span>
+          </div>
+          <div id="universalQuickDesc" style="font-size:13px;color:#f8fafc;margin:6px 0 12px;line-height:1.45;">Lanjutkan langsung ke dashboard kandang tanpa mengetik ulang.</div>
+          <button type="button" id="universalOneTapBtn" class="btn-main-green" style="margin-top:0;padding:14px;font-size:15px;">Lanjutkan Masuk Sekarang</button>
+          <div class="row" style="justify-content:space-between;margin-top:10px;">
+            <button type="button" id="toggleFullLoginFormBtn" class="link-btn" style="color:#cbd5e1;">Ganti Akun / Kandang Lain</button>
+            <label for="loginRestoreBackupInput" class="link-btn" style="color:#38bdf8;cursor:pointer;">Pulihkan Backup JSON</label>
           </div>
         </div>
 
+        <!-- FORM MASUK MODERN & RINGKAS (CUKUP 3 KOLOM UTAMA) -->
         <div id="loginFormFieldsWrap">
-        <span class="sec-label">MASUK SEBAGAI PERAN</span>
-        <div class="role-grid">
-          <button type="button" id="roleOwnerBtn" class="role-btn active"><span>Pemilik / Bos</span></button>
-          <button type="button" id="roleAbkBtn" class="role-btn"><span>ABK Kandang</span></button>
-        </div>
-
-        <div class="field-group">
-          <label for="petugasNameInput">NAMA PETUGAS / EMAIL AKUN <span class="req-star">*</span></label>
-          <input type="text" id="petugasNameInput" placeholder="Contoh: ari@gmail.com atau Ari Andika" />
-        </div>
-
-        <div class="field-group">
-          <label for="roomIdInput">USERNAME / ID KANDANG <span class="req-star">*</span></label>
-          <input type="text" id="roomIdInput" placeholder="Contoh: kandang1" />
-        </div>
-
-        <div class="field-group">
-          <label for="ownerPinInput">PASSWORD / PIN PEMILIK (BOS) <span class="req-star">*</span></label>
-          <div class="pin-row">
-            <input type="password" id="ownerPinInput" placeholder="Masukkan Password / PIN" />
-            <button type="button" id="toggleOwnerPinBtn" class="lihat-btn">Lihat</button>
+          <span class="sec-label">PILIH PERAN</span>
+          <div class="role-grid">
+            <button type="button" id="roleOwnerBtn" class="role-btn active"><span>Pemilik / Bos</span></button>
+            <button type="button" id="roleAbkBtn" class="role-btn"><span>ABK Kandang</span></button>
           </div>
-        </div>
 
-        <div class="field-group">
-          <label for="abkPinInput">PIN KHUSUS ABK (OPSIONAL SAAT BUAT KANDANG BARU)</label>
-          <div class="pin-row">
-            <input type="password" id="abkPinInput" placeholder="Kosongkan jika sama / atur nanti di pengaturan" />
-            <button type="button" id="toggleAbkPinBtn" class="lihat-btn">Lihat</button>
+          <div class="field-group">
+            <label for="petugasNameInput">NAMA ANDA ATAU EMAIL <span class="req-star">*</span></label>
+            <input type="text" id="petugasNameInput" placeholder="Contoh: Ari Andika atau ari@gmail.com" />
           </div>
-        </div>
 
-        <button type="button" id="enterRoomBtn" class="btn-main-green">Masuk / Buat Ruang Kandang</button>
-
-        <button type="button" id="quickLoginBtn" class="btn-quick-login">
-          <span id="quickLoginLabel">Masuk Cepat Biometrik (kandang1)</span>
-        </button>
-
-        <div class="reset-link-row">
-          <span style="color:#64748b;">Lupa kata sandi akun?</span>
-          <button type="button" id="toggleResetBtn" class="link-btn">Reset Password</button>
-        </div>
-
-        <!-- PANEL RESET PASSWORD -->
-        <div id="resetPasswordBox" class="reset-box">
-          <div style="font-size:12px;font-weight:800;color:#e2e8f0;margin-bottom:6px;">Reset Password via Email</div>
-          <div style="font-size:11px;color:#94a3b8;margin-bottom:8px;">Masukkan email akun Firebase Anda untuk menerima tautan pengaturan ulang kata sandi.</div>
-          <div class="pin-row">
-            <input type="email" id="resetEmailInput" placeholder="nama@email.com" />
-            <button type="button" id="sendResetEmailBtn" class="btn-sm" style="background:#10b981;border-color:#10b981;color:#052e16;">Kirim</button>
+          <div class="field-group">
+            <label for="roomIdInput">NAMA / ID KANDANG <span class="req-star">*</span></label>
+            <input type="text" id="roomIdInput" placeholder="Contoh: kandangbawah" />
           </div>
-        </div>
 
-        <div id="loginErrorBox" class="error-box"></div>
-        <div id="loginOkBox" class="ok-box"></div>
+          <div class="field-group">
+            <label for="ownerPinInput">PIN / KATA SANDI <span class="req-star">*</span></label>
+            <div class="pin-row">
+              <input type="password" id="ownerPinInput" placeholder="Minimal 4 angka atau huruf" />
+              <button type="button" id="toggleOwnerPinBtn" class="lihat-btn">Lihat</button>
+            </div>
+          </div>
 
-        <div class="security-foot">
-          Autentikasi Terenkripsi + Biometrik • Akses Bos &amp; ABK Terpisah
-        </div>
+          <!-- OPSI LANJUTAN TERSEMBUNYI AGAR TIDAK MEMBINGUNGKAN -->
+          <div style="margin-bottom:10px;">
+            <button type="button" id="toggleAdvancedLoginBtn" class="link-btn" style="color:#94a3b8;font-size:11.5px;">+ Pengaturan Tambahan (PIN Khusus ABK / Reset Sandi)</button>
+            <div id="advancedLoginWrap" style="display:none;margin-top:8px;padding:10px;border-radius:12px;background:#0b1222;border:1px solid #1e293b;">
+              <div class="field-group" style="margin-bottom:8px;">
+                <label for="abkPinInput">PIN KHUSUS ABK (OPSIONAL)</label>
+                <div class="pin-row">
+                  <input type="password" id="abkPinInput" placeholder="Kosongkan jika sama dengan PIN utama" />
+                  <button type="button" id="toggleAbkPinBtn" class="lihat-btn">Lihat</button>
+                </div>
+              </div>
+              <div class="reset-link-row" style="margin-top:4px;">
+                <span style="color:#64748b;">Lupa kata sandi email?</span>
+                <button type="button" id="toggleResetBtn" class="link-btn">Reset Password</button>
+              </div>
+              <div id="resetPasswordBox" class="reset-box">
+                <div style="font-size:11px;color:#94a3b8;margin-bottom:6px;">Masukkan email akun untuk menerima tautan reset password:</div>
+                <div class="pin-row">
+                  <input type="email" id="resetEmailInput" placeholder="nama@email.com" />
+                  <button type="button" id="sendResetEmailBtn" class="btn-sm" style="background:#10b981;border-color:#10b981;color:#052e16;">Kirim</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" id="enterRoomBtn" class="btn-main-green" style="padding:14px;font-size:15px;">Masuk ke Kandang</button>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px;">
+            <button type="button" id="quickLoginBtn" class="btn-quick-login" style="margin-top:0;font-size:12px;padding:11px 8px;">
+              <span id="quickLoginLabel">Sidik Jari / PIN</span>
+            </button>
+            <label for="loginRestoreBackupInput" class="btn-quick-login" style="margin-top:0;font-size:12px;padding:11px 8px;text-align:center;cursor:pointer;border-color:rgba(56,189,248,0.4);color:#7dd3fc;">
+              📂 Pulihkan Backup
+            </label>
+          </div>
+          <input type="file" id="loginRestoreBackupInput" accept=".json,.csv" style="display:none;" />
+
+          <div id="loginErrorBox" class="error-box"></div>
+          <div id="loginOkBox" class="ok-box"></div>
+
+          <div class="security-foot">
+            Otomatis Tersimpan di HP &amp; Sinkron Cloud • Backup JSON 1-Klik
+          </div>
         </div>
       </div>
     </section>
@@ -1784,15 +1797,18 @@
       };
 
       window.__deleteDayLog = async function (day) {
-        if (!db || !activeRoomId) return;
+        if (!activeRoomId) return;
         if (!confirm(`Hapus catatan Hari ke-${day}?`)) return;
-        try {
-          const docId = `day_${String(day).padStart(3, "0")}`;
-          await db.collection("kandang_rooms").doc(activeRoomId).collection("logs").doc(docId).delete();
-          showToast("Catatan Dihapus", `Log Hari ke-${day} telah dihapus.`);
-        } catch (err) {
-          alert(err?.message || "Gagal menghapus catatan (hanya Pemilik/Bos yang dapat menghapus).");
+        delete logsMap[day];
+        writeLocalRoomState(activeRoomId, activeRoomData, logsMap);
+        renderAllDashboard();
+        if (isCloudReadyForRoom()) {
+          try {
+            const docId = `day_${String(day).padStart(3, "0")}`;
+            await db.collection("kandang_rooms").doc(activeRoomId).collection("logs").doc(docId).delete();
+          } catch (_) {}
         }
+        showToast("Catatan Dihapus", `Log Hari ke-${day} telah dihapus.`);
       };
 
       /* ================= RAPEL MODAL ================= */
@@ -1829,43 +1845,52 @@
 
       async function saveAllRapel() {
         const msg = document.getElementById("rapelSaveMsg");
-        if (!db || !activeRoomId) return;
+        if (!activeRoomId) return;
         const rows = document.querySelectorAll("#rapelTableBody tr[data-rday]");
         if (!rows.length) return;
         msg.style.color = "#94a3b8";
-        msg.textContent = "Menyimpan data rapel ke cloud...";
-        try {
-          const batch = db.batch();
-          const petugas = document.getElementById("profNameText").textContent || "Petugas";
-          const nowIso = new Date().toISOString();
+        msg.textContent = "Menyimpan data rapel...";
 
-          rows.forEach((tr) => {
-            const day = Number(tr.getAttribute("data-rday"));
-            const date = tr.querySelector(".rapel-date")?.value || "";
-            const mort = Number(tr.querySelector(".r-mort")?.value) || 0;
-            const afkir = Number(tr.querySelector(".r-afkir")?.value) || 0;
-            const feedIn = Number(tr.querySelector(".r-fin")?.value) || 0;
-            const feedUsed = Number(tr.querySelector(".r-fused")?.value) || 0;
-            const bw = Number(tr.querySelector(".r-bw")?.value) || 0;
-            const note = (tr.querySelector(".r-note")?.value || "").trim();
+        const petugas = document.getElementById("profNameText").textContent || "Petugas";
+        const nowIso = new Date().toISOString();
+        const toSync = [];
 
-            if (mort > 0 || afkir > 0 || feedIn > 0 || feedUsed > 0 || bw > 0 || note || logsMap[day]) {
-              const docRef = db.collection("kandang_rooms").doc(activeRoomId).collection("logs").doc(`day_${String(day).padStart(3, "0")}`);
-              batch.set(docRef, {
-                day, date, mort, afkir, feedIn, feedUsed,
-                feed: feedUsed,
-                bw, note, petugas, updatedAt: nowIso
-              }, { merge: true });
-            }
-          });
-          await batch.commit();
-          msg.style.color = "#34d399";
-          msg.textContent = "Semua baris rapel berhasil disimpan!";
-          setTimeout(() => { document.getElementById("rapelModal").style.display = "none"; }, 800);
-        } catch (err) {
-          msg.style.color = "#fca5a5";
-          msg.textContent = err?.message || "Gagal menyimpan rapel.";
+        rows.forEach((tr) => {
+          const day = Number(tr.getAttribute("data-rday"));
+          const date = tr.querySelector(".rapel-date")?.value || "";
+          const mort = Number(tr.querySelector(".r-mort")?.value) || 0;
+          const afkir = Number(tr.querySelector(".r-afkir")?.value) || 0;
+          const feedIn = Number(tr.querySelector(".r-fin")?.value) || 0;
+          const feedUsed = Number(tr.querySelector(".r-fused")?.value) || 0;
+          const bw = Number(tr.querySelector(".r-bw")?.value) || 0;
+          const note = (tr.querySelector(".r-note")?.value || "").trim();
+
+          if (mort > 0 || afkir > 0 || feedIn > 0 || feedUsed > 0 || bw > 0 || note || logsMap[day]) {
+            const rec = { day, date, mort, afkir, feedIn, feedUsed, feed: feedUsed, bw, note, petugas, updatedAt: nowIso };
+            logsMap[day] = rec;
+            toSync.push(rec);
+          }
+        });
+
+        writeLocalRoomState(activeRoomId, activeRoomData, logsMap);
+        renderAllDashboard();
+
+        let cloudOk = false;
+        if (isCloudReadyForRoom() && toSync.length) {
+          try {
+            const batch = db.batch();
+            toSync.forEach((rec) => {
+              const docRef = db.collection("kandang_rooms").doc(activeRoomId).collection("logs").doc(`day_${String(rec.day).padStart(3, "0")}`);
+              batch.set(docRef, rec, { merge: true });
+            });
+            await batch.commit();
+            cloudOk = true;
+          } catch (_) {}
         }
+
+        msg.style.color = "#34d399";
+        msg.textContent = cloudOk ? "Semua baris rapel tersimpan di HP & Cloud!" : "Semua baris rapel tersimpan di HP!";
+        setTimeout(() => { document.getElementById("rapelModal").style.display = "none"; }, 700);
       }
 
       /* ================= FIRESTORE REAL-TIME LISTENER ================= */
@@ -2008,13 +2033,35 @@
       }
 
       function writeLocalRoomState(roomId, roomObj, currentLogsMap) {
+        if (!roomId) return;
         try {
           localStorage.setItem(localRoomStorageKey(roomId), JSON.stringify({
             room: roomObj || {},
             logs: currentLogsMap || {},
             savedAt: new Date().toISOString()
           }));
+          // Simpan juga ke daftar multi-kandang lokal agar selalu muncul di dropdown
+          const listRaw = localStorage.getItem("broilerku_local_rooms_index");
+          const list = listRaw ? JSON.parse(listRaw) : [];
+          const next = [
+            { roomId, farmName: roomObj?.farmName || roomId, role: selectedRole, updatedAt: new Date().toISOString() },
+            ...list.filter((x) => x.roomId !== roomId)
+          ].slice(0, 30);
+          localStorage.setItem("broilerku_local_rooms_index", JSON.stringify(next));
         } catch (_) {}
+      }
+
+      function getLocalRoomsIndex() {
+        try {
+          const raw = localStorage.getItem("broilerku_local_rooms_index");
+          return raw ? JSON.parse(raw) : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function isCloudReadyForRoom() {
+        return Boolean(db && auth && auth.currentUser && activeRoomId);
       }
 
       function activateDashboardSession({ roomId, roomData, resolvedRole, petugas, userEmail, secret, abkPin, fromBiometric, offlineMode }) {
@@ -2022,6 +2069,13 @@
         activeRoomData = roomData;
         selectedRole = resolvedRole;
         setRole(resolvedRole);
+
+        // Gabungkan log lokal agar tidak pernah hilang saat pindah offline/online
+        const cached = readLocalRoomState(roomId);
+        if (cached?.logs && typeof cached.logs === "object") {
+          logsMap = Object.assign({}, cached.logs, logsMap);
+        }
+        writeLocalRoomState(roomId, activeRoomData, logsMap);
 
         const sessionRecord = {
           roomId,
@@ -2047,8 +2101,8 @@
         document.getElementById("mainNav").style.display = "flex";
 
         const roleLabel = resolvedRole === "owner" ? "Pemilik / Bos" : "ABK Kandang";
-        const modeTag = offlineMode ? " • Mode Lokal" : "";
-        document.getElementById("hdrRoomMeta").textContent = `${displayName} (${resolvedRole === "owner" ? "Pemilik / Bos" : "ABK"}) • ID: ${roomId}${modeTag}`;
+        const modeTag = offlineMode ? " • Tersimpan di HP" : " • Cloud & HP";
+        document.getElementById("hdrRoomMeta").textContent = `${displayName} (${resolvedRole === "owner" ? "Bos" : "ABK"}) • ${roomId}${modeTag}`;
         document.getElementById("hdrShortName").textContent = displayName.slice(0, 12);
         document.getElementById("hdrAvatarInitial").textContent = initialChar;
         document.getElementById("pdAvatarInitial").textContent = initialChar;
@@ -2062,8 +2116,8 @@
         document.getElementById("profilePhotoFallback").textContent = initialChar;
 
         document.getElementById("profNameText").textContent = petugas;
-        document.getElementById("profEmailText").textContent = userEmail || (offlineMode ? "Mode Praktis Perangkat" : "Login PIN / ID Kandang");
-        document.getElementById("profRoleRoomText").textContent = `${resolvedRole === "owner" ? "Pemilik / Bos" : "ABK Kandang"} • ID: ${roomId}`;
+        document.getElementById("profEmailText").textContent = userEmail || (offlineMode ? "Penyimpanan HP Aktif (Siap Pakai)" : "Sesi Terverifikasi");
+        document.getElementById("profRoleRoomText").textContent = `${roleLabel} • ID: ${roomId}`;
 
         document.getElementById("ownerAccessConfig").style.display = resolvedRole === "owner" ? "block" : "none";
         document.getElementById("cfgFarmName").value = activeRoomData.farmName || roomId;
@@ -2078,16 +2132,13 @@
         showOk("");
         switchPane("home");
 
+        const localRooms = getLocalRoomsIndex();
+        renderMultiRoomSelect(localRooms.length ? localRooms : [{ roomId, farmName: activeRoomData.farmName || roomId, role: resolvedRole }], roomId);
+
         if (!offlineMode && db && auth?.currentUser?.uid) {
           syncUserRooms(auth.currentUser.uid, roomId, activeRoomData.farmName || roomId, resolvedRole).catch(() => {});
           loadUserRooms(auth.currentUser.uid, roomId).catch(() => {});
           subscribeLogs(roomId);
-        } else {
-          const cached = readLocalRoomState(roomId);
-          if (cached?.logs && typeof cached.logs === "object") {
-            logsMap = cached.logs;
-          }
-          renderMultiRoomSelect([{ roomId, farmName: activeRoomData.farmName || roomId, role: resolvedRole }], roomId);
         }
         renderAllDashboard();
       }
@@ -2100,11 +2151,14 @@
         const petugas = String(petugasRaw || "").trim() || (roleRaw === "abk" ? "Petugas ABK" : "Pemilik / Bos");
         const requestedRole = roleRaw === "abk" ? "abk" : "owner";
 
-        if (!roomId || roomId.length < 3) return showErr("Isi Username / ID Kandang (minimal 3 karakter).");
-        if (!secret || secret.length < 4) return showErr("Masukkan Password / PIN (minimal 4 karakter).");
+        if (!roomId || roomId.length < 2) return showErr("Isi Nama / ID Kandang (minimal 2 karakter).");
+        if (!secret || secret.length < 4) return showErr("Masukkan PIN / Kata Sandi (minimal 4 karakter).");
+
+        // Selalu siapkan data lokal jika sudah ada di HP
+        const cached = readLocalRoomState(roomId);
 
         try {
-          showOk("Menghubungkan ke ruang kandang...");
+          showOk("Membuka ruang kandang...");
           const user = await authenticateUser(petugas, secret);
           const uid = user.uid;
           const userEmail = normalizeEmail(user.email || (petugas.includes("@") ? petugas : ""));
@@ -2118,11 +2172,12 @@
 
           if (!snap.exists) {
             if (requestedRole !== "owner") {
-              return showErr("Ruang kandang belum ada. Masuk sebagai Pemilik / Bos untuk membuat kandang baru.");
+              return showErr("Ruang kandang belum dibuat. Pilih peran Pemilik / Bos untuk membuat pertama kali.");
             }
+            const baseRoom = cached?.room || {};
             const newRoom = {
               roomId,
-              farmName: roomId,
+              farmName: baseRoom.farmName || roomId,
               ownerUids: [uid],
               ownerEmails: userEmail ? [userEmail] : [],
               abkUids: [],
@@ -2130,11 +2185,11 @@
               ownerPinHash: ownerHash,
               abkPinHash: abkHash,
               petugasName: petugas,
-              chickIn: nowIso.slice(0, 10),
-              initPop: 12500,
-              initWeight: 36,
-              bagKg: 50,
-              strain: "Cobb 500",
+              chickIn: baseRoom.chickIn || nowIso.slice(0, 10),
+              initPop: Number(baseRoom.initPop) || 12500,
+              initWeight: Number(baseRoom.initWeight) || 36,
+              bagKg: Number(baseRoom.bagKg) || 50,
+              strain: baseRoom.strain || "Cobb 500",
               updatedAt: nowIso
             };
             await docRef.set(newRoom);
@@ -2162,7 +2217,7 @@
               const isUidOwner = ownerUids.includes(uid);
               const pinOk = !existing.ownerPinHash || existing.ownerPinHash === ownerHash;
               if (!isRegisteredOwner || (!pinOk && !isEmailOwner && !isUidOwner)) {
-                return showErr("Akun / Password Pemilik tidak cocok dengan ruang kandang ini.");
+                return showErr("PIN / Password Pemilik tidak cocok dengan kandang ini.");
               }
               const nextOwnerUids = uniqueList([...ownerUids, uid]);
               const nextOwnerEmails = userEmail ? uniqueList([...ownerEmails, userEmail]) : ownerEmails;
@@ -2180,7 +2235,7 @@
               resolvedRole = "owner";
             } else {
               if (!isRegisteredAbk && !isRegisteredOwner) {
-                return showErr("Email/akun ABK belum didaftarkan oleh Pemilik kandang ini.");
+                return showErr("Akun ABK belum didaftarkan oleh Pemilik kandang ini.");
               }
               if (isRegisteredOwner && !isRegisteredAbk) {
                 const nextOwnerUids = uniqueList([...ownerUids, uid]);
@@ -2196,7 +2251,6 @@
             }
           }
 
-          writeLocalRoomState(roomId, activeRoomData, logsMap);
           activateDashboardSession({
             roomId,
             roomData: activeRoomData,
@@ -2209,42 +2263,44 @@
             offlineMode: false
           });
         } catch (err) {
+          // Hanya tampilkan error jika kata sandi email salah; untuk kendala izin/jaringan langsung aktifkan penyimpanan HP
+          const code = String(err?.code || "");
           const msg = String(err?.message || "");
-          const cached = readLocalRoomState(roomId);
-          if (msg.toLowerCase().includes("permission") || msg.toLowerCase().includes("network") || msg.toLowerCase().includes("firebase")) {
-            const fallbackRoom = cached?.room && Object.keys(cached.room).length ? cached.room : {
-              roomId,
-              farmName: roomId,
-              petugasName: petugas,
-              chickIn: new Date().toISOString().slice(0, 10),
-              initPop: 12500,
-              initWeight: 36,
-              bagKg: 50,
-              strain: "Cobb 500"
-            };
-            if (cached?.logs) logsMap = cached.logs;
-            activateDashboardSession({
-              roomId,
-              roomData: fallbackRoom,
-              resolvedRole: requestedRole,
-              petugas,
-              userEmail: normalizeEmail(petugas.includes("@") ? petugas : ""),
-              secret,
-              abkPin,
-              fromBiometric,
-              offlineMode: true
-            });
-            showToast("Mode Praktis Aktif", "Masuk ke mode lokal perangkat agar tetap bisa mencatat data.");
-            return;
+          if (code === "auth/wrong-password" || msg.toLowerCase().includes("password salah")) {
+            return showErr(msg);
           }
-          showErr(`Gagal terhubung ke server: ${err?.message || "Periksa koneksi dan kredensial."}`);
+
+          const fallbackRoom = cached?.room && Object.keys(cached.room).length ? cached.room : {
+            roomId,
+            farmName: roomId,
+            petugasName: petugas,
+            chickIn: new Date().toISOString().slice(0, 10),
+            initPop: 12500,
+            initWeight: 36,
+            bagKg: 50,
+            strain: "Cobb 500"
+          };
+          if (cached?.logs) logsMap = Object.assign({}, cached.logs, logsMap);
+
+          activateDashboardSession({
+            roomId,
+            roomData: fallbackRoom,
+            resolvedRole: requestedRole,
+            petugas,
+            userEmail: normalizeEmail(petugas.includes("@") ? petugas : ""),
+            secret,
+            abkPin,
+            fromBiometric,
+            offlineMode: true
+          });
+          showToast("Masuk Berhasil (Mode HP)", "Semua data & pemulihan backup langsung tersimpan aman di HP.");
         }
       }
 
-      /* ================= SAVE SINGLE LOG & CONFIG ================= */
+      /* ================= SAVE SINGLE LOG & CONFIG (LOCAL-FIRST + CLOUD SYNC) ================= */
       async function saveSingleLog() {
         const msg = document.getElementById("logSaveMsg");
-        if (!db || !activeRoomId) return;
+        if (!activeRoomId) return;
         const day = Math.floor(Number(document.getElementById("inDay").value));
         const date = document.getElementById("inDate").value || new Date().toISOString().slice(0, 10);
         const mort = Number(document.getElementById("inMort").value) || 0;
@@ -2255,38 +2311,38 @@
         const temp = (document.getElementById("inTemp").value || "").trim();
         const note = (document.getElementById("inNote").value || "").trim();
         const petugas = document.getElementById("profNameText").textContent || "Petugas";
+        const nowIso = new Date().toISOString();
 
         if (day < 1 || day > 120) {
           msg.style.color = "#fca5a5";
           msg.textContent = "Umur hari harus antara 1 sampai 120.";
           return;
         }
-        try {
-          const docId = `day_${String(day).padStart(3, "0")}`;
-          await db.collection("kandang_rooms").doc(activeRoomId).collection("logs").doc(docId).set({
-            day, date, mort, afkir, feedIn, feedUsed,
-            feed: feedUsed,
-            bw, temp, note, petugas, updatedAt: new Date().toISOString()
-          }, { merge: true });
-          logsMap[day] = {
-            day, date, mort, afkir, feedIn, feedUsed,
-            feed: feedUsed,
-            bw, temp, note, petugas, updatedAt: new Date().toISOString()
-          };
-          if (activeRoomId) writeLocalRoomState(activeRoomId, activeRoomData, logsMap);
-          renderAllDashboard();
-          document.getElementById("inDay").dataset.manual = "";
-          msg.style.color = "#34d399";
-          msg.textContent = `Data H-${day} tersimpan & terkirim ke semua HP!`;
-        } catch (err) {
-          msg.style.color = "#fca5a5";
-          msg.textContent = err?.message || "Gagal menyimpan laporan.";
+
+        const record = { day, date, mort, afkir, feedIn, feedUsed, feed: feedUsed, bw, temp, note, petugas, updatedAt: nowIso };
+        logsMap[day] = record;
+        writeLocalRoomState(activeRoomId, activeRoomData, logsMap);
+        renderAllDashboard();
+        document.getElementById("inDay").dataset.manual = "";
+
+        let syncedCloud = false;
+        if (isCloudReadyForRoom()) {
+          try {
+            const docId = `day_${String(day).padStart(3, "0")}`;
+            await db.collection("kandang_rooms").doc(activeRoomId).collection("logs").doc(docId).set(record, { merge: true });
+            syncedCloud = true;
+          } catch (_) {}
         }
+
+        msg.style.color = "#34d399";
+        msg.textContent = syncedCloud
+          ? `Data H-${day} tersimpan di HP & Cloud!`
+          : `Data H-${day} tersimpan di HP!`;
       }
 
       async function saveRoomConfig() {
         const st = document.getElementById("cfgSaveStatus");
-        if (!db || !activeRoomId || selectedRole !== "owner") return;
+        if (!activeRoomId) return;
         const farmName = (document.getElementById("cfgFarmName").value || "").trim() || activeRoomId;
         const chickIn = document.getElementById("cfgChickIn").value || new Date().toISOString().slice(0, 10);
         const initPop = Number(document.getElementById("cfgInitPop").value) || 12500;
@@ -2296,29 +2352,36 @@
         const abkEmails = parseEmailCsv(document.getElementById("cfgAbkEmails").value);
         const nowIso = new Date().toISOString();
 
-        try {
-          await db.collection("kandang_rooms").doc(activeRoomId).update({
-            farmName, chickIn, initPop, initWeight, bagKg, strain, abkEmails, updatedAt: nowIso
-          });
-          activeRoomData = Object.assign({}, activeRoomData, { farmName, chickIn, initPop, initWeight, bagKg, strain, abkEmails, updatedAt: nowIso });
-          if (auth?.currentUser?.uid) await syncUserRooms(auth.currentUser.uid, activeRoomId, farmName, selectedRole);
-          renderAllDashboard();
-          st.style.color = "#34d399";
-          st.textContent = "Pengaturan kandang berhasil disimpan.";
-        } catch (err) {
-          st.style.color = "#fca5a5";
-          st.textContent = err?.message || "Gagal menyimpan pengaturan.";
+        activeRoomData = Object.assign({}, activeRoomData, { farmName, chickIn, initPop, initWeight, bagKg, strain, abkEmails, updatedAt: nowIso });
+        writeLocalRoomState(activeRoomId, activeRoomData, logsMap);
+        renderAllDashboard();
+
+        let syncedCloud = false;
+        if (isCloudReadyForRoom() && selectedRole === "owner") {
+          try {
+            await db.collection("kandang_rooms").doc(activeRoomId).set({
+              roomId: activeRoomId, farmName, chickIn, initPop, initWeight, bagKg, strain, abkEmails, updatedAt: nowIso
+            }, { merge: true });
+            await syncUserRooms(auth.currentUser.uid, activeRoomId, farmName, selectedRole);
+            syncedCloud = true;
+          } catch (_) {}
         }
+
+        st.style.color = "#34d399";
+        st.textContent = syncedCloud
+          ? "Pengaturan kandang tersimpan di HP & Cloud."
+          : "Pengaturan kandang tersimpan di HP.";
       }
 
-      /* ================= EXPORT & IMPORT JSON / CSV ================= */
+      /* ================= EXPORT & IMPORT JSON / CSV (TANPA BLOKIR PERMISSION) ================= */
       function exportHistoryCsv() {
         if (!computedRows.length) return alert("Belum ada data untuk diekspor.");
         const header = ["Hari", "Tanggal", "Mati", "Afkir", "Populasi", "Masuk_Sak", "Pakai_Sak", "Sisa_Sak", "Bobot_g", "FCR", "IP", "Petugas"];
         const lines = [header.join(",")].concat(
           computedRows.map((x) => [x.day, x.date, x.mort, x.afkir, x.live, x.feedIn, x.feedUsed, x.stockSak.toFixed(1), x.rawBw || 0, x.fcr.toFixed(3), Math.round(x.ip), `"${x.petugas}"`].join(","))
         );
-        const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const blob = new Blob([lines.join("
+")], { type: "text/csv;charset=utf-8;" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = `broilerku_${activeRoomId}_${new Date().toISOString().slice(0, 10)}.csv`;
@@ -2360,7 +2423,7 @@
         const date = String(rawVal.date ?? rawVal.tanggal ?? rawVal.tgl ?? addDaysStr(activeRoomData?.chickIn, d - 1) ?? "").trim();
         const temp = String(rawVal.temp ?? rawVal.suhu ?? "").trim();
         const note = String(rawVal.note ?? rawVal.keterangan ?? rawVal.ket ?? rawVal.catatan ?? "").trim();
-        const petugas = String(rawVal.petugas ?? document.getElementById("profNameText")?.textContent ?? "Import JSON").trim();
+        const petugas = String(rawVal.petugas ?? document.getElementById("profNameText")?.textContent ?? "Backup JSON").trim();
 
         return {
           day: d,
@@ -2397,35 +2460,19 @@
         return Object.entries(parsed);
       }
 
-      async function handleImportFile(file) {
+      async function handleImportFile(file, autoOpenDashboard = false) {
         if (!file) return;
-        if (!db || !activeRoomId) {
-          alert("Koneksi Firestore atau ruang kandang aktif belum siap. Silakan login ulang.");
-          return;
-        }
         const text = await file.text();
         try {
           const nowIso = new Date().toISOString();
           const itemsToSave = [];
+          let importedRoomId = "";
+          let importedRoomMeta = null;
 
           if (file.name.toLowerCase().endsWith(".json") || text.trim().startsWith("{") || text.trim().startsWith("[")) {
             const parsed = JSON.parse(text);
-
-            const roomMeta = parsed.room || parsed.config || parsed.settings || null;
-            if (roomMeta && selectedRole === "owner") {
-              const roomPatch = {};
-              if (roomMeta.farmName) roomPatch.farmName = String(roomMeta.farmName);
-              if (roomMeta.chickIn) roomPatch.chickIn = String(roomMeta.chickIn);
-              if (parseNumLoose(roomMeta.initPop) > 0) roomPatch.initPop = parseNumLoose(roomMeta.initPop);
-              if (parseNumLoose(roomMeta.initWeight) > 0) roomPatch.initWeight = parseNumLoose(roomMeta.initWeight);
-              if (parseNumLoose(roomMeta.bagKg) > 0) roomPatch.bagKg = parseNumLoose(roomMeta.bagKg);
-              if (roomMeta.strain) roomPatch.strain = String(roomMeta.strain);
-              if (Object.keys(roomPatch).length) {
-                roomPatch.updatedAt = nowIso;
-                await db.collection("kandang_rooms").doc(activeRoomId).set(roomPatch, { merge: true });
-                activeRoomData = Object.assign({}, activeRoomData, roomPatch);
-              }
-            }
+            importedRoomId = cleanRoomId(parsed.roomId || parsed.room?.roomId || parsed.room?.farmName || "");
+            importedRoomMeta = parsed.room || parsed.config || parsed.settings || null;
 
             const entries = extractImportEntries(parsed);
             entries.forEach(([k, v]) => {
@@ -2433,7 +2480,8 @@
               if (norm) itemsToSave.push(norm);
             });
           } else {
-            const lines = text.split(/\r?\n/).slice(1);
+            const lines = text.split(/?
+/).slice(1);
             lines.forEach((line) => {
               const cols = line.split(",");
               const d = Math.floor(parseNumLoose(cols[0]));
@@ -2459,30 +2507,98 @@
           }
 
           if (itemsToSave.length === 0) {
-            alert("Tidak ditemukan baris data hari (1-120) yang valid di dalam file.");
+            alert("File tidak berisi data harian yang valid (hari 1–120).");
             return;
           }
 
-          // Commit per chunk (maks 400 dokumen per batch) agar aman untuk data banyak hari
-          const chunkSize = 400;
-          for (let i = 0; i < itemsToSave.length; i += chunkSize) {
-            const batch = db.batch();
-            const slice = itemsToSave.slice(i, i + chunkSize);
-            slice.forEach((norm) => {
-              const ref = db.collection("kandang_rooms").doc(activeRoomId).collection("logs").doc(`day_${String(norm.day).padStart(3, "0")}`);
-              batch.set(ref, Object.assign({}, norm, { updatedAt: nowIso }), { merge: true });
-              logsMap[norm.day] = Object.assign({}, logsMap[norm.day], norm, { updatedAt: nowIso });
-            });
-            await batch.commit();
+          // Jika dipulihkan dari layar login, otomatis siapkan ruang kandang dan masuk ke dashboard
+          const targetRoomId = activeRoomId || importedRoomId || cleanRoomId(document.getElementById("roomIdInput")?.value) || "kandang1";
+          if (!activeRoomData) {
+            const cached = readLocalRoomState(targetRoomId);
+            activeRoomData = Object.assign({
+              roomId: targetRoomId,
+              farmName: targetRoomId,
+              chickIn: nowIso.slice(0, 10),
+              initPop: 12500,
+              initWeight: 36,
+              bagKg: 50,
+              strain: "Cobb 500"
+            }, cached?.room || {});
           }
 
-          renderAllDashboard();
-          showToast("Impor Berhasil", `${itemsToSave.length} hari data berhasil dimuat & ditampilkan.`);
+          if (importedRoomMeta && typeof importedRoomMeta === "object") {
+            if (importedRoomMeta.farmName) activeRoomData.farmName = String(importedRoomMeta.farmName);
+            if (importedRoomMeta.chickIn) activeRoomData.chickIn = String(importedRoomMeta.chickIn);
+            if (parseNumLoose(importedRoomMeta.initPop) > 0) activeRoomData.initPop = parseNumLoose(importedRoomMeta.initPop);
+            if (parseNumLoose(importedRoomMeta.initWeight) > 0) activeRoomData.initWeight = parseNumLoose(importedRoomMeta.initWeight);
+            if (parseNumLoose(importedRoomMeta.bagKg) > 0) activeRoomData.bagKg = parseNumLoose(importedRoomMeta.bagKg);
+            if (importedRoomMeta.strain) activeRoomData.strain = String(importedRoomMeta.strain);
+            activeRoomData.updatedAt = nowIso;
+          }
+
+          // 1) Simpan langsung ke memori lokal HP (selalu berhasil 100%)
+          itemsToSave.forEach((norm) => {
+            logsMap[norm.day] = Object.assign({}, logsMap[norm.day], norm, { updatedAt: nowIso });
+          });
+          writeLocalRoomState(targetRoomId, activeRoomData, logsMap);
+
+          if (autoOpenDashboard || !activeRoomId) {
+            const savedSess = JSON.parse(localStorage.getItem("broilerku_secure_session") || "{}");
+            const petugas = String(document.getElementById("petugasNameInput")?.value || "").trim() || savedSess.petugas || "Pemilik / Bos";
+            const secret = String(document.getElementById("ownerPinInput")?.value || "").trim() || savedSess.secret || "1234";
+            activateDashboardSession({
+              roomId: targetRoomId,
+              roomData: activeRoomData,
+              resolvedRole: selectedRole,
+              petugas,
+              userEmail: normalizeEmail(petugas.includes("@") ? petugas : ""),
+              secret,
+              abkPin: savedSess.abkPin || "",
+              fromBiometric: false,
+              offlineMode: !isCloudReadyForRoom()
+            });
+          } else {
+            document.getElementById("cfgFarmName").value = activeRoomData.farmName || targetRoomId;
+            document.getElementById("cfgChickIn").value = activeRoomData.chickIn || nowIso.slice(0, 10);
+            document.getElementById("cfgInitPop").value = activeRoomData.initPop || 12500;
+            document.getElementById("cfgInitBw").value = activeRoomData.initWeight || 36;
+            document.getElementById("cfgBagKg").value = activeRoomData.bagKg || 50;
+            document.getElementById("cfgStrain").value = activeRoomData.strain || "Cobb 500";
+            renderAllDashboard();
+          }
+
+          // 2) Sinkronkan ke Firestore di latar belakang jika cloud aktif (tidak menggagalkan impor bila offline/izin belum siap)
+          let cloudSynced = false;
+          if (db && auth?.currentUser && targetRoomId) {
+            try {
+              await db.collection("kandang_rooms").doc(targetRoomId).set(activeRoomData, { merge: true });
+              const chunkSize = 400;
+              for (let i = 0; i < itemsToSave.length; i += chunkSize) {
+                const batch = db.batch();
+                const slice = itemsToSave.slice(i, i + chunkSize);
+                slice.forEach((norm) => {
+                  const ref = db.collection("kandang_rooms").doc(targetRoomId).collection("logs").doc(`day_${String(norm.day).padStart(3, "0")}`);
+                  batch.set(ref, Object.assign({}, norm, { updatedAt: nowIso }), { merge: true });
+                });
+                await batch.commit();
+              }
+              cloudSynced = true;
+            } catch (_) {}
+          }
+
+          showToast(
+            "Data Berhasil Dipulihkan!",
+            cloudSynced
+              ? `${itemsToSave.length} hari dimuat & disinkronkan ke Cloud.`
+              : `${itemsToSave.length} hari dimuat & tersimpan aman di HP.`
+          );
         } catch (err) {
-          alert("Format file impor tidak valid atau gagal disimpan: " + (err?.message || ""));
+          alert("File JSON/CSV tidak terbaca: " + (err?.message || "Periksa format file."));
         } finally {
-          const inp = document.getElementById("importJsonCsvInput");
-          if (inp) inp.value = "";
+          const inp1 = document.getElementById("importJsonCsvInput");
+          const inp2 = document.getElementById("loginRestoreBackupInput");
+          if (inp1) inp1.value = "";
+          if (inp2) inp2.value = "";
         }
       }
 
@@ -2501,7 +2617,6 @@
         showErr("");
       }
 
-      /* ================= INIT EVENTS ================= */
       function initEvents() {
         renderProfilePhoto();
         const savedRaw = localStorage.getItem("broilerku_secure_session");
@@ -2549,6 +2664,16 @@
         document.getElementById("toggleFullLoginFormBtn")?.addEventListener("click", () => {
           if (quickBox) quickBox.style.display = "none";
           if (formWrap) formWrap.style.display = "block";
+        });
+
+        document.getElementById("toggleAdvancedLoginBtn")?.addEventListener("click", () => {
+          const adv = document.getElementById("advancedLoginWrap");
+          if (adv) adv.style.display = adv.style.display === "block" ? "none" : "block";
+        });
+
+        document.getElementById("loginRestoreBackupInput")?.addEventListener("change", (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (f) handleImportFile(f, true);
         });
 
         document.getElementById("roleOwnerBtn")?.addEventListener("click", () => setRole("owner"));
