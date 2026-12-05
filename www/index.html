@@ -663,12 +663,17 @@
 
   <script>
     (function loadFirebaseCompat() {
-      const cdns = [
+      const sources = [
+        "./js/", // Prioritas 1: SDK Lokal (anti gagal DNS / CDN / WebView)
         "https://www.gstatic.com/firebasejs/10.12.2/",
         "https://cdn.jsdelivr.net/npm/firebase@10.12.2/compat/",
         "https://unpkg.com/firebase@10.12.2/compat/"
       ];
-      const files = ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js"];
+      const files = [
+        "firebase-app-compat.js",
+        "firebase-auth-compat.js",
+        "firebase-firestore-compat.js"
+      ];
 
       function loadScriptSequential(baseUrl, idx, done) {
         if (idx >= files.length) return done(null);
@@ -680,24 +685,25 @@
         document.head.appendChild(s);
       }
 
-      function tryCdn(cdnIndex) {
-        if (cdnIndex >= cdns.length) {
-          window.__firebaseLoadError = "SDK Firebase gagal dimuat dari CDN (periksa internet/DNS). Mode penyimpanan HP tetap siap dipakai.";
+      function trySource(srcIndex) {
+        if (srcIndex >= sources.length) {
+          window.__firebaseLoadError = "SDK Firebase gagal dimuat (lokal ./js/ & CDN). Periksa folder ./js/ atau koneksi internet.";
           if (typeof window.__onFirebaseSdkStatus === "function") window.__onFirebaseSdkStatus(false);
           return;
         }
-        loadScriptSequential(cdns[cdnIndex], 0, (err) => {
+        loadScriptSequential(sources[srcIndex], 0, (err) => {
           if (!err && window.firebase && firebase.auth && firebase.firestore) {
             window.__firebaseLoadError = "";
+            window.__firebaseSdkOrigin = sources[srcIndex] === "./js/" ? "Lokal (./js/)" : sources[srcIndex];
             if (typeof window.__onFirebaseSdkReady === "function") window.__onFirebaseSdkReady();
             if (typeof window.__onFirebaseSdkStatus === "function") window.__onFirebaseSdkStatus(true);
           } else {
-            tryCdn(cdnIndex + 1);
+            trySource(srcIndex + 1);
           }
         });
       }
 
-      tryCdn(0);
+      trySource(0);
     })();
   </script>
 </head>
@@ -1470,7 +1476,7 @@
             diag.innerHTML =
               `<strong style="color:#34d399;">✅ Sistem 1 (Penyimpanan HP): Aktif</strong><br>` +
               `<strong style="color:#34d399;">✅ Sistem 2 (Firebase Cloud): Terhubung Real-Time</strong><br>` +
-              `<span style="color:#94a3b8;">UID Sesi: ${uid}</span>`;
+              `<span style="color:#94a3b8;">UID Sesi: ${uid} • Sumber SDK: ${window.__firebaseSdkOrigin || "CDN"}</span>`;
           } else {
             diag.innerHTML =
               `<strong style="color:#34d399;">✅ Sistem 1 (Penyimpanan HP): Aktif &amp; Aman</strong><br>` +
