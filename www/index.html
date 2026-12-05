@@ -1601,6 +1601,10 @@
       }
 
       function switchPane(name) {
+        if (name !== "input") {
+          const inDayEl = document.getElementById("inDay");
+          if (inDayEl) inDayEl.dataset.manual = "";
+        }
         document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
         document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.getAttribute("data-pane") === name));
         const target = document.getElementById("pane-" + name);
@@ -2375,12 +2379,7 @@
           isCloudConnected = false;
           lastCloudReason = (err && err.code ? `[${err.code}] ` : "") + (err && err.message ? err.message : String(err));
           updateCloudDiagnosticUI();
-          alert("Gagal sinkron ke Cloud:
-" + lastCloudReason + "
-
-Pastikan di Firebase Console:
-1. Authentication -> Anonymous & Email/Password = Enabled
-2. Firestore Database -> Rules mengizinkan akses.");
+          alert("Gagal sinkron ke Cloud:\n" + lastCloudReason + "\n\nPastikan di Firebase Console:\n1. Authentication -> Anonymous & Email/Password = Enabled\n2. Firestore Database -> Rules mengizinkan akses.");
         }
       }
 
@@ -2453,6 +2452,12 @@ Pastikan di Firebase Console:
         document.getElementById("cfgInitBw").value = activeRoomData.initWeight || 36;
         document.getElementById("cfgBagKg").value = activeRoomData.bagKg || 50;
         document.getElementById("cfgStrain").value = activeRoomData.strain || "Cobb 500";
+        if (activeRoomData.geminiApiKey && !localStorage.getItem("broilerku_gemini_api_key")) {
+          localStorage.setItem("broilerku_gemini_api_key", String(activeRoomData.geminiApiKey).trim());
+        }
+        if (document.getElementById("cfgGeminiApiKey")) {
+          document.getElementById("cfgGeminiApiKey").value = getSavedGeminiApiKey();
+        }
         document.getElementById("cfgOwnerEmails").value = (activeRoomData.ownerEmails || []).join(", ");
         document.getElementById("cfgAbkEmails").value = (activeRoomData.abkEmails || []).join(", ");
 
@@ -2682,8 +2687,9 @@ Pastikan di Firebase Console:
         if (!activeRoomId) return;
 
         const geminiInp = document.getElementById("cfgGeminiApiKey");
+        const geminiApiKey = geminiInp ? geminiInp.value.trim() : getSavedGeminiApiKey();
         if (geminiInp) {
-          localStorage.setItem("broilerku_gemini_api_key", geminiInp.value.trim());
+          localStorage.setItem("broilerku_gemini_api_key", geminiApiKey);
         }
 
         const farmName = (document.getElementById("cfgFarmName").value || "").trim() || activeRoomId;
@@ -2696,7 +2702,7 @@ Pastikan di Firebase Console:
         const abkEmails = parseEmailCsv(document.getElementById("cfgAbkEmails").value);
         const nowIso = new Date().toISOString();
 
-        activeRoomData = Object.assign({}, activeRoomData, { farmName, chickIn, initPop, initWeight, bagKg, strain, ownerEmails, abkEmails, updatedAt: nowIso });
+        activeRoomData = Object.assign({}, activeRoomData, { farmName, chickIn, initPop, initWeight, bagKg, strain, geminiApiKey, ownerEmails, abkEmails, updatedAt: nowIso });
         writeLocalRoomState(activeRoomId, activeRoomData, logsMap);
         renderAllDashboard();
 
@@ -2704,7 +2710,7 @@ Pastikan di Firebase Console:
         if (isCloudReadyForRoom() && selectedRole === "owner") {
           try {
             await db.collection("kandang_rooms").doc(activeRoomId).set({
-              roomId: activeRoomId, farmName, chickIn, initPop, initWeight, bagKg, strain, ownerEmails, abkEmails, updatedAt: nowIso
+              roomId: activeRoomId, farmName, chickIn, initPop, initWeight, bagKg, strain, geminiApiKey, ownerEmails, abkEmails, updatedAt: nowIso
             }, { merge: true });
             await syncUserRooms(auth.currentUser.uid, activeRoomId, farmName, selectedRole);
             syncedCloud = true;
@@ -2713,8 +2719,8 @@ Pastikan di Firebase Console:
 
         st.style.color = "#34d399";
         st.textContent = syncedCloud
-          ? "Pengaturan kandang & akses tersimpan di HP & Cloud."
-          : "Pengaturan kandang & akses tersimpan di HP.";
+          ? "Pengaturan kandang, API Key & akses tersimpan di HP & Cloud."
+          : "Pengaturan kandang, API Key & akses tersimpan di HP.";
       }
 
       /* ================= EXPORT & IMPORT JSON / CSV ================= */
@@ -3608,7 +3614,7 @@ Pastikan di Firebase Console:
         document.getElementById("btnOpenRapelFromInput")?.addEventListener("click", openRapelModal);
         document.getElementById("btnRapelFromHistory")?.addEventListener("click", openRapelModal);
         document.getElementById("btnOpenRapelFromAtur")?.addEventListener("click", openRapelModal);
-        document.getElementById("closeRapelBtn")?.addEventListener("click", () => { document.getElementById("rapelModal").style.display = "none"; });
+        document.getElementById("closeRapelBtn")?.addEventListener("click", () => { const _rm = document.getElementById("rapelModal"); delete _rm.dataset.userOpened; _rm.style.display = "none"; });
         document.getElementById("reloadRapelRowsBtn")?.addEventListener("click", buildRapelRows);
         document.getElementById("saveAllRapelBtn")?.addEventListener("click", saveAllRapel);
 
