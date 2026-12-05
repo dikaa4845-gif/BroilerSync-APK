@@ -959,7 +959,8 @@
           <div class="row" style="justify-content:space-between;margin-bottom:12px;">
             <h2 style="margin:0;font-size:16px;">Input Laporan Harian Kandang</h2>
             <div class="row" style="gap:6px;">
-              <label for="scanPhotoInput" class="btn-sm btn-cyan" style="cursor:pointer;">📸 Scan Foto</label>
+              <label for="scanPhotoInputMain" class="btn-sm btn-cyan" style="cursor:pointer;">📸 Scan Foto</label>
+              <input type="file" id="scanPhotoInputMain" accept="image/*" multiple style="display:none;" />
               <button type="button" id="btnOpenRapelFromInput" class="btn-sm btn-amber">📥 Rapel</button>
             </div>
           </div>
@@ -1170,7 +1171,8 @@
         <div class="card">
           <h2 style="margin:0 0 10px;font-size:15px;">📥 Impor Data Lama / Rapel Harian</h2>
           <div class="grid-2" style="margin-bottom:8px;">
-            <label for="scanPhotoInput" class="btn-sm btn-cyan" style="text-align:center;cursor:pointer;">📸 Scan Foto Catatan</label>
+            <label for="scanPhotoInputAtur" class="btn-sm btn-cyan" style="text-align:center;cursor:pointer;">📸 Scan Foto Catatan</label>
+            <input type="file" id="scanPhotoInputAtur" accept="image/*" multiple style="display:none;" />
             <label for="importJsonCsvInput" class="btn-sm btn-amber" style="text-align:center;cursor:pointer;">📂 Impor JSON / CSV</label>
             <input type="file" id="importJsonCsvInput" accept=".json,.csv,application/json,text/csv,text/plain,*/*" style="display:none;" />
             <button type="button" id="btnOpenRapelFromAtur" class="btn-sm" style="background:#10b981;border-color:#10b981;color:#052e16;">📋 Tabel Rapel</button>
@@ -1243,8 +1245,6 @@
     </div>
   </main>
 
-  <!-- INPUT FILE SCAN FOTO CATATAN (MENDUKUNG MULTI-FOTO) -->
-  <input type="file" id="scanPhotoInput" accept="image/*" multiple style="display:none;" />
 
   <!-- MODAL PRATINJAU HASIL SCAN FOTO CATATAN -->
   <div id="scanPreviewModal" class="modal-backdrop">
@@ -2069,7 +2069,7 @@
         document.getElementById("rapelMaxDay").value = Math.min(120, maxExisting);
         buildRapelRows();
         document.getElementById("rapelSaveMsg").textContent = "";
-        document.getElementById("rapelModal").style.display = "flex";
+        const _rm = document.getElementById("rapelModal"); _rm.dataset.userOpened = "1"; _rm.style.display = "flex";
       }
 
       async function saveAllRapel() {
@@ -3310,7 +3310,7 @@ Pastikan di Firebase Console:
           statusEl.style.color = "#38bdf8";
           statusEl.textContent = `⏳ Mengompres & menganalisis ${files.length} foto catatan kandang...`;
         }
-        if (modal) modal.style.display = "flex";
+        if (modal) { modal.dataset.userOpened = "1"; modal.style.display = "flex"; }
 
         try {
           const apiKey = getSavedGeminiApiKey();
@@ -3391,8 +3391,10 @@ Pastikan di Firebase Console:
           }
           if (tbody) tbody.innerHTML = `<tr><td colspan="8" style="color:#fca5a5;">Pembacaan gagal.</td></tr>`;
         } finally {
-          const inp = document.getElementById("scanPhotoInput");
-          if (inp) inp.value = "";
+          ["scanPhotoInputMain", "scanPhotoInputAtur"].forEach((inpId) => {
+            const inp = document.getElementById(inpId);
+            if (inp) inp.value = "";
+          });
         }
       }
 
@@ -3684,8 +3686,10 @@ Pastikan di Firebase Console:
           });
         }
         document.getElementById("toggleGeminiKeyBtn")?.addEventListener("click", () => toggleInputVis("cfgGeminiApiKey", "toggleGeminiKeyBtn"));
-        document.getElementById("scanPhotoInput")?.addEventListener("change", (e) => {
-          if (e.target.files && e.target.files.length) handleScanPhotoFiles(e.target.files);
+        ["scanPhotoInputMain", "scanPhotoInputAtur"].forEach((inpId) => {
+          document.getElementById(inpId)?.addEventListener("change", (e) => {
+            if (e.target.files && e.target.files.length) handleScanPhotoFiles(e.target.files);
+          });
         });
         document.getElementById("addScanRowBtn")?.addEventListener("click", () => {
           scannedPhotoRows = collectEditedScanRows();
@@ -3703,7 +3707,7 @@ Pastikan di Firebase Console:
           renderScanPreviewTable();
         });
         document.getElementById("closeScanModalBtn")?.addEventListener("click", () => {
-          document.getElementById("scanPreviewModal").style.display = "none";
+          const _sm = document.getElementById("scanPreviewModal"); delete _sm.dataset.userOpened; _sm.style.display = "none";
         });
         document.getElementById("applyScanToFormBtn")?.addEventListener("click", () => saveScannedRowsToApp(false));
         document.getElementById("saveScanDirectBtn")?.addEventListener("click", () => saveScannedRowsToApp(true));
@@ -3734,11 +3738,29 @@ Pastikan di Firebase Console:
         });
       }
 
+      function recoverFrozenUi() {
+        try {
+          document.querySelectorAll(".modal-backdrop").forEach((m) => {
+            const st = window.getComputedStyle(m);
+            if (st.display !== "none" && !m.dataset.userOpened) {
+              m.style.display = "none";
+            }
+          });
+          document.getElementById("hdrProfileDropdown")?.classList.remove("open");
+          document.body.style.pointerEvents = "auto";
+          document.documentElement.style.pointerEvents = "auto";
+          document.body.style.overflow = "auto";
+        } catch (_) {}
+      }
+
       function safeBoot() {
         try {
+          recoverFrozenUi();
           initEvents();
+          recoverFrozenUi();
         } catch (err) {
           console.error("Init boot error:", err);
+          recoverFrozenUi();
         }
       }
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", safeBoot);
