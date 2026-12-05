@@ -646,9 +646,43 @@
     }
   </style>
 
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script>
+    (function loadFirebaseCompat() {
+      const cdns = [
+        "https://www.gstatic.com/firebasejs/10.12.2/",
+        "https://cdn.jsdelivr.net/npm/firebase@10.12.2/compat/",
+        "https://unpkg.com/firebase@10.12.2/compat/"
+      ];
+      const files = ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js"];
+
+      function loadScriptSequential(baseUrl, idx, done) {
+        if (idx >= files.length) return done(null);
+        const s = document.createElement("script");
+        s.src = baseUrl + files[idx];
+        s.async = false;
+        s.onload = () => loadScriptSequential(baseUrl, idx + 1, done);
+        s.onerror = () => done(new Error("Gagal memuat " + files[idx] + " dari " + baseUrl));
+        document.head.appendChild(s);
+      }
+
+      function tryCdn(cdnIndex) {
+        if (cdnIndex >= cdns.length) {
+          window.__firebaseLoadError = "Koneksi ke server SDK Firebase gagal. Periksa jaringan internet, DNS/VPN, atau blokir CDN di perangkat.";
+          return;
+        }
+        loadScriptSequential(cdns[cdnIndex], 0, (err) => {
+          if (!err && window.firebase && firebase.auth && firebase.firestore) {
+            window.__firebaseLoadError = "";
+            if (typeof window.__onFirebaseSdkReady === "function") window.__onFirebaseSdkReady();
+          } else {
+            tryCdn(cdnIndex + 1);
+          }
+        });
+      }
+
+      tryCdn(0);
+    })();
+  </script>
 </head>
 <body>
   <div id="bsNotifToast" class="toast"></div>
@@ -1196,13 +1230,37 @@
 
       let auth = null;
       let db = null;
-      try {
-        if (window.firebase && !firebase.apps.length) firebase.initializeApp(firebaseConfig);
-        if (window.firebase) {
-          auth = firebase.auth();
-          db = firebase.firestore();
+
+      function initFirebaseInstances() {
+        try {
+          if (!window.firebase) return false;
+          if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+          auth = typeof firebase.auth === "function" ? firebase.auth() : null;
+          db = typeof firebase.firestore === "function" ? firebase.firestore() : null;
+          return Boolean(auth && db);
+        } catch (e) {
+          console.error("Firebase init error:", e);
+          return false;
         }
-      } catch (e) { console.error(e); }
+      }
+
+      async function ensureFirebaseReady(maxWaitMs = 4500) {
+        if (initFirebaseInstances()) return true;
+        const start = Date.now();
+        while (Date.now() - start < maxWaitMs) {
+          await new Promise((r) => setTimeout(r, 200));
+          if (initFirebaseInstances()) return true;
+        }
+        if (window.__firebaseLoadError) {
+          throw new Error(window.__firebaseLoadError);
+        }
+        throw new Error("Firebase Auth belum tersedia. Pastikan koneksi internet aktif dan tidak diblokir.");
+      }
+
+      initFirebaseInstances();
+      window.__onFirebaseSdkReady = () => {
+        initFirebaseInstances();
+      };
 
       // Standar kurva Cobb 500 / Ross 308 (hari 0..35)
       const STD_BW = [40,56,74,96,122,152,186,224,267,315,368,426,489,557,630,708,791,879,972,1069,1170,1275,1384,1496,1611,1729,1850,1973,2098,2225,2353,2482,2612,2742,2872,3002];
@@ -1825,7 +1883,8 @@
 
       /* ================= AUTHENTICATION + BIOMETRIC + AUTO-LINK UID ================= */
       async function authenticateUser(petugasRaw, passwordRaw) {
-        if (!auth) throw new Error("Firebase Auth belum tersedia.");
+        const ready = await ensureFirebaseReady();
+        if (!ready || !auth) throw new Error("Firebase Auth belum tersedia.");
         const petugas = String(petugasRaw || "").trim();
         const secret = String(passwordRaw || "").trim();
         if (!secret || secret.length < 4) throw new Error("Masukkan Password / PIN (minimal 4 karakter).");
