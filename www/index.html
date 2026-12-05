@@ -748,6 +748,17 @@
       </div>
 
       <div class="login-body">
+        <div id="universalQuickBox" style="display:none;margin-bottom:14px;padding:12px;border-radius:14px;background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.4);">
+          <div style="font-size:11px;font-weight:800;letter-spacing:0.4px;color:#6ee7b7;text-transform:uppercase;">Akses Cepat (Semua Usia)</div>
+          <div id="universalQuickDesc" style="font-size:12.5px;color:#e2e8f0;margin:4px 0 10px;line-height:1.4;">Masuk langsung ke kandang tersimpan tanpa mengetik ulang.</div>
+          <button type="button" id="universalOneTapBtn" class="btn-main-green" style="margin-top:0;padding:14px;font-size:15px;">🚀 Masuk Langsung ke Kandang</button>
+          <div class="row" style="justify-content:space-between;margin-top:8px;">
+            <button type="button" id="toggleFullLoginFormBtn" class="link-btn" style="color:#cbd5e1;">Ganti Akun / Atur Ulang Form</button>
+            <span id="universalQuickMeta" style="font-size:11px;color:#94a3b8;"></span>
+          </div>
+        </div>
+
+        <div id="loginFormFieldsWrap">
         <span class="sec-label">MASUK SEBAGAI PERAN</span>
         <div class="role-grid">
           <button type="button" id="roleOwnerBtn" class="role-btn active"><span>Pemilik / Bos</span></button>
@@ -806,6 +817,7 @@
 
         <div class="security-foot">
           Autentikasi Terenkripsi + Biometrik • Akses Bos &amp; ABK Terpisah
+        </div>
         </div>
       </div>
     </section>
@@ -1982,6 +1994,104 @@
         });
       }
 
+      function localRoomStorageKey(roomId) {
+        return `broilerku_local_room_${roomId}`;
+      }
+
+      function readLocalRoomState(roomId) {
+        try {
+          const raw = localStorage.getItem(localRoomStorageKey(roomId));
+          return raw ? JSON.parse(raw) : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function writeLocalRoomState(roomId, roomObj, currentLogsMap) {
+        try {
+          localStorage.setItem(localRoomStorageKey(roomId), JSON.stringify({
+            room: roomObj || {},
+            logs: currentLogsMap || {},
+            savedAt: new Date().toISOString()
+          }));
+        } catch (_) {}
+      }
+
+      function activateDashboardSession({ roomId, roomData, resolvedRole, petugas, userEmail, secret, abkPin, fromBiometric, offlineMode }) {
+        activeRoomId = roomId;
+        activeRoomData = roomData;
+        selectedRole = resolvedRole;
+        setRole(resolvedRole);
+
+        const sessionRecord = {
+          roomId,
+          petugas,
+          secret: secret || "",
+          abkPin: abkPin || "",
+          role: resolvedRole,
+          email: userEmail || "",
+          autoLogin: true
+        };
+        localStorage.setItem("broilerku_secure_session", JSON.stringify(sessionRecord));
+        if (!fromBiometric && secret) {
+          saveBiometricSession(sessionRecord).catch(() => {});
+        }
+
+        const displayName = petugas.includes("@") ? petugas.split("@")[0] : petugas;
+        const initialChar = (displayName[0] || "B").toUpperCase();
+
+        document.getElementById("loginCard").style.display = "none";
+        document.getElementById("builtByFooter").style.display = "none";
+        document.getElementById("mainHeader").style.display = "flex";
+        document.getElementById("mainDashboard").style.display = "flex";
+        document.getElementById("mainNav").style.display = "flex";
+
+        const roleLabel = resolvedRole === "owner" ? "Pemilik / Bos" : "ABK Kandang";
+        const modeTag = offlineMode ? " • Mode Lokal" : "";
+        document.getElementById("hdrRoomMeta").textContent = `${displayName} (${resolvedRole === "owner" ? "Pemilik / Bos" : "ABK"}) • ID: ${roomId}${modeTag}`;
+        document.getElementById("hdrShortName").textContent = displayName.slice(0, 12);
+        document.getElementById("hdrAvatarInitial").textContent = initialChar;
+        document.getElementById("pdAvatarInitial").textContent = initialChar;
+        document.getElementById("pdFullName").textContent = petugas;
+        const badgeEl = document.getElementById("pdRoleBadge");
+        if (badgeEl) {
+          badgeEl.textContent = roleLabel;
+          badgeEl.classList.toggle("abk", resolvedRole !== "owner");
+        }
+        document.getElementById("pdRoomText").textContent = `ID Kandang: ${roomId}`;
+        document.getElementById("profilePhotoFallback").textContent = initialChar;
+
+        document.getElementById("profNameText").textContent = petugas;
+        document.getElementById("profEmailText").textContent = userEmail || (offlineMode ? "Mode Praktis Perangkat" : "Login PIN / ID Kandang");
+        document.getElementById("profRoleRoomText").textContent = `${resolvedRole === "owner" ? "Pemilik / Bos" : "ABK Kandang"} • ID: ${roomId}`;
+
+        document.getElementById("ownerAccessConfig").style.display = resolvedRole === "owner" ? "block" : "none";
+        document.getElementById("cfgFarmName").value = activeRoomData.farmName || roomId;
+        document.getElementById("cfgChickIn").value = activeRoomData.chickIn || new Date().toISOString().slice(0, 10);
+        document.getElementById("cfgInitPop").value = activeRoomData.initPop || 12500;
+        document.getElementById("cfgInitBw").value = activeRoomData.initWeight || 36;
+        document.getElementById("cfgBagKg").value = activeRoomData.bagKg || 50;
+        document.getElementById("cfgStrain").value = activeRoomData.strain || "Cobb 500";
+        document.getElementById("cfgAbkEmails").value = (activeRoomData.abkEmails || []).join(", ");
+
+        renderProfilePhoto();
+        showOk("");
+        switchPane("home");
+
+        if (!offlineMode && db && auth?.currentUser?.uid) {
+          syncUserRooms(auth.currentUser.uid, roomId, activeRoomData.farmName || roomId, resolvedRole).catch(() => {});
+          loadUserRooms(auth.currentUser.uid, roomId).catch(() => {});
+          subscribeLogs(roomId);
+        } else {
+          const cached = readLocalRoomState(roomId);
+          if (cached?.logs && typeof cached.logs === "object") {
+            logsMap = cached.logs;
+          }
+          renderMultiRoomSelect([{ roomId, farmName: activeRoomData.farmName || roomId, role: resolvedRole }], roomId);
+        }
+        renderAllDashboard();
+      }
+
       async function enterRoomSession({ roomIdRaw, pinRaw, abkPinRaw, petugasRaw, roleRaw, fromBiometric }) {
         showErr("");
         const roomId = cleanRoomId(roomIdRaw);
@@ -2086,58 +2196,47 @@
             }
           }
 
-          activeRoomId = roomId;
-          selectedRole = resolvedRole;
-          setRole(resolvedRole);
-
-          const sessionRecord = { roomId, petugas, secret, abkPin, role: resolvedRole, email: userEmail };
-          localStorage.setItem("broilerku_secure_session", JSON.stringify(sessionRecord));
-          if (!fromBiometric) await saveBiometricSession(sessionRecord);
-
-          const displayName = petugas.includes("@") ? petugas.split("@")[0] : petugas;
-          const initialChar = (displayName[0] || "B").toUpperCase();
-
-          document.getElementById("loginCard").style.display = "none";
-          document.getElementById("builtByFooter").style.display = "none";
-          document.getElementById("mainHeader").style.display = "flex";
-          document.getElementById("mainDashboard").style.display = "flex";
-          document.getElementById("mainNav").style.display = "flex";
-
-          const roleLabel = resolvedRole === "owner" ? "Pemilik / Bos" : "ABK Kandang";
-          document.getElementById("hdrRoomMeta").textContent = `${displayName} (${resolvedRole === "owner" ? "Pemilik / Bos" : "ABK"}) • ID: ${roomId}`;
-          document.getElementById("hdrShortName").textContent = displayName.slice(0, 12);
-          document.getElementById("hdrAvatarInitial").textContent = initialChar;
-          document.getElementById("pdAvatarInitial").textContent = initialChar;
-          document.getElementById("pdFullName").textContent = petugas;
-          const badgeEl = document.getElementById("pdRoleBadge");
-          if (badgeEl) {
-            badgeEl.textContent = roleLabel;
-            badgeEl.classList.toggle("abk", resolvedRole !== "owner");
-          }
-          document.getElementById("pdRoomText").textContent = `ID Kandang: ${roomId}`;
-          document.getElementById("profilePhotoFallback").textContent = initialChar;
-
-          document.getElementById("profNameText").textContent = petugas;
-          document.getElementById("profEmailText").textContent = userEmail || "Login PIN / ID Kandang";
-          document.getElementById("profRoleRoomText").textContent = `${resolvedRole === "owner" ? "Pemilik / Bos" : "ABK Kandang"} • ID: ${roomId}`;
-
-          document.getElementById("ownerAccessConfig").style.display = resolvedRole === "owner" ? "block" : "none";
-          document.getElementById("cfgFarmName").value = activeRoomData.farmName || roomId;
-          document.getElementById("cfgChickIn").value = activeRoomData.chickIn || nowIso.slice(0, 10);
-          document.getElementById("cfgInitPop").value = activeRoomData.initPop || 12500;
-          document.getElementById("cfgInitBw").value = activeRoomData.initWeight || 36;
-          document.getElementById("cfgBagKg").value = activeRoomData.bagKg || 50;
-          document.getElementById("cfgStrain").value = activeRoomData.strain || "Cobb 500";
-          document.getElementById("cfgAbkEmails").value = (activeRoomData.abkEmails || []).join(", ");
-
-          renderProfilePhoto();
-          showOk("");
-          switchPane("home");
-          await syncUserRooms(uid, roomId, activeRoomData.farmName || roomId, resolvedRole);
-          await loadUserRooms(uid, roomId);
-          subscribeLogs(roomId);
-          renderAllDashboard();
+          writeLocalRoomState(roomId, activeRoomData, logsMap);
+          activateDashboardSession({
+            roomId,
+            roomData: activeRoomData,
+            resolvedRole,
+            petugas,
+            userEmail,
+            secret,
+            abkPin,
+            fromBiometric,
+            offlineMode: false
+          });
         } catch (err) {
+          const msg = String(err?.message || "");
+          const cached = readLocalRoomState(roomId);
+          if (msg.toLowerCase().includes("permission") || msg.toLowerCase().includes("network") || msg.toLowerCase().includes("firebase")) {
+            const fallbackRoom = cached?.room && Object.keys(cached.room).length ? cached.room : {
+              roomId,
+              farmName: roomId,
+              petugasName: petugas,
+              chickIn: new Date().toISOString().slice(0, 10),
+              initPop: 12500,
+              initWeight: 36,
+              bagKg: 50,
+              strain: "Cobb 500"
+            };
+            if (cached?.logs) logsMap = cached.logs;
+            activateDashboardSession({
+              roomId,
+              roomData: fallbackRoom,
+              resolvedRole: requestedRole,
+              petugas,
+              userEmail: normalizeEmail(petugas.includes("@") ? petugas : ""),
+              secret,
+              abkPin,
+              fromBiometric,
+              offlineMode: true
+            });
+            showToast("Mode Praktis Aktif", "Masuk ke mode lokal perangkat agar tetap bisa mencatat data.");
+            return;
+          }
           showErr(`Gagal terhubung ke server: ${err?.message || "Periksa koneksi dan kredensial."}`);
         }
       }
@@ -2169,6 +2268,13 @@
             feed: feedUsed,
             bw, temp, note, petugas, updatedAt: new Date().toISOString()
           }, { merge: true });
+          logsMap[day] = {
+            day, date, mort, afkir, feedIn, feedUsed,
+            feed: feedUsed,
+            bw, temp, note, petugas, updatedAt: new Date().toISOString()
+          };
+          if (activeRoomId) writeLocalRoomState(activeRoomId, activeRoomData, logsMap);
+          renderAllDashboard();
           document.getElementById("inDay").dataset.manual = "";
           msg.style.color = "#34d399";
           msg.textContent = `Data H-${day} tersimpan & terkirim ke semua HP!`;
@@ -2399,15 +2505,51 @@
       function initEvents() {
         renderProfilePhoto();
         const savedRaw = localStorage.getItem("broilerku_secure_session");
+        let savedSession = null;
         if (savedRaw) {
           try {
-            const s = JSON.parse(savedRaw);
-            if (s?.roomId) document.getElementById("roomIdInput").value = s.roomId;
-            if (s?.petugas) document.getElementById("petugasNameInput").value = s.petugas;
+            savedSession = JSON.parse(savedRaw);
+            if (savedSession?.roomId) document.getElementById("roomIdInput").value = savedSession.roomId;
+            if (savedSession?.petugas) document.getElementById("petugasNameInput").value = savedSession.petugas;
+            if (savedSession?.secret) document.getElementById("ownerPinInput").value = savedSession.secret;
             const lbl = document.getElementById("quickLoginLabel");
-            if (lbl && s?.petugas && s?.roomId) lbl.textContent = `Masuk Cepat Biometrik (${s.petugas} • ${s.roomId})`;
+            if (lbl && savedSession?.petugas && savedSession?.roomId) {
+              lbl.textContent = `Masuk Cepat Biometrik (${savedSession.petugas} • ${savedSession.roomId})`;
+            }
           } catch (_) {}
         }
+
+        const quickBox = document.getElementById("universalQuickBox");
+        const formWrap = document.getElementById("loginFormFieldsWrap");
+        if (savedSession?.roomId && savedSession?.secret && quickBox && formWrap) {
+          quickBox.style.display = "block";
+          formWrap.style.display = "none";
+          document.getElementById("universalQuickDesc").textContent =
+            `Siap masuk ke kandang "${savedSession.roomId}" sebagai ${savedSession.role === "abk" ? "ABK Kandang" : "Pemilik / Bos"}.`;
+          document.getElementById("universalQuickMeta").textContent = savedSession.petugas || savedSession.roomId;
+        }
+
+        document.getElementById("universalOneTapBtn")?.addEventListener("click", async () => {
+          const cur = JSON.parse(localStorage.getItem("broilerku_secure_session") || "{}");
+          if (!cur.roomId || !cur.secret) {
+            if (quickBox) quickBox.style.display = "none";
+            if (formWrap) formWrap.style.display = "block";
+            return;
+          }
+          await enterRoomSession({
+            roomIdRaw: cur.roomId,
+            pinRaw: cur.secret,
+            abkPinRaw: cur.abkPin || "",
+            petugasRaw: cur.petugas || "",
+            roleRaw: cur.role || selectedRole,
+            fromBiometric: false
+          });
+        });
+
+        document.getElementById("toggleFullLoginFormBtn")?.addEventListener("click", () => {
+          if (quickBox) quickBox.style.display = "none";
+          if (formWrap) formWrap.style.display = "block";
+        });
 
         document.getElementById("roleOwnerBtn")?.addEventListener("click", () => setRole("owner"));
         document.getElementById("roleAbkBtn")?.addEventListener("click", () => setRole("abk"));
