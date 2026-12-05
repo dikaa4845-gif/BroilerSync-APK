@@ -1896,11 +1896,19 @@
             const cred = await auth.signInWithEmailAndPassword(emailCandidate, secret);
             return cred.user;
           } catch (err) {
-            if (err?.code === "auth/user-not-found") {
-              const created = await auth.createUserWithEmailAndPassword(emailCandidate, secret);
-              return created.user;
+            const code = err?.code || "";
+            if (code === "auth/user-not-found" || code === "auth/invalid-credential") {
+              try {
+                const created = await auth.createUserWithEmailAndPassword(emailCandidate, secret);
+                return created.user;
+              } catch (createErr) {
+                if (createErr?.code === "auth/email-already-in-use") {
+                  throw new Error("Password salah untuk email ini. Gunakan tombol Reset Password di bawah jika lupa.");
+                }
+                throw createErr;
+              }
             }
-            if (err?.code === "auth/wrong-password" || err?.code === "auth/invalid-credential") {
+            if (code === "auth/wrong-password") {
               throw new Error("Password salah untuk email ini. Gunakan tombol Reset Password di bawah jika lupa.");
             }
             throw err;
@@ -2040,8 +2048,10 @@
               (existing.abkPinHash ? existing.abkPinHash === ownerHash : existing.ownerPinHash === ownerHash);
 
             if (requestedRole === "owner") {
+              const isEmailOwner = Boolean(userEmail && ownerEmails.includes(userEmail));
+              const isUidOwner = ownerUids.includes(uid);
               const pinOk = !existing.ownerPinHash || existing.ownerPinHash === ownerHash;
-              if (!isRegisteredOwner || !pinOk) {
+              if (!isRegisteredOwner || (!pinOk && !isEmailOwner && !isUidOwner)) {
                 return showErr("Akun / Password Pemilik tidak cocok dengan ruang kandang ini.");
               }
               const nextOwnerUids = uniqueList([...ownerUids, uid]);
@@ -2050,7 +2060,7 @@
                 roomId,
                 ownerUids: nextOwnerUids,
                 ownerEmails: nextOwnerEmails,
-                ownerPinHash: existing.ownerPinHash || ownerHash,
+                ownerPinHash: ownerHash,
                 abkPinHash: abkPin ? abkHash : (existing.abkPinHash || ownerHash),
                 petugasName: petugas,
                 updatedAt: nowIso
