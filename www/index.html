@@ -1153,6 +1153,7 @@
 
           <div class="row" style="margin-top:8px;">
             <button type="button" id="btnForceCloudSync" class="btn-sm btn-cyan">☁️ Paksa Sinkron Cloud Sekarang</button>
+            <button type="button" id="btnTestNotif" class="btn-sm btn-amber">🔔 Tes Notif HP</button>
             <button type="button" id="enrollBioBtn" class="btn-sm">🔐 Biometrik Perangkat</button>
           </div>
 
@@ -1389,6 +1390,7 @@
       let initialLogsLoaded = false;
       let toastTimer = null;
       let isCloudConnected = false;
+      let lastLocalWriteStamp = "";
 
       function cleanRoomId(v) {
         return String(v || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
@@ -1444,6 +1446,91 @@
         if (!o) return;
         o.textContent = msg;
         o.style.display = msg ? "block" : "none";
+      }
+
+      let notifSeqId = 100;
+
+      function playAlertTone() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(880, ctx.currentTime);
+          osc.frequency.setValueAtTime(1174.66, ctx.currentTime + 0.11);
+          gain.gain.setValueAtTime(0.16, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.36);
+        } catch (_) {}
+      }
+
+      async function requestSystemNotifPermission() {
+        try {
+          const capLN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+          if (capLN && typeof capLN.requestPermissions === "function") {
+            await capLN.requestPermissions();
+            if (typeof capLN.createChannel === "function") {
+              await capLN.createChannel({
+                id: "broilerku_updates",
+                name: "Update Harian Kandang",
+                description: "Notifikasi laporan harian ABK & Pemilik",
+                importance: 4,
+                visibility: 1,
+                sound: "default",
+                vibration: true
+              }).catch(() => {});
+            }
+          }
+        } catch (_) {}
+        try {
+          if ("Notification" in window && Notification.permission === "default") {
+            await Notification.requestPermission();
+          }
+        } catch (_) {}
+      }
+
+      async function triggerSystemNotification(title, body) {
+        playAlertTone();
+        try {
+          if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+        } catch (_) {}
+
+        let sentNative = false;
+        try {
+          const capLN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+          if (capLN && typeof capLN.schedule === "function") {
+            const perm = typeof capLN.checkPermissions === "function" ? await capLN.checkPermissions() : { display: "granted" };
+            if (perm && perm.display !== "granted" && typeof capLN.requestPermissions === "function") {
+              await capLN.requestPermissions();
+            }
+            notifSeqId = (notifSeqId % 900000) + 1;
+            await capLN.schedule({
+              notifications: [{
+                id: notifSeqId,
+                title: title,
+                body: body,
+                channelId: "broilerku_updates",
+                schedule: { at: new Date(Date.now() + 150) },
+                smallIcon: "ic_stat_icon_config_sample",
+                sound: "default"
+              }]
+            });
+            sentNative = true;
+          }
+        } catch (_) {}
+
+        if (!sentNative) {
+          try {
+            if ("Notification" in window && Notification.permission === "granted") {
+              new Notification(title, { body: body, icon: "logo-broilerku.png" });
+            }
+          } catch (_) {}
+        }
       }
 
       function showToast(title, sub) {
@@ -1864,7 +1951,7 @@
                   <td>${x.petugas}</td>
                   <td>
                     <button type="button" class="btn-sm btn-cyan" onclick="window.__editDayLog(${x.day})">Edit</button>
-                    <button type="button" class="btn-sm btn-red" onclick="window.__deleteDayLog(${x.day})">Hapus</button>
+                    ${selectedRole === "owner" ? `<button type="button" class="btn-sm btn-red" onclick="window.__deleteDayLog(${x.day})">Hapus</button>` : ""}
                   </td>
                 </tr>
               `;
@@ -1938,6 +2025,10 @@
 
       window.__deleteDayLog = async function (day) {
         if (!activeRoomId) return;
+        if (selectedRole !== "owner") {
+          showToast("Akses Ditolak", "Hanya Pemilik / Bos yang dapat menghapus data riwayat.");
+          return;
+        }
         if (!confirm(`Hapus catatan Hari ke-${day}?`)) return;
         delete logsMap[day];
         writeLocalRoomState(activeRoomId, activeRoomData, logsMap);
@@ -2008,6 +2099,7 @@
           const note = (tr.querySelector(".r-note")?.value || "").trim();
 
           if (mort > 0 || afkir > 0 || feedIn > 0 || feedUsed > 0 || bw > 0 || note || logsMap[day]) {
+            lastLocalWriteStamp = `${day}_${nowIso}`;
             const rec = { day, date, mort, afkir, feedIn, feedUsed, feed: feedUsed, bw, note, petugas, updatedAt: nowIso };
             logsMap[day] = rec;
             toSync.push(rec);
@@ -2060,8 +2152,15 @@
             }
             if (dayNum) logsMap[dayNum] = d;
             if (initialLogsLoaded) {
-              const usedVal = d.feedUsed != null ? d.feedUsed : (d.feed || 0);
-              showToast(`Update H-${dayNum} (${roomId})`, `Mati+Afkir: ${(d.mort || 0) + (d.afkir || 0)} | Pakai: ${usedVal} sak`);
+              const stamp = `${dayNum}_${d.updatedAt || ""}`;
+              if (stamp !== lastLocalWriteStamp) {
+                const usedVal = d.feedUsed != null ? d.feedUsed : (d.feed || 0);
+                const pengirim = d.petugas || "Petugas";
+                const notifTitle = `Update H-${dayNum} (${activeRoomData?.farmName || roomId})`;
+                const notifBody = `Oleh ${pengirim}: Mati+Afkir ${(d.mort || 0) + (d.afkir || 0)} ekor | Pakai ${usedVal} sak`;
+                showToast(notifTitle, notifBody);
+                triggerSystemNotification(notifTitle, notifBody);
+              }
             }
           });
           initialLogsLoaded = true;
@@ -2343,6 +2442,7 @@
 
         renderProfilePhoto();
         updateCloudDiagnosticUI();
+        requestSystemNotifPermission();
         showOk("");
         switchPane("home");
 
@@ -2539,6 +2639,7 @@
           return;
         }
 
+        lastLocalWriteStamp = `${day}_${nowIso}`;
         const record = { day, date, mort, afkir, feedIn, feedUsed, feed: feedUsed, bw, temp, note, petugas, updatedAt: nowIso };
         logsMap[day] = record;
         writeLocalRoomState(activeRoomId, activeRoomData, logsMap);
@@ -3532,6 +3633,11 @@
         });
 
         document.getElementById("btnForceCloudSync")?.addEventListener("click", forceSyncAllToCloud);
+        document.getElementById("btnTestNotif")?.addEventListener("click", async () => {
+          await requestSystemNotifPermission();
+          showToast("Tes Notifikasi Berhasil", "Notifikasi sistem Android & suara aktif!");
+          triggerSystemNotification("BroilerSync Pro", "Tes notifikasi update harian kandang aktif!");
+        });
 
         document.getElementById("enrollBioBtn")?.addEventListener("click", async () => {
           const savedRawNow = localStorage.getItem("broilerku_secure_session");
