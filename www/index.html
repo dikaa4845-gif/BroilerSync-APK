@@ -664,7 +664,7 @@
   <script>
     (function loadFirebaseCompat() {
       const sources = [
-        "./", // Prioritas 1: SDK Lokal sejajar index.html di www/ (anti gagal DNS / CDN / WebView)
+        "./",
         "https://www.gstatic.com/firebasejs/10.12.2/",
         "https://cdn.jsdelivr.net/npm/firebase@10.12.2/compat/",
         "https://unpkg.com/firebase@10.12.2/compat/"
@@ -687,7 +687,7 @@
 
       function trySource(srcIndex) {
         if (srcIndex >= sources.length) {
-          window.__firebaseLoadError = "SDK Firebase gagal dimuat (lokal ./ & CDN). Periksa file SDK atau koneksi internet.";
+          window.__firebaseLoadError = "SDK Firebase gagal dimuat (lokal ./ & CDN). Periksa file SDK di folder www/ atau koneksi internet.";
           if (typeof window.__onFirebaseSdkStatus === "function") window.__onFirebaseSdkStatus(false);
           return;
         }
@@ -719,7 +719,7 @@
       <div style="min-width:0;">
         <div class="row" style="gap:6px;flex-wrap:nowrap;">
           <span id="hdrFarmTitle" style="font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Kandang Baru</span>
-          <span class="ver-pill">v9.2</span>
+          <span class="ver-pill">v9.3</span>
         </div>
         <div id="hdrRoomMeta" style="font-size:11px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">-</div>
       </div>
@@ -760,7 +760,7 @@
     <!-- ================= LAYAR LOGIN ================= -->
     <section id="loginCard" class="login-shell">
       <div class="hero-banner">
-        <div class="hero-badge">BROILERSYNC PRO V9.2</div>
+        <div class="hero-badge">BROILERSYNC PRO V9.3</div>
         <div>
           <button type="button" id="mascotLogoBtn" class="mascot-btn" title="Logo broilerku">
             <img src="logo-broilerku.png" alt="Logo maskot broilerku" class="mascot-img" />
@@ -806,7 +806,7 @@
           <div class="field-group">
             <label for="ownerPinInput">PIN / KATA SANDI <span class="req-star">*</span></label>
             <div class="pin-row">
-              <input type="password" id="ownerPinInput" placeholder="Minimal 4 angka atau huruf" />
+              <input type="password" id="ownerPinInput" placeholder="Minimal 4 angka atau huruf (6 untuk Email)" />
               <button type="button" id="toggleOwnerPinBtn" class="lihat-btn">Lihat</button>
             </div>
           </div>
@@ -1028,6 +1028,9 @@
             <button type="button" id="btnRapelFromHistory" class="btn-sm btn-amber">📥 Impor / Rapel</button>
             <button type="button" id="btnExportCsv" class="btn-sm btn-cyan">📤 Export CSV</button>
           </div>
+          <div id="abkHistoryGuardNote" style="display:none;font-size:11px;color:#fcd34d;margin-bottom:8px;padding:7px 10px;border-radius:9px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);">
+            🔒 Mode ABK: Anda dapat menambah dan mengedit catatan harian. Penghapusan riwayat hanya dapat dilakukan oleh Pemilik / Bos.
+          </div>
           <div class="table-scroll">
             <table>
               <thead>
@@ -1152,9 +1155,9 @@
           </div>
 
           <div class="row" style="margin-top:8px;">
-            <button type="button" id="btnForceCloudSync" class="btn-sm btn-cyan">☁️ Paksa Sinkron Cloud Sekarang</button>
+            <button type="button" id="btnForceCloudSync" class="btn-sm btn-cyan">☁️ Paksa Sinkron Cloud</button>
             <button type="button" id="btnTestNotif" class="btn-sm btn-amber">🔔 Tes Notif HP</button>
-            <button type="button" id="enrollBioBtn" class="btn-sm">🔐 Biometrik Perangkat</button>
+            <button type="button" id="enrollBioBtn" class="btn-sm">🔐 Biometrik</button>
           </div>
 
           <div class="field-group" style="margin-top:12px;">
@@ -1224,6 +1227,10 @@
           </div>
 
           <div id="ownerAccessConfig">
+            <div class="field-group">
+              <label for="cfgOwnerEmails">EMAIL PEMILIK / BOS TERDAFTAR (BOLEH LEBIH DARI 1 EMAIL, PISAHKAN KOMA)</label>
+              <input type="text" id="cfgOwnerEmails" placeholder="pemilik1@gmail.com, pemilik2@gmail.com" />
+            </div>
             <div class="field-group">
               <label for="cfgAbkEmails">EMAIL ABK TERDAFTAR (AUTO-LINK UID, PISAHKAN KOMA)</label>
               <input type="text" id="cfgAbkEmails" placeholder="abk1@gmail.com, abk2@gmail.com" />
@@ -1390,7 +1397,6 @@
       let initialLogsLoaded = false;
       let toastTimer = null;
       let isCloudConnected = false;
-      let lastLocalWriteStamp = "";
 
       function cleanRoomId(v) {
         return String(v || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
@@ -1448,9 +1454,17 @@
         o.style.display = msg ? "block" : "none";
       }
 
-      let notifSeqId = 100;
+      function showToast(title, sub) {
+        const el = document.getElementById("bsNotifToast");
+        if (!el) return;
+        el.innerHTML = `<div style="font-weight:800;">${title}</div><div style="font-size:12px;margin-top:2px;">${sub}</div>`;
+        el.style.display = "block";
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.style.display = "none"; }, 4200);
+      }
 
-      function playAlertTone() {
+      /* ================= NOTIFIKASI REAL-TIME & SUARA/GETAR HP ================= */
+      function playNotificationBeep() {
         try {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (!AudioCtx) return;
@@ -1459,8 +1473,8 @@
           const gain = ctx.createGain();
           osc.type = "sine";
           osc.frequency.setValueAtTime(880, ctx.currentTime);
-          osc.frequency.setValueAtTime(1174.66, ctx.currentTime + 0.11);
-          gain.gain.setValueAtTime(0.16, ctx.currentTime);
+          osc.frequency.setValueAtTime(1174.66, ctx.currentTime + 0.12);
+          gain.gain.setValueAtTime(0.18, ctx.currentTime);
           gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
           osc.connect(gain);
           gain.connect(ctx.destination);
@@ -1469,22 +1483,11 @@
         } catch (_) {}
       }
 
-      async function requestSystemNotifPermission() {
+      async function requestAppNotificationPermission() {
         try {
-          const capLN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
-          if (capLN && typeof capLN.requestPermissions === "function") {
-            await capLN.requestPermissions();
-            if (typeof capLN.createChannel === "function") {
-              await capLN.createChannel({
-                id: "broilerku_updates",
-                name: "Update Harian Kandang",
-                description: "Notifikasi laporan harian ABK & Pemilik",
-                importance: 4,
-                visibility: 1,
-                sound: "default",
-                vibration: true
-              }).catch(() => {});
-            }
+          const localNotif = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+          if (localNotif && typeof localNotif.requestPermissions === "function") {
+            await localNotif.requestPermissions();
           }
         } catch (_) {}
         try {
@@ -1495,51 +1498,36 @@
       }
 
       async function triggerSystemNotification(title, body) {
-        playAlertTone();
+        playNotificationBeep();
         try {
-          if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+          if (navigator.vibrate) navigator.vibrate([180, 90, 180]);
         } catch (_) {}
 
-        let sentNative = false;
         try {
-          const capLN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
-          if (capLN && typeof capLN.schedule === "function") {
-            const perm = typeof capLN.checkPermissions === "function" ? await capLN.checkPermissions() : { display: "granted" };
-            if (perm && perm.display !== "granted" && typeof capLN.requestPermissions === "function") {
-              await capLN.requestPermissions();
-            }
-            notifSeqId = (notifSeqId % 900000) + 1;
-            await capLN.schedule({
+          const localNotif = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+          if (localNotif && typeof localNotif.schedule === "function") {
+            await localNotif.schedule({
               notifications: [{
-                id: notifSeqId,
-                title: title,
-                body: body,
-                channelId: "broilerku_updates",
-                schedule: { at: new Date(Date.now() + 150) },
-                smallIcon: "ic_stat_icon_config_sample",
-                sound: "default"
+                id: Math.floor(Date.now() % 2000000000),
+                title,
+                body,
+                schedule: { at: new Date(Date.now() + 150) }
               }]
             });
-            sentNative = true;
+            return;
           }
         } catch (_) {}
 
-        if (!sentNative) {
-          try {
-            if ("Notification" in window && Notification.permission === "granted") {
-              new Notification(title, { body: body, icon: "logo-broilerku.png" });
+        try {
+          if ("Notification" in window) {
+            if (Notification.permission === "default") {
+              await Notification.requestPermission();
             }
-          } catch (_) {}
-        }
-      }
-
-      function showToast(title, sub) {
-        const el = document.getElementById("bsNotifToast");
-        if (!el) return;
-        el.innerHTML = `<div style="font-weight:800;">${title}</div><div style="font-size:12px;margin-top:2px;">${sub}</div>`;
-        el.style.display = "block";
-        if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => { el.style.display = "none"; }, 4200);
+            if (Notification.permission === "granted") {
+              new Notification(title, { body, icon: "logo-broilerku.png" });
+            }
+          }
+        } catch (_) {}
       }
 
       function updateCloudDiagnosticUI() {
@@ -1559,16 +1547,17 @@
 
         if (diag) {
           const uid = auth && auth.currentUser ? auth.currentUser.uid : "Belum login Cloud";
+          const notifPerm = ("Notification" in window) ? Notification.permission : "native/webview";
           if (isCloudConnected) {
             diag.innerHTML =
               `<strong style="color:#34d399;">✅ Sistem 1 (Penyimpanan HP): Aktif</strong><br>` +
               `<strong style="color:#34d399;">✅ Sistem 2 (Firebase Cloud): Terhubung Real-Time</strong><br>` +
-              `<span style="color:#94a3b8;">UID Sesi: ${uid} • Sumber SDK: ${window.__firebaseSdkOrigin || "CDN"}</span>`;
+              `<span style="color:#94a3b8;">UID: ${uid} • SDK: ${window.__firebaseSdkOrigin || "CDN"} • Notif: ${notifPerm}</span>`;
           } else {
             diag.innerHTML =
               `<strong style="color:#34d399;">✅ Sistem 1 (Penyimpanan HP): Aktif &amp; Aman</strong><br>` +
               `<strong style="color:#fbbf24;">⚠️ Sistem 2 (Firebase Cloud): Belum Sinkron</strong><br>` +
-              `<span style="color:#fca5a5;">Info: ${lastCloudReason}</span>`;
+              `<span style="color:#fca5a5;">Info: ${lastCloudReason} • SDK: ${window.__firebaseSdkOrigin || "Memuat..."}</span>`;
           }
         }
       }
@@ -1929,12 +1918,19 @@
             `).join("")
           : `<div style="font-size:12px;color:#94a3b8;padding:6px 0;">Belum ada catatan harian.</div>`;
 
+        const canDeleteHistory = selectedRole === "owner";
+        const guardNote = document.getElementById("abkHistoryGuardNote");
+        if (guardNote) guardNote.style.display = canDeleteHistory ? "none" : "block";
+
         const histBody = document.getElementById("fullHistoryRows");
         histBody.innerHTML = computedRows.length
           ? computedRows.map((x) => {
               const fcrCls = x.fcr <= x.stdFcr ? "sc-good" : "sc-warn";
               const ipInt = Math.round(x.ip);
               const ipCls = ipInt >= 350 ? "sc-good" : (ipInt >= 300 ? "sc-warn" : "sc-bad");
+              const delBtnHtml = canDeleteHistory
+                ? `<button type="button" class="btn-sm btn-red" onclick="window.__deleteDayLog(${x.day})">Hapus</button>`
+                : "";
               return `
                 <tr>
                   <td><strong>H-${x.day}</strong></td>
@@ -1951,7 +1947,7 @@
                   <td>${x.petugas}</td>
                   <td>
                     <button type="button" class="btn-sm btn-cyan" onclick="window.__editDayLog(${x.day})">Edit</button>
-                    ${selectedRole === "owner" ? `<button type="button" class="btn-sm btn-red" onclick="window.__deleteDayLog(${x.day})">Hapus</button>` : ""}
+                    ${delBtnHtml}
                   </td>
                 </tr>
               `;
@@ -2026,7 +2022,7 @@
       window.__deleteDayLog = async function (day) {
         if (!activeRoomId) return;
         if (selectedRole !== "owner") {
-          showToast("Akses Ditolak", "Hanya Pemilik / Bos yang dapat menghapus data riwayat.");
+          alert("Akses Ditolak: Hanya Pemilik / Bos yang dapat menghapus data riwayat.");
           return;
         }
         if (!confirm(`Hapus catatan Hari ke-${day}?`)) return;
@@ -2099,7 +2095,6 @@
           const note = (tr.querySelector(".r-note")?.value || "").trim();
 
           if (mort > 0 || afkir > 0 || feedIn > 0 || feedUsed > 0 || bw > 0 || note || logsMap[day]) {
-            lastLocalWriteStamp = `${day}_${nowIso}`;
             const rec = { day, date, mort, afkir, feedIn, feedUsed, feed: feedUsed, bw, note, petugas, updatedAt: nowIso };
             logsMap[day] = rec;
             toSync.push(rec);
@@ -2151,16 +2146,13 @@
               return;
             }
             if (dayNum) logsMap[dayNum] = d;
-            if (initialLogsLoaded) {
-              const stamp = `${dayNum}_${d.updatedAt || ""}`;
-              if (stamp !== lastLocalWriteStamp) {
-                const usedVal = d.feedUsed != null ? d.feedUsed : (d.feed || 0);
-                const pengirim = d.petugas || "Petugas";
-                const notifTitle = `Update H-${dayNum} (${activeRoomData?.farmName || roomId})`;
-                const notifBody = `Oleh ${pengirim}: Mati+Afkir ${(d.mort || 0) + (d.afkir || 0)} ekor | Pakai ${usedVal} sak`;
-                showToast(notifTitle, notifBody);
-                triggerSystemNotification(notifTitle, notifBody);
-              }
+            if (initialLogsLoaded && !chg.doc.metadata.hasPendingWrites) {
+              const usedVal = d.feedUsed != null ? d.feedUsed : (d.feed || 0);
+              const petugasTxt = d.petugas ? ` • Oleh: ${d.petugas}` : "";
+              const notifTitle = `Update H-${dayNum} (${activeRoomData?.farmName || roomId})`;
+              const notifBody = `Mati+Afkir: ${(d.mort || 0) + (d.afkir || 0)} | Pakai: ${usedVal} sak${notifBodyExtra(d)}${petugasTxt}`;
+              showToast(notifTitle, notifBody);
+              triggerSystemNotification(notifTitle, notifBody);
             }
           });
           initialLogsLoaded = true;
@@ -2173,6 +2165,11 @@
           lastCloudReason = "Listener Firestore ditolak/terputus: " + (err && err.message ? err.message : String(err));
           updateCloudDiagnosticUI();
         });
+      }
+
+      function notifBodyExtra(d) {
+        const bw = Number(d && d.bw) || 0;
+        return bw > 0 ? ` | Bobot: ${bw}g` : "";
       }
 
       /* ================= AUTHENTICATION ================= */
@@ -2334,12 +2331,25 @@
           showToast("Menyinkronkan...", "Mengirim data HP ke Firebase Cloud...");
           const saved = JSON.parse(localStorage.getItem("broilerku_secure_session") || "{}");
           const user = await authenticateUser(saved.petugas || "Pemilik / Bos", saved.secret || "1234");
+          const userEmail = normalizeEmail(user.email || (saved.petugas && saved.petugas.indexOf("@") !== -1 ? saved.petugas : ""));
           const nowIso = new Date().toISOString();
 
           const roomRef = db.collection("kandang_rooms").doc(activeRoomId);
+          const ownerUids = selectedRole === "owner"
+            ? uniqueList([...(activeRoomData.ownerUids || []), user.uid])
+            : uniqueList(activeRoomData.ownerUids || []);
+          const ownerEmails = (selectedRole === "owner" && userEmail)
+            ? uniqueList([...(activeRoomData.ownerEmails || []), userEmail])
+            : uniqueList(activeRoomData.ownerEmails || []);
+          const abkUids = selectedRole === "abk"
+            ? uniqueList([...(activeRoomData.abkUids || []), user.uid])
+            : uniqueList(activeRoomData.abkUids || []);
+
           await roomRef.set(Object.assign({}, activeRoomData, {
             roomId: activeRoomId,
-            ownerUids: uniqueList([...(activeRoomData.ownerUids || []), user.uid]),
+            ownerUids,
+            ownerEmails,
+            abkUids,
             updatedAt: nowIso
           }), { merge: true });
 
@@ -2365,7 +2375,12 @@
           isCloudConnected = false;
           lastCloudReason = (err && err.code ? `[${err.code}] ` : "") + (err && err.message ? err.message : String(err));
           updateCloudDiagnosticUI();
-          alert("Gagal sinkron ke Cloud:\n" + lastCloudReason + "\n\nPastikan di Firebase Console:\n1. Authentication -> Anonymous & Email/Password = Enabled\n2. Firestore Database -> Rules mengizinkan akses.");
+          alert("Gagal sinkron ke Cloud:
+" + lastCloudReason + "
+
+Pastikan di Firebase Console:
+1. Authentication -> Anonymous & Email/Password = Enabled
+2. Firestore Database -> Rules mengizinkan akses.");
         }
       }
 
@@ -2438,11 +2453,12 @@
         document.getElementById("cfgInitBw").value = activeRoomData.initWeight || 36;
         document.getElementById("cfgBagKg").value = activeRoomData.bagKg || 50;
         document.getElementById("cfgStrain").value = activeRoomData.strain || "Cobb 500";
+        document.getElementById("cfgOwnerEmails").value = (activeRoomData.ownerEmails || []).join(", ");
         document.getElementById("cfgAbkEmails").value = (activeRoomData.abkEmails || []).join(", ");
 
         renderProfilePhoto();
         updateCloudDiagnosticUI();
-        requestSystemNotifPermission();
+        requestAppNotificationPermission().catch(() => {});
         showOk("");
         switchPane("home");
 
@@ -2520,10 +2536,10 @@
             const abkUids = uniqueList(existing.abkUids);
             const abkEmails = uniqueList((existing.abkEmails || []).map(normalizeEmail));
 
-            const isRegisteredOwner =
-              ownerUids.includes(uid) ||
-              (userEmail && ownerEmails.includes(userEmail)) ||
-              (!ownerUids.length && !ownerEmails.length && existing.ownerPinHash === ownerHash);
+            const isEmailOwner = Boolean(userEmail && ownerEmails.includes(userEmail));
+            const isUidOwner = ownerUids.includes(uid);
+            const isPinOwner = !existing.ownerPinHash || existing.ownerPinHash === ownerHash;
+            const isRegisteredOwner = isUidOwner || isEmailOwner || isPinOwner;
 
             const isRegisteredAbk =
               abkUids.includes(uid) ||
@@ -2531,11 +2547,8 @@
               (existing.abkPinHash ? existing.abkPinHash === ownerHash : existing.ownerPinHash === ownerHash);
 
             if (requestedRole === "owner") {
-              const isEmailOwner = Boolean(userEmail && ownerEmails.includes(userEmail));
-              const isUidOwner = ownerUids.includes(uid);
-              const pinOk = !existing.ownerPinHash || existing.ownerPinHash === ownerHash;
-              if (!isRegisteredOwner || (!pinOk && !isEmailOwner && !isUidOwner)) {
-                return showErr("PIN / Password Pemilik tidak cocok dengan kandang ini.");
+              if (!isRegisteredOwner) {
+                return showErr("PIN / Email Pemilik tidak cocok dengan kandang ini.");
               }
               const nextOwnerUids = uniqueList([...ownerUids, uid]);
               const nextOwnerEmails = userEmail ? uniqueList([...ownerEmails, userEmail]) : ownerEmails;
@@ -2543,7 +2556,7 @@
                 roomId,
                 ownerUids: nextOwnerUids,
                 ownerEmails: nextOwnerEmails,
-                ownerPinHash: ownerHash,
+                ownerPinHash: existing.ownerPinHash || ownerHash,
                 abkPinHash: abkPin ? abkHash : (existing.abkPinHash || ownerHash),
                 petugasName: petugas,
                 updatedAt: nowIso
@@ -2639,7 +2652,6 @@
           return;
         }
 
-        lastLocalWriteStamp = `${day}_${nowIso}`;
         const record = { day, date, mort, afkir, feedIn, feedUsed, feed: feedUsed, bw, temp, note, petugas, updatedAt: nowIso };
         logsMap[day] = record;
         writeLocalRoomState(activeRoomId, activeRoomData, logsMap);
@@ -2680,10 +2692,11 @@
         const initWeight = Number(document.getElementById("cfgInitBw").value) || 36;
         const bagKg = Number(document.getElementById("cfgBagKg").value) || 50;
         const strain = document.getElementById("cfgStrain").value || "Cobb 500";
+        const ownerEmails = parseEmailCsv(document.getElementById("cfgOwnerEmails").value);
         const abkEmails = parseEmailCsv(document.getElementById("cfgAbkEmails").value);
         const nowIso = new Date().toISOString();
 
-        activeRoomData = Object.assign({}, activeRoomData, { farmName, chickIn, initPop, initWeight, bagKg, strain, abkEmails, updatedAt: nowIso });
+        activeRoomData = Object.assign({}, activeRoomData, { farmName, chickIn, initPop, initWeight, bagKg, strain, ownerEmails, abkEmails, updatedAt: nowIso });
         writeLocalRoomState(activeRoomId, activeRoomData, logsMap);
         renderAllDashboard();
 
@@ -2691,7 +2704,7 @@
         if (isCloudReadyForRoom() && selectedRole === "owner") {
           try {
             await db.collection("kandang_rooms").doc(activeRoomId).set({
-              roomId: activeRoomId, farmName, chickIn, initPop, initWeight, bagKg, strain, abkEmails, updatedAt: nowIso
+              roomId: activeRoomId, farmName, chickIn, initPop, initWeight, bagKg, strain, ownerEmails, abkEmails, updatedAt: nowIso
             }, { merge: true });
             await syncUserRooms(auth.currentUser.uid, activeRoomId, farmName, selectedRole);
             syncedCloud = true;
@@ -2700,8 +2713,8 @@
 
         st.style.color = "#34d399";
         st.textContent = syncedCloud
-          ? "Pengaturan kandang & API Key tersimpan di HP & Cloud."
-          : "Pengaturan kandang & API Key tersimpan di HP.";
+          ? "Pengaturan kandang & akses tersimpan di HP & Cloud."
+          : "Pengaturan kandang & akses tersimpan di HP.";
       }
 
       /* ================= EXPORT & IMPORT JSON / CSV ================= */
@@ -3634,9 +3647,10 @@
 
         document.getElementById("btnForceCloudSync")?.addEventListener("click", forceSyncAllToCloud);
         document.getElementById("btnTestNotif")?.addEventListener("click", async () => {
-          await requestSystemNotifPermission();
-          showToast("Tes Notifikasi Berhasil", "Notifikasi sistem Android & suara aktif!");
-          triggerSystemNotification("BroilerSync Pro", "Tes notifikasi update harian kandang aktif!");
+          await requestAppNotificationPermission();
+          showToast("Tes Notifikasi Aktif", "Notifikasi real-time siap berbunyi saat ada input dari HP lain.");
+          await triggerSystemNotification("BroilerSync Pro", "Tes notifikasi update harian kandang aktif!");
+          updateCloudDiagnosticUI();
         });
 
         document.getElementById("enrollBioBtn")?.addEventListener("click", async () => {
