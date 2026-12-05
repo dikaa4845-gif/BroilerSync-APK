@@ -840,7 +840,7 @@
               📂 Pulihkan Backup
             </label>
           </div>
-          <input type="file" id="loginRestoreBackupInput" accept=".json,.csv" style="display:none;" />
+          <input type="file" id="loginRestoreBackupInput" accept=".json,.csv,application/json,text/csv,text/plain,*/*" style="display:none;" />
 
           <div id="loginErrorBox" class="error-box"></div>
           <div id="loginOkBox" class="ok-box"></div>
@@ -952,7 +952,10 @@
         <div class="card">
           <div class="row" style="justify-content:space-between;margin-bottom:12px;">
             <h2 style="margin:0;font-size:16px;">Input Laporan Harian Kandang</h2>
-            <button type="button" id="btnOpenRapelFromInput" class="btn-sm btn-amber">📥 Rapel Banyak Hari</button>
+            <div class="row" style="gap:6px;">
+              <label for="scanPhotoInput" class="btn-sm btn-cyan" style="cursor:pointer;">📸 Scan Foto</label>
+              <button type="button" id="btnOpenRapelFromInput" class="btn-sm btn-amber">📥 Rapel</button>
+            </div>
           </div>
 
           <div class="grid-2">
@@ -1157,8 +1160,9 @@
         <div class="card">
           <h2 style="margin:0 0 10px;font-size:15px;">📥 Impor Data Lama / Rapel Harian</h2>
           <div class="grid-2" style="margin-bottom:8px;">
+            <label for="scanPhotoInput" class="btn-sm btn-cyan" style="text-align:center;cursor:pointer;">📸 Scan Foto Catatan</label>
             <label for="importJsonCsvInput" class="btn-sm btn-amber" style="text-align:center;cursor:pointer;">📂 Impor JSON / CSV</label>
-            <input type="file" id="importJsonCsvInput" accept=".json,.csv" style="display:none;" />
+            <input type="file" id="importJsonCsvInput" accept=".json,.csv,application/json,text/csv,text/plain,*/*" style="display:none;" />
             <button type="button" id="btnOpenRapelFromAtur" class="btn-sm" style="background:#10b981;border-color:#10b981;color:#052e16;">📋 Tabel Rapel</button>
           </div>
           <button type="button" id="btnDownloadBackup" class="btn-sm" style="width:100%;">💾 Download Backup JSON</button>
@@ -1195,6 +1199,15 @@
           </div>
 
           <div class="field-group">
+            <label for="cfgGeminiApiKey">API KEY GEMINI AI (UNTUK SCAN FOTO CATATAN TULISAN TANGAN)</label>
+            <div class="pin-row">
+              <input type="password" id="cfgGeminiApiKey" placeholder="Tempel AIzaSy... (tersimpan lokal di HP)" />
+              <button type="button" id="toggleGeminiKeyBtn" class="lihat-btn">Lihat</button>
+            </div>
+            <div style="font-size:10.5px;color:#94a3b8;margin-top:4px;">Gratis dari Google AI Studio. Otomatis membaca tabel recording kandang &amp; mengisi kolom aplikasi tanpa mengubah struktur tabel.</div>
+          </div>
+
+          <div class="field-group">
             <label for="cfgStrain">STRAIN STANDAR</label>
             <select id="cfgStrain">
               <option value="Cobb 500">Cobb 500</option>
@@ -1215,6 +1228,43 @@
       </section>
     </div>
   </main>
+
+  <!-- INPUT FILE SCAN FOTO CATATAN -->
+  <input type="file" id="scanPhotoInput" accept="image/*" style="display:none;" />
+
+  <!-- MODAL PRATINJAU HASIL SCAN FOTO CATATAN -->
+  <div id="scanPreviewModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+        <strong style="font-size:15px;">📸 Hasil Pembacaan Foto Catatan</strong>
+        <button type="button" id="closeScanModalBtn" class="btn-sm">Tutup</button>
+      </div>
+      <div id="scanStatusBanner" style="font-size:12px;color:#cbd5e1;margin-bottom:10px;padding:9px 11px;border-radius:10px;background:#0b1222;border:1px solid #1e293b;">
+        Memproses foto catatan...
+      </div>
+      <div id="scanMetaBar" style="display:none;font-size:11.5px;color:#6ee7b7;margin-bottom:8px;padding:7px 10px;border-radius:9px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);"></div>
+      <div class="table-scroll" style="max-height:50vh;">
+        <table>
+          <thead>
+            <tr>
+              <th>Umur</th>
+              <th>Tanggal</th>
+              <th>Mati / DPLS</th>
+              <th>Afkir</th>
+              <th>Kirim (Sak)</th>
+              <th>Pakai FI (Sak)</th>
+              <th>Bobot (g)</th>
+            </tr>
+          </thead>
+          <tbody id="scanPreviewTableBody"></tbody>
+        </table>
+      </div>
+      <div class="grid-2" style="margin-top:12px;">
+        <button type="button" id="applyScanToFormBtn" class="btn-sm btn-cyan" style="padding:11px;">📝 Isi ke Form / Rapel</button>
+        <button type="button" id="saveScanDirectBtn" class="btn-main-green" style="margin-top:0;padding:11px;">☁️ Simpan ke HP &amp; Cloud</button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL RAPEL BANYAK HARI -->
   <div id="rapelModal" class="modal-backdrop">
@@ -2564,18 +2614,64 @@
       function parseNumLoose(v) {
         if (typeof v === "number") return Number.isFinite(v) ? v : 0;
         if (typeof v === "string") {
-          const cleaned = v.trim().replace(/,/g, ".");
-          const n = Number(cleaned);
+          let s = v.trim();
+          if (!s) return 0;
+          // Handle Indonesian thousand separator vs decimal comma (e.g., "12.500" vs "12,5")
+          if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+          else s = s.replace(/,/g, ".");
+          const n = Number(s);
           return Number.isFinite(n) ? n : 0;
         }
         return 0;
       }
 
+      function readFileTextCompat(file) {
+        if (file && typeof file.text === "function") {
+          return file.text().catch(() => readViaFileReader(file));
+        }
+        return readViaFileReader(file);
+      }
+
+      function readViaFileReader(file) {
+        return new Promise((resolve, reject) => {
+          try {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result || ""));
+            reader.onerror = () => reject(new Error("Android WebView gagal membaca isi file."));
+            reader.readAsText(file, "UTF-8");
+          } catch (e) {
+            reject(e);
+          }
+        });
+      }
+
+      function sanitizeJsonText(rawText) {
+        let s = String(rawText || "");
+        // Strip UTF-8 BOM and invisible control chars
+        s = s.replace(/^\uFEFF/, "").trim();
+        // Remove trailing commas before } or ]
+        s = s.replace(/,\s*([}\]])/g, "$1");
+        // Extract JSON block if wrapped in markdown or text
+        const firstBrace = s.indexOf("{");
+        const firstBracket = s.indexOf("[");
+        let startIdx = -1;
+        if (firstBrace !== -1 && firstBracket !== -1) startIdx = Math.min(firstBrace, firstBracket);
+        else startIdx = Math.max(firstBrace, firstBracket);
+        if (startIdx > 0) s = s.slice(startIdx);
+        const lastBrace = s.lastIndexOf("}");
+        const lastBracket = s.lastIndexOf("]");
+        const endIdx = Math.max(lastBrace, lastBracket);
+        if (endIdx !== -1 && endIdx < s.length - 1) s = s.slice(0, endIdx + 1);
+        return s;
+      }
+
       function normalizeImportItem(rawKey, rawVal) {
-        if (!rawVal || typeof rawVal !== "object") return null;
+        if (!rawVal || typeof rawVal !== "object" || Array.isArray(rawVal)) return null;
         const dayRaw =
           rawVal.day != null ? rawVal.day :
           rawVal.hari != null ? rawVal.hari :
+          rawVal.hariKe != null ? rawVal.hariKe :
+          rawVal.hari_ke != null ? rawVal.hari_ke :
           rawVal.umur != null ? rawVal.umur :
           rawVal.age != null ? rawVal.age :
           rawVal.h != null ? rawVal.h :
@@ -2583,11 +2679,23 @@
         const d = Math.floor(parseNumLoose(dayRaw));
         if (!(d >= 1 && d <= 120)) return null;
 
-        const mort = parseNumLoose(rawVal.mort != null ? rawVal.mort : (rawVal.mati != null ? rawVal.mati : (rawVal.dead != null ? rawVal.dead : (rawVal.kematian || 0))));
-        const afkir = parseNumLoose(rawVal.afkir != null ? rawVal.afkir : (rawVal.cull || 0));
-        const feedIn = parseNumLoose(rawVal.feedIn != null ? rawVal.feedIn : (rawVal.pakanMasuk != null ? rawVal.pakanMasuk : (rawVal.masuk != null ? rawVal.masuk : (rawVal.do || 0))));
-        const feedUsed = parseNumLoose(rawVal.feedUsed != null ? rawVal.feedUsed : (rawVal.feed != null ? rawVal.feed : (rawVal.pakanPakai != null ? rawVal.pakanPakai : (rawVal.pakai != null ? rawVal.pakai : (rawVal.pakan || 0)))));
-        const bw = parseNumLoose(rawVal.bw != null ? rawVal.bw : (rawVal.bobot != null ? rawVal.bobot : (rawVal.weight != null ? rawVal.weight : (rawVal.avgBw != null ? rawVal.avgBw : (rawVal.bb || 0)))));
+        // Verify this object actually looks like a daily log record (has at least one log metric or valid day key)
+        const hasMetricKey = [
+          "mort", "mati", "dead", "kematian", "mortality",
+          "afkir", "cull", "afkir_ekor",
+          "feedIn", "feed_in", "pakanMasuk", "pakan_masuk", "masuk", "do",
+          "feedUsed", "feed_used", "feed", "pakanPakai", "pakan_pakai", "pakai", "pakan", "konsumsi",
+          "bw", "bobot", "weight", "avgBw", "avg_bw", "bb", "berat",
+          "date", "tanggal", "tgl", "note", "keterangan", "ket", "catatan"
+        ].some((k) => Object.prototype.hasOwnProperty.call(rawVal, k));
+
+        if (!hasMetricKey && typeof rawKey !== "string") return null;
+
+        const mort = parseNumLoose(rawVal.mort != null ? rawVal.mort : (rawVal.mati != null ? rawVal.mati : (rawVal.dead != null ? rawVal.dead : (rawVal.kematian != null ? rawVal.kematian : (rawVal.mortality || 0)))));
+        const afkir = parseNumLoose(rawVal.afkir != null ? rawVal.afkir : (rawVal.cull != null ? rawVal.cull : (rawVal.afkir_ekor || 0)));
+        const feedIn = parseNumLoose(rawVal.feedIn != null ? rawVal.feedIn : (rawVal.feed_in != null ? rawVal.feed_in : (rawVal.pakanMasuk != null ? rawVal.pakanMasuk : (rawVal.pakan_masuk != null ? rawVal.pakan_masuk : (rawVal.masuk != null ? rawVal.masuk : (rawVal.do || 0))))));
+        const feedUsed = parseNumLoose(rawVal.feedUsed != null ? rawVal.feedUsed : (rawVal.feed_used != null ? rawVal.feed_used : (rawVal.feed != null ? rawVal.feed : (rawVal.pakanPakai != null ? rawVal.pakanPakai : (rawVal.pakan_pakai != null ? rawVal.pakan_pakai : (rawVal.pakai != null ? rawVal.pakai : (rawVal.pakan != null ? rawVal.pakan : (rawVal.konsumsi || 0))))))));
+        const bw = parseNumLoose(rawVal.bw != null ? rawVal.bw : (rawVal.bobot != null ? rawVal.bobot : (rawVal.weight != null ? rawVal.weight : (rawVal.avgBw != null ? rawVal.avgBw : (rawVal.avg_bw != null ? rawVal.avg_bw : (rawVal.bb != null ? rawVal.bb : (rawVal.berat || 0)))))));
         const date = String(rawVal.date || rawVal.tanggal || rawVal.tgl || addDaysStr(activeRoomData && activeRoomData.chickIn, d - 1) || "").trim();
         const temp = String(rawVal.temp || rawVal.suhu || "").trim();
         const note = String(rawVal.note || rawVal.keterangan || rawVal.ket || rawVal.catatan || "").trim();
@@ -2608,50 +2716,74 @@
         };
       }
 
-      function extractImportEntries(parsed) {
-        if (!parsed || typeof parsed !== "object") return [];
-        if (Array.isArray(parsed)) {
-          return parsed.map((item, idx) => [String(idx + 1), item]);
+      function extractImportEntriesRecursive(node, depth, outPairs) {
+        if (!node || typeof node !== "object" || depth > 5) return;
+        if (Array.isArray(node)) {
+          node.forEach((item, idx) => {
+            if (item && typeof item === "object" && !Array.isArray(item)) {
+              outPairs.push([String(idx + 1), item]);
+            }
+          });
+          return;
         }
-        const candidates = [
-          parsed.logs,
-          parsed.data,
-          parsed.dailyLogs,
-          parsed.records,
-          parsed.items,
-          parsed.harian
-        ];
-        for (let i = 0; i < candidates.length; i++) {
-          const cand = candidates[i];
-          if (Array.isArray(cand)) return cand.map((item, idx) => [String(idx + 1), item]);
-          if (cand && typeof cand === "object") return Object.entries(cand);
+        Object.entries(node).forEach(([k, v]) => {
+          if (!v || typeof v !== "object") return;
+          const norm = normalizeImportItem(k, v);
+          if (norm) {
+            outPairs.push([k, v]);
+          } else {
+            extractImportEntriesRecursive(v, depth + 1, outPairs);
+          }
+        });
+      }
+
+      function findRoomMetaRecursive(node, depth) {
+        if (!node || typeof node !== "object" || Array.isArray(node) || depth > 4) return null;
+        if (node.chickIn || node.initPop || node.farmName || node.initWeight || node.bagKg) return node;
+        for (const k of ["room", "config", "settings", "kandang", "meta", "roomData"]) {
+          if (node[k] && typeof node[k] === "object" && !Array.isArray(node[k])) return node[k];
         }
-        return Object.entries(parsed);
+        return null;
       }
 
       async function handleImportFile(file, autoOpenDashboard) {
         if (!file) return;
-        const text = await file.text();
         try {
+          const rawText = await readFileTextCompat(file);
+          if (!rawText || !rawText.trim()) {
+            alert("File kosong atau tidak dapat diakses oleh browser/APK.");
+            return;
+          }
+
           const nowIso = new Date().toISOString();
-          const itemsToSave = [];
+          const itemsByDay = {};
           let importedRoomId = "";
           let importedRoomMeta = null;
+          const cleanText = sanitizeJsonText(rawText);
+          const looksJson = file.name.toLowerCase().endsWith(".json") || cleanText.startsWith("{") || cleanText.startsWith("[");
 
-          if (file.name.toLowerCase().endsWith(".json") || text.trim().startsWith("{") || text.trim().startsWith("[")) {
-            const parsed = JSON.parse(text);
-            importedRoomId = cleanRoomId(parsed.roomId || (parsed.room && (parsed.room.roomId || parsed.room.farmName)) || "");
-            importedRoomMeta = parsed.room || parsed.config || parsed.settings || null;
+          if (looksJson) {
+            const parsed = JSON.parse(cleanText);
+            if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+              importedRoomId = cleanRoomId(
+                parsed.roomId || parsed.idKandang || parsed.kandangId ||
+                (parsed.room && (parsed.room.roomId || parsed.room.farmName)) || ""
+              );
+              importedRoomMeta = findRoomMetaRecursive(parsed, 0);
+            }
 
-            const entries = extractImportEntries(parsed);
-            entries.forEach(([k, v]) => {
+            const pairs = [];
+            extractImportEntriesRecursive(parsed, 0, pairs);
+            pairs.forEach(([k, v]) => {
               const norm = normalizeImportItem(k, v);
-              if (norm) itemsToSave.push(norm);
+              if (norm) itemsByDay[norm.day] = norm;
             });
           } else {
-            const lines = text.split(/\r?\n/).slice(1);
+            const sep = rawText.indexOf(";") !== -1 && rawText.indexOf(",") === -1 ? ";" : ",";
+            const lines = rawText.split(/\r?\n/).slice(1);
             lines.forEach((line) => {
-              const cols = line.split(",");
+              if (!line.trim()) return;
+              const cols = line.split(sep);
               const d = Math.floor(parseNumLoose(cols[0]));
               if (d >= 1 && d <= 120) {
                 const mort = parseNumLoose(cols[2]);
@@ -2659,7 +2791,7 @@
                 const feedIn = parseNumLoose(cols[5]);
                 const feedUsed = parseNumLoose(cols[6]);
                 const bw = parseNumLoose(cols[8]);
-                itemsToSave.push({
+                itemsByDay[d] = {
                   day: d,
                   date: (cols[1] || "").trim(),
                   mort,
@@ -2669,13 +2801,14 @@
                   feed: feedUsed,
                   bw,
                   petugas: String(cols[11] || document.getElementById("profNameText")?.textContent || "Import CSV").replace(/^"|"$/g, "").trim()
-                });
+                };
               }
             });
           }
 
+          const itemsToSave = Object.values(itemsByDay).sort((a, b) => a.day - b.day);
           if (itemsToSave.length === 0) {
-            alert("File tidak berisi data harian yang valid (hari 1–120).");
+            alert("File JSON/CSV terbaca, tetapi tidak ditemukan baris data harian (hari 1–120).\n\nPastikan file adalah hasil Backup JSON dari BroilerSync/BroilerKu.");
             return;
           }
 
@@ -2758,13 +2891,359 @@
               : `${itemsToSave.length} hari dimuat & tersimpan aman di HP.`
           );
         } catch (err) {
-          alert("File JSON/CSV tidak terbaca: " + ((err && err.message) || "Periksa format file."));
+          alert("Gagal memproses file (" + (file.name || "JSON") + "):\n" + ((err && err.message) || "Format file tidak valid."));
         } finally {
           const inp1 = document.getElementById("importJsonCsvInput");
           const inp2 = document.getElementById("loginRestoreBackupInput");
           if (inp1) inp1.value = "";
           if (inp2) inp2.value = "";
         }
+      }
+
+      /* ================= SCAN FOTO CATATAN KANDANG (AI VISION + OFFLINE OCR) ================= */
+      let scannedPhotoRows = [];
+      let scannedPhotoMeta = null;
+
+      function getSavedGeminiApiKey() {
+        return String(localStorage.getItem("broilerku_gemini_api_key") || "").trim();
+      }
+
+      function compressImageForOcr(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error("Gagal membaca file foto."));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error("Format gambar tidak didukung."));
+            img.onload = () => {
+              const maxSide = 1600;
+              let w = img.width;
+              let h = img.height;
+              if (w > maxSide || h > maxSide) {
+                if (w >= h) { h = Math.round((h * maxSide) / w); w = maxSide; }
+                else { w = Math.round((w * maxSide) / h); h = maxSide; }
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, w, h);
+              const dataUrl = canvas.toDataURL("image/jpeg", 0.88);
+              resolve({
+                dataUrl,
+                base64: dataUrl.split(",")[1] || "",
+                mimeType: "image/jpeg"
+              });
+            };
+            img.src = String(reader.result || "");
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function normalizeIndonesianDayDate(rawDateStr, dayNum) {
+        const s = String(rawDateStr || "").trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+        const monthMap = {
+          jan: "01", feb: "02", mar: "03", apr: "04", mei: "05", may: "05",
+          jun: "06", jul: "07", agu: "08", aug: "08", sep: "09", okt: "10", oct: "10",
+          nov: "11", des: "12", dec: "12"
+        };
+        const m = s.match(/(\d{1,2})[\s\-\/]+([a-zA-Z]{3,9})(?:[\s\-\/]+(\d{2,4}))?/);
+        if (m) {
+          const dd = String(m[1]).padStart(2, "0");
+          const monKey = m[2].slice(0, 3).toLowerCase();
+          const mm = monthMap[monKey];
+          if (mm) {
+            let yy = m[3] ? String(m[3]) : String((activeRoomData && activeRoomData.chickIn ? activeRoomData.chickIn.slice(0, 4) : new Date().getFullYear()));
+            if (yy.length === 2) yy = "20" + yy;
+            return `${yy}-${mm}-${dd}`;
+          }
+        }
+        return addDaysStr(activeRoomData && activeRoomData.chickIn, dayNum - 1) || "";
+      }
+
+      async function extractRecordingWithGemini(base64Data, mimeType, apiKey) {
+        const promptText = [
+          "Kamu adalah sistem pembaca tabel RECORDING KANDANG BROILER (tulisan tangan & cetak) ke format JSON murni.",
+          "Ekstrak header dan setiap baris harian (UMUR 1..45) yang memiliki tulisan tangan.",
+          "Aturan pemetaan kolom recording Indonesia:",
+          "- TGL -> date (format YYYY-MM-DD jika tahun diketahui dari TGL CI / header, atau DD-MMM)",
+          "- UMUR -> day (integer 1..120). ABAIKAN baris JUMLAH / SUBTOTAL!",
+          "- DPLS (Ekr) -> mort (angka kematian harian; jika ada dua angka berdampingan seperti kematian dan kumulatif, ambil angka kematian harian di kolom kiri)",
+          "- Afkir (jika ada) -> afkir (default 0)",
+          "- TOTAL PAKAN KIRIM -> feedIn (sak masuk hari itu, default 0 jika kosong)",
+          "- FI (Zak) ACT -> feedUsed (sak pakan terpakai aktual hari itu, default 0 jika kosong)",
+          "- BOBOT BADAN ACT -> bw (gram/ekor, default 0 jika kosong)",
+          "Kembalikan HANYA JSON valid tanpa markdown dengan struktur:",
+          '{"meta":{"farmName":"","chickIn":"YYYY-MM-DD","initPop":0,"initWeight":0},"rows":[{"day":1,"date":"YYYY-MM-DD","mort":0,"afkir":0,"feedIn":0,"feedUsed":0,"bw":0}]}'
+        ].join("\n");
+
+        const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+        let lastErr = null;
+        for (const modelName of models) {
+          try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const resp = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{
+                  parts: [
+                    { text: promptText },
+                    { inline_data: { mime_type: mimeType, data: base64Data } }
+                  ]
+                }],
+                generationConfig: {
+                  temperature: 0.1,
+                  responseMimeType: "application/json"
+                }
+              })
+            });
+            const data = await resp.json();
+            if (!resp.ok) {
+              throw new Error((data && data.error && data.error.message) || `HTTP ${resp.status}`);
+            }
+            const rawOut = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+            const cleaned = sanitizeJsonText(rawOut);
+            return JSON.parse(cleaned);
+          } catch (e) {
+            lastErr = e;
+          }
+        }
+        throw lastErr || new Error("Gagal menghubungi Gemini Vision API.");
+      }
+
+      async function loadTesseractOffline() {
+        if (window.Tesseract && typeof window.Tesseract.recognize === "function") return window.Tesseract;
+        await new Promise((resolve, reject) => {
+          const s = document.createElement("script");
+          s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+          s.onload = resolve;
+          s.onerror = () => reject(new Error("Gagal memuat OCR offline. Masukkan API Key Gemini di menu Atur untuk pembacaan tulisan tangan paling akurat."));
+          document.head.appendChild(s);
+        });
+        return window.Tesseract;
+      }
+
+      async function extractRecordingWithOfflineOcr(dataUrl) {
+        const Tesseract = await loadTesseractOffline();
+        const res = await Tesseract.recognize(dataUrl, "eng");
+        const text = (res && res.data && res.data.text) || "";
+        const lines = text.split(/\r?\n/);
+        const rows = [];
+        lines.forEach((line) => {
+          const clean = line.trim();
+          if (!clean || /jumlah/i.test(clean)) return;
+          const m = clean.match(/(\d{1,2}[\-\/\s][a-zA-Z]{3})\s+(\d{1,2})\s+(\d{1,3})\s+(\d{1,3}(?:[.,]\d+)?)/);
+          if (m) {
+            const day = Number(m[2]);
+            if (day >= 1 && day <= 120) {
+              rows.push({
+                day,
+                date: normalizeIndonesianDayDate(m[1], day),
+                mort: parseNumLoose(m[3]),
+                afkir: 0,
+                feedIn: 0,
+                feedUsed: parseNumLoose(m[4]),
+                bw: 0
+              });
+            }
+          }
+        });
+        return { meta: null, rows };
+      }
+
+      function renderScanPreviewTable() {
+        const tbody = document.getElementById("scanPreviewTableBody");
+        if (!tbody) return;
+        if (!scannedPhotoRows.length) {
+          tbody.innerHTML = `<tr><td colspan="7" style="color:#fca5a5;">Tidak ada baris harian terbaca. Pastikan foto jelas &amp; tegak.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = scannedPhotoRows.map((r, idx) => `
+          <tr data-sidx="${idx}">
+            <td><strong>H-${r.day}</strong></td>
+            <td><input type="date" class="sc-date" value="${r.date || ""}" style="width:118px;padding:5px;font-size:11px;" /></td>
+            <td><input type="number" class="rapel-inp sc-mort" min="0" value="${r.mort || 0}" /></td>
+            <td><input type="number" class="rapel-inp sc-afkir" min="0" value="${r.afkir || 0}" /></td>
+            <td><input type="number" class="rapel-inp sc-fin" min="0" step="0.1" value="${r.feedIn || 0}" /></td>
+            <td><input type="number" class="rapel-inp sc-fused" min="0" step="0.1" value="${r.feedUsed || 0}" /></td>
+            <td><input type="number" class="rapel-inp sc-bw" min="0" step="0.1" value="${r.bw || ""}" placeholder="-" /></td>
+          </tr>
+        `).join("");
+      }
+
+      function collectEditedScanRows() {
+        const trs = document.querySelectorAll("#scanPreviewTableBody tr[data-sidx]");
+        const out = [];
+        trs.forEach((tr) => {
+          const idx = Number(tr.getAttribute("data-sidx"));
+          const orig = scannedPhotoRows[idx];
+          if (!orig) return;
+          const date = tr.querySelector(".sc-date")?.value || orig.date || "";
+          const mort = parseNumLoose(tr.querySelector(".sc-mort")?.value);
+          const afkir = parseNumLoose(tr.querySelector(".sc-afkir")?.value);
+          const feedIn = parseNumLoose(tr.querySelector(".sc-fin")?.value);
+          const feedUsed = parseNumLoose(tr.querySelector(".sc-fused")?.value);
+          const bw = parseNumLoose(tr.querySelector(".sc-bw")?.value);
+          out.push({ day: orig.day, date, mort, afkir, feedIn, feedUsed, bw });
+        });
+        return out;
+      }
+
+      async function handleScanPhotoFile(file) {
+        if (!file) return;
+        const modal = document.getElementById("scanPreviewModal");
+        const statusEl = document.getElementById("scanStatusBanner");
+        const metaEl = document.getElementById("scanMetaBar");
+        const tbody = document.getElementById("scanPreviewTableBody");
+
+        scannedPhotoRows = [];
+        scannedPhotoMeta = null;
+        if (metaEl) metaEl.style.display = "none";
+        if (tbody) tbody.innerHTML = `<tr><td colspan="7" style="color:#94a3b8;">⏳ Sedang membaca tulisan angka di foto...</td></tr>`;
+        if (statusEl) {
+          statusEl.style.color = "#38bdf8";
+          statusEl.textContent = "⏳ Mengompres foto & membaca kolom catatan kandang...";
+        }
+        if (modal) modal.style.display = "flex";
+
+        try {
+          const compressed = await compressImageForOcr(file);
+          const apiKey = getSavedGeminiApiKey();
+          let result = null;
+          let engineUsed = "";
+
+          if (apiKey) {
+            statusEl.textContent = "🤖 AI Vision sedang membaca tulisan tangan pada tabel recording...";
+            result = await extractRecordingWithGemini(compressed.base64, compressed.mimeType, apiKey);
+            engineUsed = "Gemini AI Vision";
+          } else {
+            statusEl.textContent = "🔍 Membaca foto dengan OCR Perangkat (Untuk tulisan tangan lebih akurat, isi API Key Gemini di menu Atur)...";
+            result = await extractRecordingWithOfflineOcr(compressed.dataUrl);
+            engineUsed = "OCR Offline";
+          }
+
+          scannedPhotoMeta = result && result.meta && typeof result.meta === "object" ? result.meta : null;
+          const rawRows = Array.isArray(result && result.rows) ? result.rows : [];
+          const byDay = {};
+          rawRows.forEach((item) => {
+            const d = Math.floor(parseNumLoose(item.day));
+            if (d >= 1 && d <= 120) {
+              byDay[d] = {
+                day: d,
+                date: normalizeIndonesianDayDate(item.date, d),
+                mort: parseNumLoose(item.mort),
+                afkir: parseNumLoose(item.afkir),
+                feedIn: parseNumLoose(item.feedIn),
+                feedUsed: parseNumLoose(item.feedUsed),
+                bw: parseNumLoose(item.bw)
+              };
+            }
+          });
+          scannedPhotoRows = Object.values(byDay).sort((a, b) => a.day - b.day);
+
+          if (scannedPhotoMeta && (scannedPhotoMeta.farmName || scannedPhotoMeta.chickIn || scannedPhotoMeta.initPop)) {
+            const parts = [];
+            if (scannedPhotoMeta.farmName) parts.push(`Kandang: ${scannedPhotoMeta.farmName}`);
+            if (scannedPhotoMeta.chickIn) parts.push(`CI: ${scannedPhotoMeta.chickIn}`);
+            if (parseNumLoose(scannedPhotoMeta.initPop) > 0) parts.push(`Pop Awal: ${fmtInt(scannedPhotoMeta.initPop)} ekor`);
+            if (parts.length && metaEl) {
+              metaEl.textContent = "Header Terdeteksi: " + parts.join(" • ");
+              metaEl.style.display = "block";
+            }
+          }
+
+          renderScanPreviewTable();
+          if (scannedPhotoRows.length > 0) {
+            statusEl.style.color = "#34d399";
+            statusEl.textContent = `✅ Berhasil membaca ${scannedPhotoRows.length} hari (${engineUsed}). Periksa angka di bawah lalu klik Simpan.`;
+          } else {
+            statusEl.style.color = "#fbbf24";
+            statusEl.textContent = apiKey
+              ? "⚠️ Tidak ditemukan baris angka harian yang jelas. Coba foto lebih dekat & terang."
+              : "⚠️ Tulisan tangan sulit dibaca mode offline. Masukkan API Key Gemini gratis di tab ⚙️ Atur agar tulisan pulpen terbaca otomatis.";
+          }
+        } catch (err) {
+          if (statusEl) {
+            statusEl.style.color = "#fca5a5";
+            statusEl.textContent = "❌ Gagal membaca foto: " + ((err && err.message) || "Terjadi kesalahan.");
+          }
+          if (tbody) tbody.innerHTML = `<tr><td colspan="7" style="color:#fca5a5;">Pembacaan gagal.</td></tr>`;
+        } finally {
+          const inp = document.getElementById("scanPhotoInput");
+          if (inp) inp.value = "";
+        }
+      }
+
+      async function saveScannedRowsToApp(saveToStorageAndCloud) {
+        const edited = collectEditedScanRows();
+        if (!edited.length) return alert("Belum ada baris hasil scan yang valid.");
+        const nowIso = new Date().toISOString();
+        const petugas = document.getElementById("profNameText")?.textContent || "Scan Foto";
+
+        if (scannedPhotoMeta && activeRoomData) {
+          if (scannedPhotoMeta.chickIn && /^\d{4}-\d{2}-\d{2}$/.test(scannedPhotoMeta.chickIn)) {
+            activeRoomData.chickIn = scannedPhotoMeta.chickIn;
+          }
+          if (parseNumLoose(scannedPhotoMeta.initPop) > 0) {
+            activeRoomData.initPop = parseNumLoose(scannedPhotoMeta.initPop);
+          }
+          if (parseNumLoose(scannedPhotoMeta.initWeight) > 0) {
+            activeRoomData.initWeight = parseNumLoose(scannedPhotoMeta.initWeight);
+          }
+        }
+
+        edited.forEach((row) => {
+          const prev = logsMap[row.day] || {};
+          logsMap[row.day] = Object.assign({}, prev, {
+            day: row.day,
+            date: row.date || prev.date || addDaysStr(activeRoomData && activeRoomData.chickIn, row.day - 1) || nowIso.slice(0, 10),
+            mort: row.mort,
+            afkir: row.afkir,
+            feedIn: row.feedIn,
+            feedUsed: row.feedUsed,
+            feed: row.feedUsed,
+            bw: row.bw,
+            note: prev.note || "Scan Foto Catatan",
+            petugas,
+            updatedAt: nowIso
+          });
+        });
+
+        document.getElementById("scanPreviewModal").style.display = "none";
+
+        if (!saveToStorageAndCloud) {
+          if (edited.length === 1) {
+            window.__editDayLog(edited[0].day);
+          } else {
+            openRapelModal();
+          }
+          showToast("Form Terisi Otomatis", `${edited.length} hari diisikan ke form/tabel. Klik Simpan jika sudah sesuai.`);
+          return;
+        }
+
+        writeLocalRoomState(activeRoomId, activeRoomData, logsMap);
+        renderAllDashboard();
+
+        let cloudOk = false;
+        if (isCloudReadyForRoom()) {
+          try {
+            const batch = db.batch();
+            edited.forEach((row) => {
+              const ref = db.collection("kandang_rooms").doc(activeRoomId).collection("logs").doc(`day_${String(row.day).padStart(3, "0")}`);
+              batch.set(ref, logsMap[row.day], { merge: true });
+            });
+            await batch.commit();
+            cloudOk = true;
+          } catch (_) {}
+        }
+
+        showToast(
+          "Data Foto Tersimpan!",
+          cloudOk ? `${edited.length} hari disimpan ke HP & Cloud.` : `${edited.length} hari disimpan ke HP.`
+        );
       }
 
       function signOutApp() {
@@ -2966,6 +3445,25 @@
           if (f) handleImportFile(f, false);
         });
         document.getElementById("btnSignOut")?.addEventListener("click", signOutApp);
+
+        const geminiKeyInp = document.getElementById("cfgGeminiApiKey");
+        if (geminiKeyInp) {
+          geminiKeyInp.value = getSavedGeminiApiKey();
+          geminiKeyInp.addEventListener("change", () => {
+            localStorage.setItem("broilerku_gemini_api_key", geminiKeyInp.value.trim());
+            showToast("API Key Disimpan", "Scan Foto AI Vision siap digunakan.");
+          });
+        }
+        document.getElementById("toggleGeminiKeyBtn")?.addEventListener("click", () => toggleInputVis("cfgGeminiApiKey", "toggleGeminiKeyBtn"));
+        document.getElementById("scanPhotoInput")?.addEventListener("change", (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (f) handleScanPhotoFile(f);
+        });
+        document.getElementById("closeScanModalBtn")?.addEventListener("click", () => {
+          document.getElementById("scanPreviewModal").style.display = "none";
+        });
+        document.getElementById("applyScanToFormBtn")?.addEventListener("click", () => saveScannedRowsToApp(false));
+        document.getElementById("saveScanDirectBtn")?.addEventListener("click", () => saveScannedRowsToApp(true));
 
         ["simHarvestAge", "simTargetBw", "simSellPrice", "simExtraFeed", "simFeedPrice", "simDocOvk"].forEach((id) => {
           document.getElementById(id)?.addEventListener("input", recalculateHarvest);
