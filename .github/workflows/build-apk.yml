@@ -1,13 +1,14 @@
-name: Build Android APK
+name: Build BroilerKu Pro APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ "main", "master" ]
   workflow_dispatch:
 
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -23,23 +24,31 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Capacitor & Generate Android Project
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Prepare Capacitor project
         run: |
-          npm install
-          npm install @capgo/capacitor-native-biometric@^6.0.0
-          npm install -D @capacitor/assets
+          mkdir -p www
+          if [ -f "index.html" ]; then
+            cp index.html www/index.html
+          elif [ -f "BroilerKu_Pro_v9.6_Siap_Banyak_User-v4.html" ]; then
+            cp BroilerKu_Pro_v9.6_Siap_Banyak_User-v4.html www/index.html
+          fi
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/app
+          npx cap init "BroilerKu Pro" "com.broilerku.pro" --web-dir www
           npx cap add android
-          npx capacitor-assets generate --android
-          npx cap sync android
+
+      - name: Sync web assets to Android
+        run: npx cap sync android
 
       - name: Build Debug APK
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
+        working-directory: android
+        run: ./gradlew assembleDebug
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: BroilerSync-Pro-v9.1-APK
+          name: BroilerKu-Pro-v9.6-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
