@@ -52,7 +52,7 @@ input:focus, select:focus { outline: none; border-color: #10b981; box-shadow: 0 
 <div id="loginScreen" class="fixed inset-0 z-50 bg-[#09090b] flex flex-col items-center justify-center p-5 overflow-y-auto">
     <div class="w-full max-w-md glass-card rounded-3xl p-6 sm:p-8 shadow-2xl border border-zinc-800 animate-fade my-auto">
         <div class="flex flex-col items-center text-center mb-6">
-            <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-3xl shadow-lg shadow-emerald-500/20 mb-3">🐔</div>
+            <div class="bs-mascot-slot w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-600/30 to-teal-400/20 border border-emerald-500/40 p-1.5 flex items-center justify-center shadow-lg shadow-emerald-500/20 mb-3"></div>
             <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold uppercase tracking-wider mb-2">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> BROILERSYNC PRO V9.4
             </div>
@@ -91,7 +91,7 @@ input:focus, select:focus { outline: none; border-color: #10b981; box-shadow: 0 
 <header id="appHeader" class="hidden sticky top-0 z-30 bg-[#09090b]/90 backdrop-blur-md border-b border-zinc-800/80">
     <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-lg shrink-0">🐔</div>
+            <div class="bs-mascot-slot w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-600/30 to-teal-400/20 border border-emerald-500/40 p-1 flex items-center justify-center shrink-0"></div>
             <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                     <h2 class="font-extrabold text-sm text-white truncate">BroilerSync</h2>
@@ -108,6 +108,9 @@ input:focus, select:focus { outline: none; border-color: #10b981; box-shadow: 0 
             </button>
             <button type="button" onclick="openProfileModal()" class="w-8 h-8 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center overflow-hidden text-xs font-bold text-emerald-400" id="headerAvatarBtn" title="Profil">
                 👤
+            </button>
+            <button type="button" onclick="openAppUpdateModal()" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 text-xs font-bold border border-emerald-500/30" title="Menu Update Aplikasi">
+                🔄 Update
             </button>
             <button type="button" onclick="logoutUser()" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold border border-rose-500/20">
                 Keluar
@@ -165,7 +168,7 @@ input:focus, select:focus { outline: none; border-color: #10b981; box-shadow: 0 
             </div>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
             <div class="glass-card rounded-2xl p-3.5 border border-zinc-800/90">
                 <div class="text-[11px] text-zinc-400 font-medium">Ayam Hidup</div>
                 <div id="kpiLive" class="text-lg sm:text-xl font-extrabold text-white mt-0.5">0</div>
@@ -182,6 +185,11 @@ input:focus, select:focus { outline: none; border-color: #10b981; box-shadow: 0 
                 <div id="kpiBwTarget" class="text-[10px] text-zinc-400 font-medium mt-0.5">Std: -</div>
             </div>
             <div class="glass-card rounded-2xl p-3.5 border border-zinc-800/90">
+                <div class="text-[11px] text-zinc-400 font-medium">ADG Harian</div>
+                <div id="kpiAdg" class="text-lg sm:text-xl font-extrabold text-purple-400 mt-0.5">0 gr/hr</div>
+                <div id="kpiAdgAvg" class="text-[10px] text-zinc-400 font-medium mt-0.5">Rata-rata: -</div>
+            </div>
+            <div class="glass-card rounded-2xl p-3.5 border border-zinc-800/90 col-span-2 sm:col-span-1">
                 <div class="text-[11px] text-zinc-400 font-medium">Indeks Performa (IP)</div>
                 <div id="kpiIp" class="text-lg sm:text-xl font-extrabold text-amber-400 mt-0.5">0</div>
                 <div id="kpiIpLabel" class="text-[10px] text-zinc-400 font-medium mt-0.5">Belum ada data</div>
@@ -206,13 +214,35 @@ input:focus, select:focus { outline: none; border-color: #10b981; box-shadow: 0 
             </div>
         </div>
 
+        <!-- GRAFIK 1: BOBOT & ADG -->
         <div class="glass-card rounded-2xl p-4 border border-zinc-800">
             <div class="flex items-center justify-between mb-3">
-                <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-300">Grafik Bobot (gr) vs Standar</h3>
-                <span class="text-[10px] text-zinc-500">Real-time Cloud</span>
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-300">📈 Grafik Bobot (gr) & ADG Harian</h3>
+                <span class="text-[10px] text-zinc-500">Real-time</span>
             </div>
             <div class="h-52 w-full">
                 <canvas id="growthChart"></canvas>
+            </div>
+        </div>
+
+        <!-- GRAFIK 2 & 3: FCR DAN DEPLESI (MATI & AFKIR) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="glass-card rounded-2xl p-4 border border-zinc-800">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">⚖️ Grafik FCR Aktual vs Standar</h3>
+                </div>
+                <div class="h-44 w-full">
+                    <canvas id="fcrChart"></canvas>
+                </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-4 border border-zinc-800">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-rose-400">📉 Grafik Kematian & Afkir (Ekor)</h3>
+                </div>
+                <div class="h-44 w-full">
+                    <canvas id="deplesiChart"></canvas>
+                </div>
             </div>
         </div>
 
@@ -417,9 +447,15 @@ input:focus, select:focus { outline: none; border-color: #10b981; box-shadow: 0 
                 <h3 class="text-sm font-extrabold text-white">Riwayat Recording Harian</h3>
                 <p class="text-[11px] text-zinc-400">Ketuk baris untuk mengedit atau menghapus data</p>
             </div>
-            <button type="button" onclick="exportCsvData()" class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-emerald-400 border border-zinc-700 text-xs font-bold">
-                ⬇️ Export CSV
-            </button>
+            <div class="flex items-center gap-1.5">
+                <input type="file" id="jsonImportInput" accept=".json,application/json" onchange="handleJsonFileUpload(event)" class="hidden">
+                <button type="button" onclick="document.getElementById('jsonImportInput').click()" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 text-xs font-bold">
+                    📂 Import JSON
+                </button>
+                <button type="button" onclick="exportCsvData()" class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-emerald-400 border border-zinc-700 text-xs font-bold">
+                    ⬇️ Export CSV
+                </button>
+            </div>
         </div>
 
         <div id="historyListContainer" class="space-y-2.5"></div>
@@ -647,7 +683,7 @@ input:focus, select:focus { outline: none; border-color: #10b981; box-shadow: 0 
         </div>
 
         <!-- PANEL KHUSUS OWNER UNTUK PUBLIKASI RILIS BARU -->
-        <div id="ownerReleasePanel" class="hidden pt-3 border-t border-zinc-800 space-y-2.5">
+        <div id="ownerReleasePanel" class="pt-3 border-t border-zinc-800 space-y-2.5">
             <div class="text-[11px] font-extrabold text-amber-400 uppercase tracking-wider">👑 Panel Rilis Pemilik (Broadcast Update)</div>
             <div class="grid grid-cols-2 gap-2">
                 <input type="text" id="pubNewVersion" placeholder="Versi Baru (mis. 9.5.0)" class="px-3 py-2 text-xs font-bold">
@@ -672,6 +708,54 @@ input:focus, select:focus { outline: none; border-color: #10b981; box-shadow: 0 
 /* ==========================================================================
    1. KONFIGURASI GLOBAL & INISIALISASI FIREBASE
    ========================================================================== */
+const CHICKEN_MASCOT_SVG = `<svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Maskot Ayam Broiler">
+  <defs>
+    <linearGradient id="bsBodyGrad" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="65%" stop-color="#f4f4f5"/>
+      <stop offset="100%" stop-color="#d4d4d8"/>
+    </linearGradient>
+    <linearGradient id="bsCombGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+    <linearGradient id="bsBeakGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="bsWingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e4e4e7"/>
+      <stop offset="100%" stop-color="#a1a1aa"/>
+    </linearGradient>
+  </defs>
+  <!-- Bayangan halus di bawah -->
+  <ellipse cx="60" cy="106" rx="34" ry="7" fill="#09090b" opacity="0.35"/>
+  <!-- Kaki ayam -->
+  <path d="M47 86 L47 99 M41 99 L53 99 M73 86 L73 99 M67 99 L79 99" stroke="#f59e0b" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- Jengger merah -->
+  <path d="M46 28 C44 17, 54 15, 56 24 C59 13, 70 14, 69 25 C74 18, 82 23, 76 31 Z" fill="url(#bsCombGrad)"/>
+  <!-- Badan utama ayam broiler -->
+  <path d="M26 62 C26 39, 44 27, 64 27 C82 27, 94 38, 94 56 C94 75, 80 90, 58 90 C38 90, 26 78, 26 62 Z" fill="url(#bsBodyGrad)"/>
+  <!-- Sayap -->
+  <path d="M42 54 C54 49, 71 53, 75 66 C68 75, 51 75, 41 66 C39 62, 39 57, 42 54 Z" fill="url(#bsWingGrad)"/>
+  <!-- Pial (wattle) di bawah paruh -->
+  <path d="M31 54 C29 61, 34 65, 37 59 C38 56, 35 53, 31 54 Z" fill="url(#bsCombGrad)"/>
+  <!-- Paruh -->
+  <path d="M27 45 L15 50 L28 55 Z" fill="url(#bsBeakGrad)" stroke-linejoin="round"/>
+  <!-- Mata & kilau -->
+  <circle cx="43" cy="45" r="5.2" fill="#18181b"/>
+  <circle cx="41.3" cy="43.2" r="1.8" fill="#ffffff"/>
+  <!-- Badge kecil aksen hijau -->
+  <circle cx="84" cy="34" r="9" fill="#10b981" stroke="#09090b" stroke-width="2.5"/>
+  <path d="M80.5 34.2 L83 36.7 L87.8 31.8" fill="none" stroke="#09090b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
+
+function renderMascotLogos() {
+    document.querySelectorAll(".bs-mascot-slot").forEach((el) => {
+        el.innerHTML = CHICKEN_MASCOT_SVG;
+    });
+}
+
 const APP_VERSION = "9.4.0";
 
 const DEFAULT_FIREBASE_CONFIG = {
@@ -693,6 +777,8 @@ let activeLogs = [];
 let logsUnsubscribe = null;
 let otaUnsubscribe = null;
 let growthChartInstance = null;
+let fcrChartInstance = null;
+let deplesiChartInstance = null;
 let isOfflineDemoMode = false;
 
 const BROILER_STD = {
@@ -1359,15 +1445,50 @@ function recalculateAndRenderAll() {
     let totalPanenEkor = 0;
     let totalPanenKg = 0;
     let latestBw = 0;
+    let prevBw = 42;
+    let prevBwDay = 0;
+    let latestAdg = 0;
     let latestDay = activeLogs.length > 0 ? activeLogs[activeLogs.length - 1].day : 0;
 
+    window._dailySeries = [];
+
     activeLogs.forEach(l => {
-        totalMati += Number(l.mati || 0);
-        totalAfkir += Number(l.afkir || 0);
-        totalZak += Number(l.pakanZak || 0);
-        totalPanenEkor += Number(l.panenEkor || 0);
-        totalPanenKg += Number(l.panenKg || 0);
-        if (Number(l.bw) > 0) latestBw = Number(l.bw);
+        const m = Number(l.mati || 0);
+        const a = Number(l.afkir || 0);
+        const z = Number(l.pakanZak || 0);
+        const pEkor = Number(l.panenEkor || 0);
+        const pKg = Number(l.panenKg || 0);
+        const curBw = Number(l.bw || 0);
+
+        totalMati += m;
+        totalAfkir += a;
+        totalZak += z;
+        totalPanenEkor += pEkor;
+        totalPanenKg += pKg;
+
+        let dayAdg = null;
+        if (curBw > 0) {
+            const spanDays = Math.max(1, l.day - prevBwDay);
+            dayAdg = Math.round((curBw - prevBw) / spanDays);
+            latestAdg = dayAdg;
+            prevBw = curBw;
+            prevBwDay = l.day;
+            latestBw = curBw;
+        }
+
+        const curLive = Math.max(0, popAwal - (totalMati + totalAfkir) - totalPanenEkor);
+        const curCumFeedKg = totalZak * 50;
+        const curBiomassKg = ((curLive * (latestBw || 0)) / 1000) + totalPanenKg;
+        const curFcr = (curBiomassKg > 0 && latestBw > 0) ? Number((curCumFeedKg / curBiomassKg).toFixed(2)) : null;
+
+        window._dailySeries.push({
+            day: l.day,
+            mati: m,
+            afkir: a,
+            bw: curBw > 0 ? curBw : null,
+            adg: dayAdg,
+            fcr: curFcr
+        });
     });
 
     const totalDeplesi = totalMati + totalAfkir;
@@ -1398,6 +1519,10 @@ function recalculateAndRenderAll() {
     document.getElementById("kpiBw").textContent = `${latestBw.toLocaleString("id-ID")} gr`;
     document.getElementById("kpiBwTarget").textContent = `Std H-${latestDay}: ${stdObj.bw} gr`;
 
+    const avgAdg = (latestDay > 0 && latestBw > 42) ? Math.round((latestBw - 42) / latestDay) : 0;
+    document.getElementById("kpiAdg").textContent = `${latestAdg > 0 ? latestAdg : avgAdg} gr/hr`;
+    document.getElementById("kpiAdgAvg").textContent = `Rata-rata siklus: ${avgAdg} gr/hr`;
+
     document.getElementById("kpiIp").textContent = ipScore;
     document.getElementById("kpiIpLabel").textContent =
         ipScore >= 400 ? "Istimewa (>400)" :
@@ -1427,53 +1552,150 @@ function recalculateAndRenderAll() {
 }
 
 function renderGrowthChart() {
+    const series = window._dailySeries || [];
+    const labels = series.length ? series.map(s => `H-${s.day}`) : ["H-1"];
+
+    // 1. GRAFIK BOBOT & ADG HARIAN (DUAL AXIS)
     const ctx = document.getElementById("growthChart");
-    if (!ctx) return;
+    if (ctx) {
+        const actualBw = series.length ? series.map(s => s.bw) : [0];
+        const stdBw = series.length ? series.map(s => (BROILER_STD[s.day] ? BROILER_STD[s.day].bw : null)) : [62];
+        const adgData = series.length ? series.map(s => s.adg) : [0];
 
-    const labels = activeLogs.map(l => `H-${l.day}`);
-    const actualBw = activeLogs.map(l => l.bw > 0 ? l.bw : null);
-    const stdBw = activeLogs.map(l => (BROILER_STD[l.day] ? BROILER_STD[l.day].bw : null));
-
-    if (growthChartInstance) growthChartInstance.destroy();
-
-    growthChartInstance = new Chart(ctx, {
-        type: "line",
-        data: {
-            labels: labels.length ? labels : ["H-1"],
-            datasets: [
-                {
-                    label: "Bobot Aktual (gr)",
-                    data: actualBw.length ? actualBw : [0],
-                    borderColor: "#10b981",
-                    backgroundColor: "rgba(16, 185, 129, 0.15)",
-                    borderWidth: 2.5,
-                    tension: 0.35,
-                    spanGaps: true,
-                    fill: true
-                },
-                {
-                    label: "Standar Strain (gr)",
-                    data: stdBw.length ? stdBw : [62],
-                    borderColor: "#38bdf8",
-                    borderDash: [5, 5],
-                    borderWidth: 2,
-                    tension: 0.35,
-                    pointRadius: 2
-                }
-            ]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { labels: { color: "#a1a1aa", font: { size: 10 } } }
+        if (growthChartInstance) growthChartInstance.destroy();
+        growthChartInstance = new Chart(ctx, {
+            type: "line",
+            data: {
+                labels,
+                datasets: [
+                    {
+                        label: "Bobot Aktual (gr)",
+                        data: actualBw,
+                        borderColor: "#38bdf8",
+                        backgroundColor: "rgba(56, 189, 248, 0.12)",
+                        borderWidth: 2.5,
+                        tension: 0.35,
+                        spanGaps: true,
+                        fill: true,
+                        yAxisID: "y"
+                    },
+                    {
+                        label: "Standar Bobot (gr)",
+                        data: stdBw,
+                        borderColor: "#71717a",
+                        borderDash: [5, 5],
+                        borderWidth: 1.8,
+                        tension: 0.35,
+                        pointRadius: 2,
+                        yAxisID: "y"
+                    },
+                    {
+                        label: "ADG Harian (gr/hr)",
+                        data: adgData,
+                        borderColor: "#c084fc",
+                        backgroundColor: "rgba(192, 132, 252, 0.2)",
+                        borderWidth: 2,
+                        tension: 0.3,
+                        spanGaps: true,
+                        yAxisID: "y1"
+                    }
+                ]
             },
-            scales: {
-                x: { ticks: { color: "#71717a", font: { size: 10 } }, grid: { color: "rgba(255,255,255,0.04)" } },
-                y: { ticks: { color: "#71717a", font: { size: 10 } }, grid: { color: "rgba(255,255,255,0.04)" } }
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: "#a1a1aa", font: { size: 10 } } } },
+                scales: {
+                    x: { ticks: { color: "#71717a", font: { size: 10 } }, grid: { color: "rgba(255,255,255,0.04)" } },
+                    y: { position: "left", ticks: { color: "#38bdf8", font: { size: 10 } }, grid: { color: "rgba(255,255,255,0.04)" } },
+                    y1: { position: "right", ticks: { color: "#c084fc", font: { size: 10 } }, grid: { drawOnChartArea: false } }
+                }
             }
-        }
-    });
+        });
+    }
+
+    // 2. GRAFIK FCR AKTUAL VS STANDAR
+    const fcrCtx = document.getElementById("fcrChart");
+    if (fcrCtx) {
+        const actualFcr = series.length ? series.map(s => s.fcr) : [0];
+        const stdFcr = series.length ? series.map(s => (BROILER_STD[s.day] ? BROILER_STD[s.day].fcr : null)) : [0.25];
+
+        if (fcrChartInstance) fcrChartInstance.destroy();
+        fcrChartInstance = new Chart(fcrCtx, {
+            type: "line",
+            data: {
+                labels,
+                datasets: [
+                    {
+                        label: "FCR Aktual",
+                        data: actualFcr,
+                        borderColor: "#10b981",
+                        backgroundColor: "rgba(16, 185, 129, 0.15)",
+                        borderWidth: 2.5,
+                        tension: 0.3,
+                        spanGaps: true,
+                        fill: true
+                    },
+                    {
+                        label: "FCR Standar",
+                        data: stdFcr,
+                        borderColor: "#fbbf24",
+                        borderDash: [4, 4],
+                        borderWidth: 1.8,
+                        tension: 0.3,
+                        pointRadius: 2
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: "#a1a1aa", font: { size: 10 } } } },
+                scales: {
+                    x: { ticks: { color: "#71717a", font: { size: 9 } }, grid: { color: "rgba(255,255,255,0.04)" } },
+                    y: { ticks: { color: "#10b981", font: { size: 9 } }, grid: { color: "rgba(255,255,255,0.04)" } }
+                }
+            }
+        });
+    }
+
+    // 3. GRAFIK KEMATIAN & AFKIR HARIAN (BAR CHART STACKED)
+    const depCtx = document.getElementById("deplesiChart");
+    if (depCtx) {
+        const matiArr = series.length ? series.map(s => s.mati) : [0];
+        const afkirArr = series.length ? series.map(s => s.afkir) : [0];
+
+        if (deplesiChartInstance) deplesiChartInstance.destroy();
+        deplesiChartInstance = new Chart(depCtx, {
+            type: "bar",
+            data: {
+                labels,
+                datasets: [
+                    {
+                        label: "Mati (Ekor)",
+                        data: matiArr,
+                        backgroundColor: "#f43f5e",
+                        borderRadius: 4
+                    },
+                    {
+                        label: "Afkir (Ekor)",
+                        data: afkirArr,
+                        backgroundColor: "#f59e0b",
+                        borderRadius: 4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: "#a1a1aa", font: { size: 10 } } } },
+                scales: {
+                    x: { stacked: true, ticks: { color: "#71717a", font: { size: 9 } }, grid: { display: false } },
+                    y: { stacked: true, beginAtZero: true, ticks: { color: "#f43f5e", font: { size: 9 }, precision: 0 }, grid: { color: "rgba(255,255,255,0.04)" } }
+                }
+            }
+        });
+    }
 }
 
 function renderHistoryList() {
@@ -1496,6 +1718,10 @@ function renderHistoryList() {
                     <span>⚠️ Afkir: <b class="text-amber-400">${l.afkir || 0}</b></span>
                     <span>🌾 Pakan: <b class="text-white">${l.pakanZak || 0} zak</b></span>
                     <span>⚖️ Bobot: <b class="text-sky-400">${l.bw ? l.bw + ' gr' : '-'}</b></span>
+                    ${(() => {
+                        const sItem = (window._dailySeries || []).find(s => s.day === l.day);
+                        return (sItem && sItem.adg !== null) ? `<span>🚀 ADG: <b class="text-purple-400">${sItem.adg} gr/hr</b></span>` : "";
+                    })()}
                 </div>
                 ${l.panenEkor ? `<div class="text-[11px] text-amber-300">🚚 Penjarangan: ${l.panenEkor} ekor (${l.panenKg} kg)</div>` : ""}
                 ${l.note ? `<div class="text-[11px] text-zinc-400 italic truncate">📝 ${l.note}</div>` : ""}
@@ -1948,6 +2174,93 @@ function compareSemver(a, b) {
 }
 
 /* ==========================================================================
+   8B. IMPORT DATA LAMA DARI FILE JSON
+   ========================================================================== */
+async function handleJsonFileUpload(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    if (!activeKandang) {
+        event.target.value = "";
+        return showToast("Pilih kandang terlebih dahulu!", true);
+    }
+
+    try {
+        const rawText = await file.text();
+        const parsedJson = JSON.parse(rawText);
+
+        let rawItems = [];
+        if (Array.isArray(parsedJson)) {
+            rawItems = parsedJson;
+        } else if (parsedJson && Array.isArray(parsedJson.logs)) {
+            rawItems = parsedJson.logs;
+        } else if (parsedJson && Array.isArray(parsedJson.data)) {
+            rawItems = parsedJson.data;
+        } else if (parsedJson && typeof parsedJson === "object") {
+            rawItems = Object.entries(parsedJson).map(([k, v]) => ({
+                day: v.day || parseInt(String(k).replace(/\D/g, ""), 10),
+                ...v
+            }));
+        }
+
+        const normalized = [];
+        rawItems.forEach((item) => {
+            if (!item || typeof item !== "object") return;
+            const dayVal = parseInt(item.day ?? item.hari ?? item.umur ?? item.age, 10);
+            if (!dayVal || dayVal < 1) return;
+
+            normalized.push({
+                day: dayVal,
+                date: item.date || item.tanggal || getDateForDay(dayVal),
+                mati: parseInt(item.mati ?? item.mortality ?? 0, 10) || 0,
+                afkir: parseInt(item.afkir ?? item.culling ?? 0, 10) || 0,
+                pakanZak: parseFloat(item.pakanZak ?? item.pakan_zak ?? item.zak ?? ((Number(item.pakanKg ?? item.pakan_kg ?? 0) / 50) || 0)) || 0,
+                bw: parseInt(item.bw ?? item.bobot ?? item.bobotGram ?? item.bobot_gram ?? 0, 10) || 0,
+                panenEkor: parseInt(item.panenEkor ?? item.panen_ekor ?? 0, 10) || 0,
+                panenKg: parseFloat(item.panenKg ?? item.panen_kg ?? 0) || 0,
+                note: String(item.note ?? item.catatan ?? "").trim()
+            });
+        });
+
+        if (normalized.length === 0) {
+            event.target.value = "";
+            return showToast("Format JSON tidak ditemukan atau tidak ada data hari valid (day/hari).", true);
+        }
+
+        if (isOfflineDemoMode || !db) {
+            normalized.forEach((entry) => {
+                const idx = activeLogs.findIndex((l) => l.day === entry.day);
+                const fullEntry = { id: `day_${String(entry.day).padStart(3, "0")}`, ...entry };
+                if (idx !== -1) activeLogs[idx] = { ...activeLogs[idx], ...fullEntry };
+                else activeLogs.push(fullEntry);
+            });
+            activeLogs.sort((a, b) => a.day - b.day);
+            localStorage.setItem("broilersync_logs_" + activeKandang.id, JSON.stringify(activeLogs));
+            recalculateAndRenderAll();
+        } else {
+            const batch = db.batch();
+            const kdRef = db.collection("kandangs").doc(activeKandang.id);
+            normalized.forEach((entry) => {
+                const docId = `day_${String(entry.day).padStart(3, "0")}`;
+                batch.set(kdRef.collection("logs").doc(docId), {
+                    ...entry,
+                    updatedBy: (currentUser && currentUser.email) || "import_json",
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+            });
+            await batch.commit();
+        }
+
+        showToast(`Berhasil mengimpor ${normalized.length} hari data dari JSON!`);
+        switchTab("history");
+    } catch (err) {
+        console.error("Import JSON error:", err);
+        showToast("File JSON rusak atau tidak valid: " + err.message, true);
+    } finally {
+        event.target.value = "";
+    }
+}
+
+/* ==========================================================================
    9. NAVIGASI TAB & RECOVERY UI
    ========================================================================== */
 function switchTab(tabName) {
@@ -1980,10 +2293,12 @@ function switchInputMode(mode) {
 function recoverFrozenUi() {
     document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("is-open"));
     document.querySelectorAll("button").forEach(b => { b.disabled = false; });
+    renderMascotLogos();
 }
 
 function safeBoot() {
     try {
+        renderMascotLogos();
         recoverFrozenUi();
         initFirebaseEngine();
     } catch (e) {
@@ -1991,6 +2306,7 @@ function safeBoot() {
     }
 }
 
+renderMascotLogos();
 window.addEventListener("DOMContentLoaded", safeBoot);
 </script>
 </body>
