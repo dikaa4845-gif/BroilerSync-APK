@@ -10,7 +10,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
 tailwind.config = {
     darkMode: 'class',
@@ -52,7 +52,38 @@ input:focus, select:focus { outline: none; border-color: #10b981; box-shadow: 0 
 <div id="loginScreen" class="fixed inset-0 z-50 bg-[#09090b] flex flex-col items-center justify-center p-5 overflow-y-auto">
     <div class="w-full max-w-md glass-card rounded-3xl p-6 sm:p-8 shadow-2xl border border-zinc-800 animate-fade my-auto">
         <div class="flex flex-col items-center text-center mb-6">
-            <div class="bs-mascot-slot w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-600/30 to-teal-400/20 border border-emerald-500/40 p-1.5 flex items-center justify-center shadow-lg shadow-emerald-500/20 mb-3"></div>
+            <div class="bs-mascot-slot w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-600/30 to-teal-400/20 border border-emerald-500/40 p-1.5 flex items-center justify-center shadow-lg shadow-emerald-500/20 mb-3"><svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Maskot Ayam Broiler">
+  <defs>
+    <linearGradient id="bsBodyGrad" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="65%" stop-color="#f4f4f5"/>
+      <stop offset="100%" stop-color="#d4d4d8"/>
+    </linearGradient>
+    <linearGradient id="bsCombGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+    <linearGradient id="bsBeakGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="bsWingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e4e4e7"/>
+      <stop offset="100%" stop-color="#a1a1aa"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="60" cy="106" rx="34" ry="7" fill="#09090b" opacity="0.35"/>
+  <path d="M47 86 L47 99 M41 99 L53 99 M73 86 L73 99 M67 99 L79 99" stroke="#f59e0b" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M46 28 C44 17, 54 15, 56 24 C59 13, 70 14, 69 25 C74 18, 82 23, 76 31 Z" fill="url(#bsCombGrad)"/>
+  <path d="M26 62 C26 39, 44 27, 64 27 C82 27, 94 38, 94 56 C94 75, 80 90, 58 90 C38 90, 26 78, 26 62 Z" fill="url(#bsBodyGrad)"/>
+  <path d="M42 54 C54 49, 71 53, 75 66 C68 75, 51 75, 41 66 C39 62, 39 57, 42 54 Z" fill="url(#bsWingGrad)"/>
+  <path d="M31 54 C29 61, 34 65, 37 59 C38 56, 35 53, 31 54 Z" fill="url(#bsCombGrad)"/>
+  <path d="M27 45 L15 50 L28 55 Z" fill="url(#bsBeakGrad)" stroke-linejoin="round"/>
+  <circle cx="43" cy="45" r="5.2" fill="#18181b"/>
+  <circle cx="41.3" cy="43.2" r="1.8" fill="#ffffff"/>
+  <circle cx="84" cy="34" r="9" fill="#10b981" stroke="#09090b" stroke-width="2.5"/>
+  <path d="M80.5 34.2 L83 36.7 L87.8 31.8" fill="none" stroke="#09090b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></div>
             <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold uppercase tracking-wider mb-2">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> BROILERSYNC PRO V9.4
             </div>
@@ -98,7 +129,38 @@ input:focus, select:focus { outline: none; border-color: #10b981; box-shadow: 0 
 <header id="appHeader" class="hidden sticky top-0 z-30 bg-[#09090b]/90 backdrop-blur-md border-b border-zinc-800/80">
     <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-            <div class="bs-mascot-slot w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-600/30 to-teal-400/20 border border-emerald-500/40 p-1 flex items-center justify-center shrink-0"></div>
+            <div class="bs-mascot-slot w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-600/30 to-teal-400/20 border border-emerald-500/40 p-1 flex items-center justify-center shrink-0"><svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Maskot Ayam Broiler">
+  <defs>
+    <linearGradient id="bsBodyGrad" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="65%" stop-color="#f4f4f5"/>
+      <stop offset="100%" stop-color="#d4d4d8"/>
+    </linearGradient>
+    <linearGradient id="bsCombGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+    <linearGradient id="bsBeakGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="bsWingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e4e4e7"/>
+      <stop offset="100%" stop-color="#a1a1aa"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="60" cy="106" rx="34" ry="7" fill="#09090b" opacity="0.35"/>
+  <path d="M47 86 L47 99 M41 99 L53 99 M73 86 L73 99 M67 99 L79 99" stroke="#f59e0b" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M46 28 C44 17, 54 15, 56 24 C59 13, 70 14, 69 25 C74 18, 82 23, 76 31 Z" fill="url(#bsCombGrad)"/>
+  <path d="M26 62 C26 39, 44 27, 64 27 C82 27, 94 38, 94 56 C94 75, 80 90, 58 90 C38 90, 26 78, 26 62 Z" fill="url(#bsBodyGrad)"/>
+  <path d="M42 54 C54 49, 71 53, 75 66 C68 75, 51 75, 41 66 C39 62, 39 57, 42 54 Z" fill="url(#bsWingGrad)"/>
+  <path d="M31 54 C29 61, 34 65, 37 59 C38 56, 35 53, 31 54 Z" fill="url(#bsCombGrad)"/>
+  <path d="M27 45 L15 50 L28 55 Z" fill="url(#bsBeakGrad)" stroke-linejoin="round"/>
+  <circle cx="43" cy="45" r="5.2" fill="#18181b"/>
+  <circle cx="41.3" cy="43.2" r="1.8" fill="#ffffff"/>
+  <circle cx="84" cy="34" r="9" fill="#10b981" stroke="#09090b" stroke-width="2.5"/>
+  <path d="M80.5 34.2 L83 36.7 L87.8 31.8" fill="none" stroke="#09090b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></div>
             <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                     <h2 class="font-extrabold text-sm text-white truncate">BroilerSync</h2>
@@ -1866,11 +1928,9 @@ function runHarvestSimulation() {
 
 function exportCsvData() {
     if (!activeLogs.length) return showToast("Belum ada data untuk diexport", true);
-    let csv = "Hari,Tanggal,Mati,Afkir,Pakan_Zak,Bobot_Gram,Panen_Ekor,Panen_Kg,Catatan
-";
+    let csv = "Hari,Tanggal,Mati,Afkir,Pakan_Zak,Bobot_Gram,Panen_Ekor,Panen_Kg,Catatan\n";
     activeLogs.forEach(l => {
-        csv += `${l.day},${l.date || ""},${l.mati || 0},${l.afkir || 0},${l.pakanZak || 0},${l.bw || 0},${l.panenEkor || 0},${l.panenKg || 0},"${(l.note || "").replace(/"/g, '""')}"
-`;
+        csv += `${l.day},${l.date || ""},${l.mati || 0},${l.afkir || 0},${l.pakanZak || 0},${l.bw || 0},${l.panenEkor || 0},${l.panenKg || 0},"${(l.note || "").replace(/"/g, '""')}"\n`;
     });
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
