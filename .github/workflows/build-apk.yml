@@ -1,0 +1,129 @@
+name: Build BroilerKu Pro APK
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Configure Android SDK
+        run: |
+          set -e
+          SDK_DIR="/usr/local/lib/android/sdk"
+          mkdir -p "$SDK_DIR/cmdline-tools" "$SDK_DIR/platforms" "$SDK_DIR/build-tools" "$SDK_DIR/platform-tools"
+
+          # Jika runner sudah punya SDK bawaan di lokasi lain, pakai/tautkan yang ada
+          for cand in "/usr/local/lib/android/sdk" "$HOME/Android/Sdk" "/opt/android-sdk"; do
+            if [ -d "$cand/cmdline-tools" ] || [ -d "$cand/platforms" ]; then
+              SDK_DIR="$cand"
+              break
+            fi
+          done
+
+          echo "ANDROID_HOME=$SDK_DIR" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> $GITHUB_ENV
+          echo "$SDK_DIR/cmdline-tools/latest/bin:$SDK_DIR/cmdline-tools/tools/bin:$SDK_DIR/platform-tools" >> $GITHUB_PATH
+
+          # Cari sdkmanager jika sudah tersedia
+          SDKMANAGER=""
+          for sm in "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" "$SDK_DIR/cmdline-tools/tools/bin/sdkmanager" "$SDK_DIR/tools/bin/sdkmanager"; do
+            if [ -x "$sm" ]; then
+              SDKMANAGER="$sm"
+              break
+            fi
+          done
+
+          # Jika belum ada sdkmanager, unduh command-line tools resmi Google
+          if [ -z "$SDKMANAGER" ]; then
+            TMP_ZIP="/tmp/commandlinetools.zip"
+            curl -fsSL "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -o "$TMP_ZIP"
+            mkdir -p "$SDK_DIR/cmdline-tools/temp_extract"
+            unzip -q "$TMP_ZIP" -d "$SDK_DIR/cmdline-tools/temp_extract"
+            mkdir -p "$SDK_DIR/cmdline-tools/latest"
+            if [ -d "$SDK_DIR/cmdline-tools/temp_extract/cmdline-tools" ]; then
+              mv "$SDK_DIR/cmdline-tools/temp_extract/cmdline-tools/"* "$SDK_DIR/cmdline-tools/latest/"
+            else
+              mv "$SDK_DIR/cmdline-tools/temp_extract/"* "$SDK_DIR/cmdline-tools/latest/"
+            fi
+            rm -rf "$SDK_DIR/cmdline-tools/temp_extract" "$TMP_ZIP"
+            SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
+          fi
+
+          chmod +x "$SDKMANAGER" || true
+          yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses >/dev/null 2>&1 || true
+          "$SDKMANAGER" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Prepare web assets & Capacitor project
+        run: |
+          set -e
+          mkdir -p www
+
+          if [ -f "index.html" ]; then
+            cp index.html www/index.html
+          elif [ -f "index-v4.html" ]; then
+            cp index-v4.html www/index.html
+          elif [ -f "BroilerKu_Pro_v9.6_Siap_Banyak_User-v3.html" ]; then
+            cp BroilerKu_Pro_v9.6_Siap_Banyak_User-v3.html www/index.html
+          elif [ -f "BroilerKu_Pro_v9.6_Siap_Banyak_User.html" ]; then
+            cp BroilerKu_Pro_v9.6_Siap_Banyak_User.html www/index.html
+          else
+            echo "ERROR: File HTML utama tidak ditemukan di root repository."
+            exit 1
+          fi
+
+          if [ ! -f "package.json" ]; then
+            npm init -y
+          fi
+
+          npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/app@6
+
+          if [ ! -f "capacitor.config.json" ] && [ ! -f "capacitor.config.ts" ]; then
+            npx cap init "BroilerKu Pro" "com.broilerku.pro" --web-dir www
+          fi
+
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+
+          if [ -f "android/gradlew" ]; then
+            chmod +x android/gradlew
+          fi
+
+      - name: Sync web assets to Android
+        run: npx cap sync android
+
+      - name: Build Debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BroilerKu-Pro-v9.6-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
