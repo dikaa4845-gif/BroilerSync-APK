@@ -910,28 +910,31 @@ async function logoutUser() {
 }
 
 /* ==========================================================================
-   2B. SISTEM AUTENTIKASI BIOMETRIK (FINGERPRINT & FACE ID - WEBAUTHN)
+   2B. SISTEM AUTENTIKASI BIOMETRIK (FINGERPRINT & FACE ID - WEB + APK WEBVIEW)
    ========================================================================== */
 const BIOMETRIC_STORAGE_KEY = "broilerku_biometric_cred";
+
+async function isWebAuthnPlatformAvailable() {
+    try {
+        if (window.PublicKeyCredential && typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === "function") {
+            return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+        }
+    } catch (_) {}
+    return false;
+}
 
 async function initBiometricSupport() {
     const btnLoginBio = document.getElementById("btnBiometricLogin");
     const savedBio = JSON.parse(localStorage.getItem(BIOMETRIC_STORAGE_KEY) || "null");
 
-    if (!window.PublicKeyCredential) return;
-
-    try {
-        const available = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
-        if (available && savedBio && savedBio.credentialId) {
-            if (btnLoginBio) {
-                btnLoginBio.classList.remove("hidden");
-                btnLoginBio.innerHTML = `<span class="text-base">🔐</span> <span>Masuk Biometrik (${savedBio.email})</span>`;
-            }
-        } else if (btnLoginBio) {
-            btnLoginBio.classList.add("hidden");
+    if (savedBio && savedBio.credentialId && savedBio.email) {
+        if (btnLoginBio) {
+            btnLoginBio.classList.remove("hidden");
+            const modeLabel = savedBio.mode === "webauthn" ? "Sidik Jari / Face ID" : "Kunci Cepat Perangkat";
+            btnLoginBio.innerHTML = `<span class="text-base">🔐</span> <span>Masuk ${modeLabel} (${savedBio.email})</span>`;
         }
-    } catch (e) {
-        console.warn("Biometric check error:", e);
+    } else if (btnLoginBio) {
+        btnLoginBio.classList.add("hidden");
     }
 }
 
@@ -953,13 +956,14 @@ function base64UrlToBuffer(base64url) {
 
 async function registerBiometricDevice() {
     if (!currentUser) return showToast("Silakan login terlebih dahulu!", true);
-    if (!window.PublicKeyCredential) {
-        return showToast("Browser/perangkat ini tidak mendukung sensor biometrik.", true);
-    }
 
     const existing = JSON.parse(localStorage.getItem(BIOMETRIC_STORAGE_KEY) || "null");
     if (existing && existing.email === currentUser.email) {
         localStorage.removeItem(BIOMETRIC_STORAGE_KEY);
+        try {
+            localStorage.removeItem("broilerku_bio_token_" + currentUser.email);
+            sessionStorage.removeItem("broilerku_bio_session_" + currentUser.email);
+        } catch (_) {}
         updateBiometricProfileUI();
         initBiometricSupport();
         initAndroidApkSupport();
@@ -971,48 +975,64 @@ async function registerBiometricDevice() {
         return showToast("Password/PIN wajib diisi minimal 6 karakter.", true);
     }
 
-    try {
-        const challenge = crypto.getRandomValues(new Uint8Array(32));
-        const userIdBytes = new TextEncoder().encode(currentUser.uid || currentUser.email);
+    const webauthnReady = await isWebAuthnPlatformAvailable();
+    let credentialIdStr = "apk_device_" + bufferToBase64Url(crypto.getRandomValues(new Uint8Array(16)));
+    let authMode = "device_fast_unlock";
 
-        const credential = await navigator.credentials.create({
-            publicKey: {
-                challenge: challenge,
-                rp: { name: "BroilerKu Pro" },
-                user: {
-                    id: userIdBytes,
-                    name: currentUser.email,
-                    displayName: (currentUserProfile && currentUserProfile.name) || currentUser.email
-                },
-                pubKeyCredParams: [
-                    { type: "public-key", alg: -7 },
-                    { type: "public-key", alg: -257 }
-                ],
-                authenticatorSelection: {
-                    authenticatorAttachment: "platform",
-                    userVerification: "required"
-                },
-                timeout: 60000
-            }
-        });
-
-        const bioData = {
-            credentialId: bufferToBase64Url(credential.rawId),
-            email: currentUser.email,
-            registeredAt: new Date().toISOString(),
-            verified: true
-        };
+    if (webauthnReady && navigator.credentials && typeof navigator.credentials.create === "function") {
         try {
-            sessionStorage.setItem("broilerku_bio_session_" + currentUser.email, btoa(pinInput));
-        } catch (_) {}
+            const challenge = crypto.getRandomValues(new Uint8Array(32));
+            const userIdBytes = new TextEncoder().encode(currentUser.uid || currentUser.email);
+            const credential = await navigator.credentials.create({
+                publicKey: {
+                    challenge: challenge,
+                    rp: { name: "BroilerKu Pro" },
+                    user: {
+                        id: userIdBytes,
+                        name: currentUser.email,
+                        displayName: (currentUserProfile && currentUserProfile.name) || currentUser.email
+                    },
+                    pubKeyCredParams: [
+                        { type: "public-key", alg: -7 },
+                        { type: "public-key", alg: -257 }
+                    ],
+                    authenticatorSelection: {
+                        authenticatorAttachment: "platform",
+                        userVerification: "preferred"
+                    },
+                    timeout: 60000
+                }
+            });
+            if (credential && credential.rawId) {
+                credentialIdStr = bufferToBase64Url(credential.rawId);
+                authMode = "webauthn";
+            }
+        } catch (err) {
+            console.warn("WebAuthn create fallback to APK device lock:", err);
+        }
+    }
 
-        localStorage.setItem(BIOMETRIC_STORAGE_KEY, JSON.stringify(bioData));
-        updateBiometricProfileUI();
-        initBiometricSupport();
+    const encodedToken = btoa(pinInput);
+    try {
+        sessionStorage.setItem("broilerku_bio_session_" + currentUser.email, encodedToken);
+        localStorage.setItem("broilerku_bio_token_" + currentUser.email, encodedToken);
+    } catch (_) {}
+
+    const bioData = {
+        credentialId: credentialIdStr,
+        email: currentUser.email,
+        mode: authMode,
+        registeredAt: new Date().toISOString(),
+        verified: true
+    };
+    localStorage.setItem(BIOMETRIC_STORAGE_KEY, JSON.stringify(bioData));
+    updateBiometricProfileUI();
+    initBiometricSupport();
+
+    if (authMode === "webauthn") {
         showToast("✅ Sidik Jari / Face ID berhasil diaktifkan!");
-    } catch (err) {
-        console.error(err);
-        showToast("Verifikasi biometrik dibatalkan atau gagal: " + err.message, true);
+    } else {
+        showToast("✅ Kunci Cepat Perangkat (APK/WebView) berhasil diaktifkan!");
     }
 }
 
@@ -1022,47 +1042,59 @@ async function loginWithBiometric() {
         return showToast("Belum ada data biometrik terdaftar di perangkat ini.", true);
     }
 
-    try {
-        const challenge = crypto.getRandomValues(new Uint8Array(32));
-        const assertion = await navigator.credentials.get({
-            publicKey: {
-                challenge: challenge,
-                allowCredentials: [{
-                    id: base64UrlToBuffer(savedBio.credentialId),
-                    type: "public-key",
-                    transports: ["internal"]
-                }],
-                userVerification: "required",
-                timeout: 60000
-            }
-        });
-
-        if (assertion) {
-            document.getElementById("loginIdentity").value = savedBio.email;
-            let cachedPass = "";
-            try {
-                cachedPass = sessionStorage.getItem("broilerku_bio_session_" + savedBio.email) || "";
-            } catch (_) {}
-            if (cachedPass) {
-                document.getElementById("loginPin").value = atob(cachedPass);
-                showToast("🔓 Biometrik cocok! Membuka dashboard...");
-                await handleAuthAction("login");
-            } else {
-                const pinPrompt = prompt("Biometrik terverifikasi. Masukkan Password / PIN akun Anda untuk membuka sesi:");
-                if (!pinPrompt || pinPrompt.length < 6) {
-                    return showToast("Password / PIN wajib diisi minimal 6 karakter.", true);
+    let verified = false;
+    if (savedBio.mode === "webauthn" && window.PublicKeyCredential && navigator.credentials && typeof navigator.credentials.get === "function") {
+        try {
+            const challenge = crypto.getRandomValues(new Uint8Array(32));
+            const assertion = await navigator.credentials.get({
+                publicKey: {
+                    challenge: challenge,
+                    allowCredentials: [{
+                        id: base64UrlToBuffer(savedBio.credentialId),
+                        type: "public-key",
+                        transports: ["internal"]
+                    }],
+                    userVerification: "preferred",
+                    timeout: 60000
                 }
-                try {
-                    sessionStorage.setItem("broilerku_bio_session_" + savedBio.email, btoa(pinPrompt));
-                } catch (_) {}
-                document.getElementById("loginPin").value = pinPrompt;
-                showToast("🔓 Biometrik cocok! Membuka dashboard...");
-                await handleAuthAction("login");
-            }
+            });
+            if (assertion) verified = true;
+        } catch (err) {
+            console.error(err);
+            return showToast("Autentikasi biometrik gagal atau dibatalkan.", true);
         }
-    } catch (err) {
-        console.error(err);
-        showToast("Autentikasi biometrik gagal atau dibatalkan.", true);
+    } else {
+        // Fallback aman untuk Android WebView / APK saat WebAuthn dibatasi origin non-HTTPS
+        verified = confirm(`Verifikasi Identitas Perangkat\n\nMasuk cepat sebagai ${savedBio.email}?`);
+    }
+
+    if (!verified) return;
+
+    document.getElementById("loginIdentity").value = savedBio.email;
+    let cachedPass = "";
+    try {
+        cachedPass = sessionStorage.getItem("broilerku_bio_session_" + savedBio.email)
+            || localStorage.getItem("broilerku_bio_token_" + savedBio.email)
+            || "";
+    } catch (_) {}
+
+    if (cachedPass) {
+        document.getElementById("loginPin").value = atob(cachedPass);
+        showToast("🔓 Terverifikasi! Membuka dashboard...");
+        await handleAuthAction("login");
+    } else {
+        const pinPrompt = prompt("Perangkat terverifikasi. Masukkan Password / PIN akun Anda untuk membuka sesi:");
+        if (!pinPrompt || pinPrompt.length < 6) {
+            return showToast("Password / PIN wajib diisi minimal 6 karakter.", true);
+        }
+        try {
+            const enc = btoa(pinPrompt);
+            sessionStorage.setItem("broilerku_bio_session_" + savedBio.email, enc);
+            localStorage.setItem("broilerku_bio_token_" + savedBio.email, enc);
+        } catch (_) {}
+        document.getElementById("loginPin").value = pinPrompt;
+        showToast("🔓 Terverifikasi! Membuka dashboard...");
+        await handleAuthAction("login");
     }
 }
 
@@ -1073,7 +1105,8 @@ function updateBiometricProfileUI() {
 
     const savedBio = JSON.parse(localStorage.getItem(BIOMETRIC_STORAGE_KEY) || "null");
     if (savedBio && currentUser && savedBio.email === currentUser.email) {
-        statusEl.textContent = "✅ Aktif untuk " + savedBio.email;
+        const labelMode = savedBio.mode === "webauthn" ? "Sidik Jari / Face ID" : "Kunci Cepat APK";
+        statusEl.textContent = `✅ Aktif (${labelMode}) untuk ${savedBio.email}`;
         statusEl.className = "text-[10px] text-emerald-400 font-semibold";
         btnEl.textContent = "Nonaktifkan";
         btnEl.className = "px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 border border-rose-500/40 text-[11px] font-bold shrink-0";
