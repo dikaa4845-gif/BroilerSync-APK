@@ -11,6 +11,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script>
 tailwind.config = {
     darkMode: 'class',
@@ -466,9 +467,9 @@ input:focus, select:focus { outline: none; border-color: #10b981; box-shadow: 0 
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <h2 class="text-base font-extrabold text-white tracking-tight">Riwayat Harian, FCR &amp; IP</h2>
             <div class="flex items-center gap-2">
-                <button type="button" onclick="switchTab('input'); switchInputMode('rapel');" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold hover:bg-amber-500/25 transition">
-                    <span>📥</span> Import / Rapel
-                </button>
+                <button type="button" onclick="openImportModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-bold hover:bg-emerald-500/25 transition">
+    <span>📥</span> Import
+</button>
                 <button type="button" onclick="exportLogsCSV()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-bold hover:bg-emerald-500/25 transition">
                     <span>📊</span> Export CSV
                 </button>
@@ -501,6 +502,26 @@ input:focus, select:focus { outline: none; border-color: #10b981; box-shadow: 0 
             </table>
         </div>
     </div>
+        <div id="importChoiceModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl p-4 w-full max-w-sm border border-zinc-800 space-y-3">
+        <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-white">Pilih Format Import Data</h3>
+            <button type="button" onclick="closeImportModal()" class="text-zinc-400 hover:text-white text-sm">✕</button>
+        </div>
+        <p class="text-xs text-zinc-400">Pilih format file data lama yang ingin Anda masukkan ke kandang aktif:</p>
+
+        <button type="button" onclick="triggerImportFile('json')" class="w-full py-2.5 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-left text-xs font-bold text-amber-300 transition">
+            📄 Import JSON (.json)
+        </button>
+
+        <button type="button" onclick="triggerImportFile('excel')" class="w-full py-2.5 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-left text-xs font-bold text-emerald-300 transition">
+            📊 Import Excel / CSV (.xlsx, .xls, .csv)
+        </button>
+
+        <input type="file" id="importFileInput" class="hidden" onchange="handleImportFileSelected(event)">
+    </div>
+</div>
+
     </section>
 
     <!-- ==================== VIEW D: SIMULATOR PANEN & ANALISIS ==================== -->
@@ -2478,6 +2499,201 @@ async function handleJsonFileUpload(event) {
         showToast("File JSON rusak atau tidak valid: " + err.message, true);
     } finally {
         event.target.value = "";
+    }
+}
+let selectedImportType = "json";
+
+function openImportModal() {
+    if (!activeKandang) {
+        if (typeof showToast === "function") showToast("Pilih kandang terlebih dahulu!", true);
+        else alert("Pilih kandang terlebih dahulu!");
+        return;
+    }
+    const m = document.getElementById("importChoiceModal");
+    if (m) m.classList.remove("hidden");
+}
+
+function closeImportModal() {
+    const m = document.getElementById("importChoiceModal");
+    if (m) m.classList.add("hidden");
+}
+
+function triggerImportFile(type) {
+    selectedImportType = type;
+    const input = document.getElementById("importFileInput");
+    if (!input) return;
+
+    input.value = "";
+    input.accept = type === "json"
+        ? ".json,application/json"
+        : ".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv";
+    input.click();
+}
+
+function handleImportFileSelected(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    if (selectedImportType === "json") {
+        reader.onload = async (e) => {
+            try {
+                const parsed = JSON.parse(e.target.result);
+                let rows = [];
+                if (Array.isArray(parsed)) rows = parsed;
+                else if (parsed && Array.isArray(parsed.logs)) rows = parsed.logs;
+                else if (parsed && Array.isArray(parsed.data)) rows = parsed.data;
+                else if (parsed && typeof parsed === "object") {
+                    rows = Object.entries(parsed).map(([k, v]) => ({
+                        day: v.day || parseInt(String(k).replace(/\D/g, ""), 10),
+                        ...v
+                    }));
+                }
+                await applyImportedRows(rows, "JSON");
+                closeImportModal();
+            } catch (err) {
+                console.error("Import JSON error:", err);
+                if (typeof showToast === "function") showToast("File JSON rusak atau tidak valid: " + err.message, true);
+                else alert("File JSON tidak valid: " + err.message);
+            } finally {
+                event.target.value = "";
+            }
+        };
+        reader.readAsText(file);
+    } else {
+        const isCsv = file.name.toLowerCase().endsWith(".csv");
+        if (isCsv || typeof XLSX === "undefined") {
+            reader.onload = async (e) => {
+                try {
+                    const rows = parseCsvRows(e.target.result);
+                    await applyImportedRows(rows, "CSV");
+                    closeImportModal();
+                } catch (err) {
+                    console.error("Import CSV error:", err);
+                    if (typeof showToast === "function") showToast("Gagal membaca file CSV: " + err.message, true);
+                    else alert("Gagal membaca file CSV: " + err.message);
+                } finally {
+                    event.target.value = "";
+                }
+            };
+            reader.readAsText(file);
+        } else {
+            reader.onload = async (e) => {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: "array" });
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(firstSheet);
+                    await applyImportedRows(rows, "Excel");
+                    closeImportModal();
+                } catch (err) {
+                    console.error("Import Excel error:", err);
+                    if (typeof showToast === "function") showToast("Gagal membaca file Excel: " + err.message, true);
+                    else alert("Gagal membaca file Excel: " + err.message);
+                } finally {
+                    event.target.value = "";
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+    }
+}
+
+function parseCsvRows(text) {
+    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (lines.length < 2) return [];
+    const delimiter = lines[0].includes(";") ? ";" : ",";
+    const headers = lines[0].split(delimiter).map(h => h.trim().toLowerCase());
+
+    return lines.slice(1).map(line => {
+        const cols = line.split(delimiter).map(c => c.trim());
+        const item = {};
+        headers.forEach((h, i) => { item[h] = cols[i] ?? ""; });
+        return item;
+    });
+}
+
+async function applyImportedRows(rawRows, sourceLabel = "File") {
+    if (!activeKandang) {
+        if (typeof showToast === "function") showToast("Pilih kandang terlebih dahulu!", true);
+        return;
+    }
+
+    if (!Array.isArray(rawRows) || rawRows.length === 0) {
+        if (typeof showToast === "function") showToast("Tidak ada baris data valid untuk diimport.", true);
+        return;
+    }
+
+    const normalized = [];
+    rawRows.forEach((item) => {
+        if (!item || typeof item !== "object") return;
+        const dayVal = parseInt(item.day ?? item.hari ?? item.umur ?? item.age, 10);
+        if (!dayVal || dayVal < 1) return;
+
+        const fallbackDate = (typeof getDateForDay === "function") ? getDateForDay(dayVal) : "";
+
+        normalized.push({
+            day: dayVal,
+            date: item.date ?? item.tanggal ?? fallbackDate,
+            mati: parseInt(item.mati ?? item.mortality ?? 0, 10) || 0,
+            afkir: parseInt(item.afkir ?? item.culling ?? 0, 10) || 0,
+            pakanMasukZak: parseFloat(item.pakanMasukZak ?? item.masukZak ?? item.masuk ?? 0) || 0,
+            pakanZak: parseFloat(item.pakanZak ?? item.pakan_zak ?? item.zak ?? item.pakan ?? item.pakai ?? 0) || 0,
+            bw: parseInt(item.bw ?? item.bobot ?? item.bobotGram ?? item.bobot_gram ?? 0, 10) || 0,
+            panenEkor: parseInt(item.panenEkor ?? item.panen_ekor ?? item.panen ?? 0, 10) || 0,
+            panenKg: parseFloat(item.panenKg ?? item.panen_kg ?? 0) || 0,
+            note: String(item.note ?? item.catatan ?? "").trim()
+        });
+    });
+
+    if (normalized.length === 0) {
+        if (typeof showToast === "function") showToast("Format tidak ditemukan atau tidak ada data hari valid (day/hari).", true);
+        return;
+    }
+
+    const offlineMode = (typeof isOfflineDemoMode !== "undefined" && isOfflineDemoMode) || (typeof db === "undefined" || !db);
+    const actorName = (typeof currentUser !== "undefined" && (currentUser?.displayName || currentUser?.email))
+        ? `${currentUser.displayName || currentUser.email} (Import ${sourceLabel})`
+        : `Import ${sourceLabel}`;
+
+    if (offlineMode) {
+        normalized.forEach((entry) => {
+            const idx = activeLogs.findIndex((l) => Number(l.day) === entry.day);
+            const docId = `day_${String(entry.day).padStart(3, "0")}`;
+            const fullEntry = { id: docId, ...(idx !== -1 ? activeLogs[idx] : {}), ...entry, updatedBy: actorName };
+            if (idx !== -1) activeLogs[idx] = fullEntry;
+            else activeLogs.push(fullEntry);
+        });
+
+        activeLogs.sort((a, b) => Number(a.day) - Number(b.day));
+        localStorage.setItem("broilersync_logs_" + activeKandang.id, JSON.stringify(activeLogs));
+        if (typeof recalculateAndRenderAll === "function") recalculateAndRenderAll();
+        if (typeof showToast === "function") showToast(`Berhasil mengimport ${normalized.length} hari data dari ${sourceLabel}!`);
+        if (typeof switchTab === "function") switchTab("history");
+        return;
+    }
+
+    try {
+        const batch = db.batch();
+        const kdRef = db.collection("kandangs").doc(activeKandang.id);
+
+        normalized.forEach((entry) => {
+            const docId = `day_${String(entry.day).padStart(3, "0")}`;
+            const logRef = kdRef.collection("logs").doc(docId);
+            batch.set(logRef, {
+                ...entry,
+                updatedBy: actorName,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true });
+        });
+
+        await batch.commit();
+        if (typeof showToast === "function") showToast(`Berhasil mengimport ${normalized.length} hari data dari ${sourceLabel} ke cloud!`);
+        if (typeof switchTab === "function") switchTab("history");
+    } catch (err) {
+        console.error("Import cloud error:", err);
+        if (typeof showToast === "function") showToast("Gagal sinkronisasi import ke cloud: " + err.message, true);
     }
 }
 
