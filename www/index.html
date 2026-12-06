@@ -1626,9 +1626,32 @@
       setInterval(updateLiveClock, 1000);
       updateLiveClock();
 
-      /* ================= PROFILE PHOTO ================= */
+      /* ================= PROFILE PHOTO (PER EMAIL / AKUN) ================= */
+      function getProfilePhotoStorageKey() {
+        let identity = "";
+        if (auth && auth.currentUser && auth.currentUser.email) {
+          identity = normalizeEmail(auth.currentUser.email);
+        }
+        if (!identity) {
+          const profEmail = normalizeEmail(document.getElementById("profEmailText")?.textContent || "");
+          if (profEmail && profEmail.indexOf("@") !== -1) identity = profEmail;
+        }
+        if (!identity) {
+          try {
+            const saved = JSON.parse(localStorage.getItem("broilerku_secure_session") || "{}");
+            identity = normalizeEmail(saved.email || saved.petugas || "");
+          } catch (_) {}
+        }
+        if (!identity) {
+          const profName = normalizeEmail(document.getElementById("profNameText")?.textContent || "");
+          if (profName && profName !== "-") identity = profName;
+        }
+        return identity ? `broilerku_profile_photo_${identity}` : "broilerku_profile_photo_guest";
+      }
+
       function renderProfilePhoto() {
-        const dataUrl = localStorage.getItem("broilerku_profile_photo") || "";
+        const photoKey = getProfilePhotoStorageKey();
+        const dataUrl = localStorage.getItem(photoKey) || "";
         const pairs = [
           ["profilePhotoImg", "profilePhotoFallback"],
           ["hdrAvatarImg", "hdrAvatarInitial"],
@@ -1663,9 +1686,9 @@
             const ctx = canvas.getContext("2d");
             ctx.drawImage(img, 0, 0, w, h);
             const compressed = canvas.toDataURL("image/jpeg", 0.82);
-            localStorage.setItem("broilerku_profile_photo", compressed);
+            localStorage.setItem(getProfilePhotoStorageKey(), compressed);
             renderProfilePhoto();
-            showToast("Foto Profil Diperbarui", "Foto berhasil disimpan di profil Anda.");
+            showToast("Foto Profil Diperbarui", "Foto berhasil disimpan khusus untuk akun ini.");
           };
           img.src = String(reader.result || "");
         };
@@ -3477,6 +3500,7 @@
       function signOutApp() {
         if (typeof unsubLogs === "function") unsubLogs();
         if (auth && auth.currentUser) auth.signOut().catch(() => {});
+        localStorage.removeItem("broilerku_profile_photo");
         activeRoomId = "";
         activeRoomData = null;
         logsMap = {};
@@ -3631,10 +3655,12 @@
         document.getElementById("profilePhotoInput")?.addEventListener("change", (e) => {
           const file = e.target.files && e.target.files[0];
           if (file) compressAndSavePhoto(file);
+          e.target.value = "";
         });
         document.getElementById("removePhotoBtn")?.addEventListener("click", () => {
-          localStorage.removeItem("broilerku_profile_photo");
+          localStorage.removeItem(getProfilePhotoStorageKey());
           renderProfilePhoto();
+          showToast("Foto Dihapus", "Foto profil untuk akun ini telah dihapus.");
         });
 
         // Multi-room switch
