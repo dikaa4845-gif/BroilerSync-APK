@@ -789,8 +789,8 @@
         <div id="loginFormFieldsWrap">
           <span class="sec-label">PILIH PERAN</span>
           <div class="role-grid">
-            <button type="button" id="roleOwnerBtn" class="role-btn active" onclick="window.__setBroilerRole && window.__setBroilerRole('owner')"><span>Pemilik / Bos</span></button>
-            <button type="button" id="roleAbkBtn" class="role-btn" onclick="window.__setBroilerRole && window.__setBroilerRole('abk')"><span>ABK Kandang</span></button>
+            <button type="button" id="roleOwnerBtn" class="role-btn active" onclick="window.__setBroilerRole && window.__setBroilerRole('owner', true)"><span>Pemilik / Bos</span></button>
+            <button type="button" id="roleAbkBtn" class="role-btn" onclick="window.__setBroilerRole && window.__setBroilerRole('abk', true)"><span>ABK Kandang</span></button>
           </div>
 
           <div class="field-group">
@@ -1582,12 +1582,34 @@
         return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).padStart(16, "0");
       }
 
-      function setRole(role) {
-        selectedRole = role === "abk" ? "abk" : "owner";
+      function clearLoginFormInputs() {
+        ["petugasNameInput", "roomIdInput", "ownerPinInput", "abkPinInput", "resetEmailInput"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.value = "";
+        });
+        const pinInp = document.getElementById("ownerPinInput");
+        const pinBtn = document.getElementById("toggleOwnerPinBtn");
+        if (pinInp) pinInp.type = "password";
+        if (pinBtn) pinBtn.textContent = "Lihat";
+        const abkInp = document.getElementById("abkPinInput");
+        const abkBtn = document.getElementById("toggleAbkPinBtn");
+        if (abkInp) abkInp.type = "password";
+        if (abkBtn) abkBtn.textContent = "Lihat";
+        showErr("");
+        showOk("");
+      }
+
+      function setRole(role, shouldResetInputs) {
+        const nextRole = role === "abk" ? "abk" : "owner";
+        const changed = nextRole !== selectedRole;
+        selectedRole = nextRole;
         const ownerBtn = document.getElementById("roleOwnerBtn");
         const abkBtn = document.getElementById("roleAbkBtn");
         if (ownerBtn) ownerBtn.classList.toggle("active", selectedRole === "owner");
         if (abkBtn) abkBtn.classList.toggle("active", selectedRole === "abk");
+        if (shouldResetInputs && changed) {
+          clearLoginFormInputs();
+        }
       }
       window.__setBroilerRole = setRole;
 
@@ -2238,28 +2260,62 @@
         return anonCred.user;
       }
 
-      async function saveBiometricSession(payload) {
+      function getBiometricVault() {
+        try {
+          const raw = localStorage.getItem("broilerku_bio_vault");
+          const parsed = raw ? JSON.parse(raw) : null;
+          return (parsed && parsed.enabled && parsed.roomId && parsed.secret) ? parsed : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      async function saveBiometricSession(payload, explicitEnroll) {
+        const existingVault = getBiometricVault();
+        if (!explicitEnroll && !existingVault) return false;
+        const vaultRecord = {
+          enabled: true,
+          roomId: payload.roomId,
+          petugas: payload.petugas,
+          secret: payload.secret,
+          abkPin: payload.abkPin || "",
+          role: payload.role || "owner",
+          updatedAt: new Date().toISOString()
+        };
+        try {
+          localStorage.setItem("broilerku_bio_vault", JSON.stringify(vaultRecord));
+        } catch (_) {}
+
         try {
           const bio = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeBiometric;
-          if (!bio || typeof bio.isAvailable !== "function") return false;
+          if (!bio || typeof bio.isAvailable !== "function") return Boolean(explicitEnroll);
           const avail = await bio.isAvailable();
-          if (!avail || !avail.isAvailable) return false;
+          if (!avail || !avail.isAvailable) return Boolean(explicitEnroll);
           await bio.setCredentials({
-            username: payload.petugas || payload.roomId,
-            password: JSON.stringify(payload),
-            server: `broilerku_${payload.roomId}`
+            username: vaultRecord.petugas || vaultRecord.roomId,
+            password: JSON.stringify(vaultRecord),
+            server: "broilerku_primary_bio"
+          });
+          await bio.setCredentials({
+            username: vaultRecord.petugas || vaultRecord.roomId,
+            password: JSON.stringify(vaultRecord),
+            server: `broilerku_${vaultRecord.roomId}`
           });
           return true;
-        } catch (_) { return false; }
+        } catch (_) {
+          return Boolean(explicitEnroll);
+        }
       }
 
       async function loginWithBiometric() {
         showErr("");
+        const vault = getBiometricVault();
         const savedRaw = localStorage.getItem("broilerku_secure_session");
         let saved = null;
         try { saved = savedRaw ? JSON.parse(savedRaw) : null; } catch (_) {}
 
-        const targetRoom = cleanRoomId(document.getElementById("roomIdInput")?.value) || (saved && saved.roomId) || "kandang1";
+        const typedRoom = cleanRoomId(document.getElementById("roomIdInput")?.value);
+        const targetRoom = typedRoom || (vault && vault.roomId) || (saved && saved.roomId) || "";
         const bio = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeBiometric;
 
         if (bio && typeof bio.isAvailable === "function") {
@@ -2271,16 +2327,32 @@
                 title: "Masuk Cepat Biometrik",
                 subtitle: "Gunakan sidik jari atau Face ID"
               });
-              const creds = await bio.getCredentials({ server: `broilerku_${targetRoom}` });
+              let creds = null;
+              try { creds = await bio.getCredentials({ server: "broilerku_primary_bio" }); } catch (_) {}
+              if ((!creds || !creds.password) && targetRoom) {
+                try { creds = await bio.getCredentials({ server: `broilerku_${targetRoom}` }); } catch (_) {}
+              }
               if (creds && creds.password) {
                 const parsed = JSON.parse(creds.password);
                 await enterRoomSession(Object.assign({}, parsed, {
                   roomIdRaw: parsed.roomId || targetRoom,
                   pinRaw: parsed.secret,
+                  abkPinRaw: parsed.abkPin || "",
                   petugasRaw: parsed.petugas,
-                  roleRaw: parsed.role,
+                  roleRaw: parsed.role || "owner",
                   fromBiometric: true
                 }));
+                return;
+              }
+              if (vault) {
+                await enterRoomSession({
+                  roomIdRaw: vault.roomId,
+                  pinRaw: vault.secret,
+                  abkPinRaw: vault.abkPin || "",
+                  petugasRaw: vault.petugas,
+                  roleRaw: vault.role || "owner",
+                  fromBiometric: true
+                });
                 return;
               }
             }
@@ -2289,12 +2361,24 @@
           }
         }
 
+        if (vault) {
+          await enterRoomSession({
+            roomIdRaw: vault.roomId,
+            pinRaw: vault.secret,
+            abkPinRaw: vault.abkPin || "",
+            petugasRaw: vault.petugas,
+            roleRaw: vault.role || "owner",
+            fromBiometric: true
+          });
+          return;
+        }
+
         const typedPin = String(document.getElementById("ownerPinInput")?.value || "").trim();
         const activePin = typedPin || (saved && saved.secret) || "";
         const activePetugas = String(document.getElementById("petugasNameInput")?.value || "").trim() || (saved && saved.petugas) || "";
-        if (!activePin) {
-          document.getElementById("ownerPinInput")?.focus();
-          return showErr("Masukkan Password / PIN terlebih dahulu sebelum memakai Masuk Cepat.");
+        if (!activePin || !targetRoom) {
+          document.getElementById("petugasNameInput")?.focus();
+          return showErr("Biometrik belum diaktifkan. Silakan login manual lalu aktifkan Biometrik di menu Atur.");
         }
         await enterRoomSession({
           roomIdRaw: targetRoom,
@@ -2428,15 +2512,19 @@
         const sessionRecord = {
           roomId,
           petugas,
-          secret: secret || "",
-          abkPin: abkPin || "",
           role: resolvedRole,
           email: userEmail || "",
           autoLogin: true
         };
         localStorage.setItem("broilerku_secure_session", JSON.stringify(sessionRecord));
-        if (!fromBiometric && secret) {
-          saveBiometricSession(sessionRecord).catch(() => {});
+        if (secret) {
+          saveBiometricSession({
+            roomId,
+            petugas,
+            secret,
+            abkPin: abkPin || "",
+            role: resolvedRole
+          }, false).catch(() => {});
         }
 
         const displayName = petugas.indexOf("@") !== -1 ? petugas.split("@")[0] : petugas;
@@ -3497,15 +3585,42 @@
         );
       }
 
+      function updateBiometricButtonLabel() {
+        const lbl = document.getElementById("quickLoginLabel");
+        if (!lbl) return;
+        const vault = getBiometricVault();
+        if (vault) {
+          const shortName = (vault.petugas || vault.roomId).split("@")[0];
+          lbl.textContent = `Sidik Jari (${shortName})`;
+        } else {
+          lbl.textContent = "Sidik Jari / PIN";
+        }
+      }
+
       function signOutApp() {
         if (typeof unsubLogs === "function") unsubLogs();
         if (auth && auth.currentUser) auth.signOut().catch(() => {});
+        localStorage.removeItem("broilerku_secure_session");
         localStorage.removeItem("broilerku_profile_photo");
         activeRoomId = "";
         activeRoomData = null;
         logsMap = {};
         computedRows = [];
         isCloudConnected = false;
+
+        setRole("owner", false);
+        clearLoginFormInputs();
+        updateBiometricButtonLabel();
+
+        const quickBox = document.getElementById("universalQuickBox");
+        const formWrap = document.getElementById("loginFormFieldsWrap");
+        const advWrap = document.getElementById("advancedLoginWrap");
+        const resetBox = document.getElementById("resetPasswordBox");
+        if (quickBox) quickBox.style.display = "none";
+        if (formWrap) formWrap.style.display = "block";
+        if (advWrap) advWrap.style.display = "none";
+        if (resetBox) resetBox.style.display = "none";
+
         document.getElementById("mainDashboard").style.display = "none";
         document.getElementById("mainNav").style.display = "none";
         document.getElementById("mainHeader").style.display = "none";
@@ -3521,44 +3636,59 @@
         if (savedRaw) {
           try {
             savedSession = JSON.parse(savedRaw);
-            if (savedSession && savedSession.roomId) document.getElementById("roomIdInput").value = savedSession.roomId;
-            if (savedSession && savedSession.petugas) document.getElementById("petugasNameInput").value = savedSession.petugas;
-            if (savedSession && savedSession.secret) document.getElementById("ownerPinInput").value = savedSession.secret;
-            const lbl = document.getElementById("quickLoginLabel");
-            if (lbl && savedSession && savedSession.petugas && savedSession.roomId) {
-              lbl.textContent = `Masuk Cepat (${savedSession.petugas} • ${savedSession.roomId})`;
-            }
           } catch (_) {}
         }
 
         const quickBox = document.getElementById("universalQuickBox");
         const formWrap = document.getElementById("loginFormFieldsWrap");
-        if (savedSession && savedSession.roomId && savedSession.secret && quickBox && formWrap) {
+        if (savedSession && savedSession.roomId && savedSession.autoLogin && quickBox && formWrap) {
           quickBox.style.display = "block";
           formWrap.style.display = "none";
           document.getElementById("universalQuickDesc").textContent =
-            `Siap masuk ke kandang "${savedSession.roomId}" sebagai ${savedSession.role === "abk" ? "ABK Kandang" : "Pemilik / Bos"}.`;
+            `Sesi aktif di kandang "${savedSession.roomId}" sebagai ${savedSession.role === "abk" ? "ABK Kandang" : "Pemilik / Bos"}.`;
           document.getElementById("universalQuickMeta").textContent = savedSession.petugas || savedSession.roomId;
+        } else {
+          clearLoginFormInputs();
+          if (quickBox) quickBox.style.display = "none";
+          if (formWrap) formWrap.style.display = "block";
         }
+        updateBiometricButtonLabel();
 
         document.getElementById("universalOneTapBtn")?.addEventListener("click", async () => {
           const cur = JSON.parse(localStorage.getItem("broilerku_secure_session") || "{}");
-          if (!cur.roomId || !cur.secret) {
+          if (!cur.roomId) {
             if (quickBox) quickBox.style.display = "none";
             if (formWrap) formWrap.style.display = "block";
             return;
           }
-          await enterRoomSession({
-            roomIdRaw: cur.roomId,
-            pinRaw: cur.secret,
-            abkPinRaw: cur.abkPin || "",
-            petugasRaw: cur.petugas || "",
-            roleRaw: cur.role || selectedRole,
-            fromBiometric: false
+          const cached = readLocalRoomState(cur.roomId);
+          const fallbackRoom = (cached && cached.room && Object.keys(cached.room).length) ? cached.room : {
+            roomId: cur.roomId,
+            farmName: cur.roomId,
+            petugasName: cur.petugas || "Petugas",
+            chickIn: new Date().toISOString().slice(0, 10),
+            initPop: 12500,
+            initWeight: 36,
+            bagKg: 50,
+            strain: "Cobb 500"
+          };
+          const hasFirebaseUser = Boolean(auth && auth.currentUser);
+          activateDashboardSession({
+            roomId: cur.roomId,
+            roomData: fallbackRoom,
+            resolvedRole: cur.role || selectedRole,
+            petugas: cur.petugas || "Petugas",
+            userEmail: cur.email || "",
+            secret: "",
+            abkPin: "",
+            fromBiometric: true,
+            offlineMode: !hasFirebaseUser
           });
         });
 
         document.getElementById("toggleFullLoginFormBtn")?.addEventListener("click", () => {
+          localStorage.removeItem("broilerku_secure_session");
+          clearLoginFormInputs();
           if (quickBox) quickBox.style.display = "none";
           if (formWrap) formWrap.style.display = "block";
         });
@@ -3573,8 +3703,8 @@
           if (f) handleImportFile(f, true);
         });
 
-        document.getElementById("roleOwnerBtn")?.addEventListener("click", (e) => { e.preventDefault(); setRole("owner"); });
-        document.getElementById("roleAbkBtn")?.addEventListener("click", (e) => { e.preventDefault(); setRole("abk"); });
+        document.getElementById("roleOwnerBtn")?.addEventListener("click", (e) => { e.preventDefault(); setRole("owner", true); });
+        document.getElementById("roleAbkBtn")?.addEventListener("click", (e) => { e.preventDefault(); setRole("abk", true); });
         document.getElementById("toggleOwnerPinBtn")?.addEventListener("click", () => toggleInputVis("ownerPinInput", "toggleOwnerPinBtn"));
         document.getElementById("toggleAbkPinBtn")?.addEventListener("click", () => toggleInputVis("abkPinInput", "toggleAbkPinBtn"));
 
@@ -3668,12 +3798,17 @@
           const targetId = cleanRoomId(e.target.value);
           if (!targetId || targetId === activeRoomId) return;
           const saved = JSON.parse(localStorage.getItem("broilerku_secure_session") || "{}");
-          if (!saved.secret) return;
+          const vault = getBiometricVault();
+          const pinToUse = (vault && vault.secret) || "";
+          if (!pinToUse) {
+            alert("Untuk keamanan saat berpindah ke ID kandang lain, silakan keluar akun dan masukkan PIN kandang tujuan.");
+            return;
+          }
           await enterRoomSession({
             roomIdRaw: targetId,
-            pinRaw: saved.secret,
-            abkPinRaw: saved.abkPin || "",
-            petugasRaw: saved.petugas || "",
+            pinRaw: pinToUse,
+            abkPinRaw: (vault && vault.abkPin) || "",
+            petugasRaw: saved.petugas || (vault && vault.petugas) || "",
             roleRaw: saved.role || selectedRole,
             fromBiometric: true
           });
@@ -3688,10 +3823,28 @@
         });
 
         document.getElementById("enrollBioBtn")?.addEventListener("click", async () => {
-          const savedRawNow = localStorage.getItem("broilerku_secure_session");
-          if (!savedRawNow) return alert("Data sesi belum tersimpan.");
-          const ok = await saveBiometricSession(JSON.parse(savedRawNow));
-          alert(ok ? "Biometrik perangkat berhasil diaktifkan." : "Biometrik perangkat belum tersedia di lingkungan ini.");
+          if (!activeRoomId) return alert("Masuk ke kandang terlebih dahulu.");
+          const existingVault = getBiometricVault();
+          let pinForBio = (existingVault && existingVault.roomId === activeRoomId) ? existingVault.secret : "";
+          if (!pinForBio) {
+            const entered = prompt("Masukkan PIN / Kata Sandi akun ini sekali saja untuk mengunci Biometrik:");
+            if (!entered || entered.trim().length < 4) {
+              return alert("Aktivasi biometrik dibatalkan (PIN minimal 4 karakter).");
+            }
+            pinForBio = entered.trim();
+          }
+          const petugasNow = document.getElementById("profNameText")?.textContent || "Petugas";
+          const ok = await saveBiometricSession({
+            roomId: activeRoomId,
+            petugas: petugasNow,
+            secret: pinForBio,
+            abkPin: "",
+            role: selectedRole
+          }, true);
+          updateBiometricButtonLabel();
+          alert(ok
+            ? "Biometrik berhasil diaktifkan! Saat keluar akun, form login akan kosong namun Anda tetap bisa masuk 1-ketuk via Sidik Jari."
+            : "Biometrik perangkat belum tersedia.");
         });
 
         // Inputs & actions
