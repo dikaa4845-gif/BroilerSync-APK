@@ -1,0 +1,53 @@
+name: Build & Publish OTA Update BroilerSync Pro
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Nomor Versi Baru (contoh: 9.5.0)'
+        required: true
+        default: '9.5.0'
+      notes:
+        description: 'Catatan Pembaruan (Changelog)'
+        required: true
+        default: 'Pembaruan sistem & peningkatan performa aplikasi'
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  publish-ota:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Siapkan bundel web & version.json
+        run: |
+          mkdir -p dist
+          cp -r www/* dist/ 2>/dev/null || cp index.html logo-broilerku.png dist/ 2>/dev/null || true
+          cd dist && zip -r ../update.zip . && cd ..
+          cp update.zip dist/update.zip
+
+          VERSION="${{ github.event.inputs.version || '9.5.0' }}"
+          NOTES="${{ github.event.inputs.notes || 'Pembaruan otomatis dari GitHub Actions' }}"
+          BUNDLE_URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/update.zip"
+
+          cat <<EOF > dist/version.json
+          {
+            "version": "$VERSION",
+            "notes": "$NOTES",
+            "bundleUrl": "$BUNDLE_URL",
+            "updatedAt": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+          }
+          EOF
+
+      - name: Deploy ke GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
