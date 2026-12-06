@@ -82,10 +82,6 @@ input:focus, select:focus { outline: none; border-color: #10b981; box-shadow: 0 
                 <button type="button" onclick="handleAuthAction('login')" id="btnLogin" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:scale-[0.99] text-zinc-950 font-extrabold text-sm transition shadow-lg shadow-emerald-500/20">
                     Masuk ke Dashboard
                 </button>
-                <button type="button" onclick="loginWithBiometric()" id="btnBiometricLogin" class="hidden w-full py-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-[0.99] text-emerald-300 font-extrabold text-xs border border-emerald-500/40 transition flex items-center justify-center gap-2 shadow-md">
-                    <span class="text-base">👆</span>
-                    <span id="biometricBtnLabel">Masuk Cepat dengan Sidik Jari / Wajah</span>
-                </button>
                 <button type="button" onclick="handleAuthAction('register')" id="btnRegister" class="w-full py-2.5 rounded-xl bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 font-semibold text-xs border border-zinc-700/70 transition">
                     Daftar Akun Baru (Owner / ABK)
                 </button>
@@ -474,7 +470,7 @@ input:focus, select:focus { outline: none; border-color: #10b981; box-shadow: 0 
                 <button type="button" onclick="openImportModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-bold hover:bg-emerald-500/25 transition">
     <span>📥</span> Import
 </button>
-                <button type="button" onclick="exportLogsCSV()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-bold hover:bg-emerald-500/25 transition">
+                <button type="button" onclick="exportCsvData()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-bold hover:bg-emerald-500/25 transition">
                     <span>📊</span> Export CSV
                 </button>
             </div>
@@ -716,17 +712,6 @@ input:focus, select:focus { outline: none; border-color: #10b981; box-shadow: 0 
                 Email: <span id="profileEmailText" class="text-zinc-200 font-semibold">-</span><br>
                 Peran: <span id="profileRoleText" class="text-emerald-400 font-bold uppercase">-</span>
             </div>
-            <div class="mt-3 p-3 rounded-2xl bg-zinc-900/90 border border-zinc-800 space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                    <div>
-                        <div class="text-xs font-bold text-white flex items-center gap-1.5"><span>👆</span> Login Biometrik</div>
-                        <div id="biometricStatusDesc" class="text-[10px] text-zinc-400 mt-0.5">Sidik jari / Face ID di perangkat ini</div>
-                    </div>
-                    <button type="button" id="btnToggleBiometric" onclick="toggleBiometricSetup()" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-[11px] font-extrabold transition shrink-0">
-                        Aktifkan
-                    </button>
-                </div>
-            </div>
         </div>
         <button type="button" onclick="saveUserProfile()" class="w-full py-2.5 rounded-xl bg-emerald-500 text-zinc-950 font-extrabold text-xs">Simpan Profil</button>
     </div>
@@ -939,7 +924,6 @@ async function handleAuthAction(mode) {
         };
         localStorage.setItem(localProfileKey, JSON.stringify(currentUserProfile));
         localStorage.setItem("broilersync_local_profile", JSON.stringify(currentUserProfile));
-        saveBiometricPendingCreds(email, pin);
         enterMainDashboard();
         return showToast("Masuk dalam Mode Penyimpanan Lokal");
     }
@@ -971,10 +955,8 @@ async function handleAuthAction(mode) {
                 createdAt: firebase.firestore.FieldValue.serverTimestamp()
             });
             showToast(finalRole === "abk" ? "Akun ABK berhasil dibuat!" : "Akun Pemilik Kandang berhasil dibuat!");
-            saveBiometricPendingCreds(email, pin);
         } else {
             await auth.signInWithEmailAndPassword(email, pin);
-            saveBiometricPendingCreds(email, pin);
             showToast("Selamat datang kembali!");
         }
     } catch (err) {
@@ -1033,7 +1015,6 @@ async function logoutUser() {
         document.getElementById("appMain").classList.add("hidden");
         document.getElementById("appBottomNav").classList.add("hidden");
     }
-    initBiometricLoginUI();
     showToast("Berhasil keluar akun");
 }
 
@@ -1619,7 +1600,13 @@ function recalculateAndRenderAll() {
         const curLive = Math.max(0, popAwal - (totalMati + totalAfkir) - totalPanenEkor);
         const curCumFeedKg = totalZak * 50;
         const curBiomassKg = ((curLive * (latestBw || 0)) / 1000) + totalPanenKg;
-        const curFcr = (curBiomassKg > 0 && latestBw > 0) ? Number((curCumFeedKg / curBiomassKg).toFixed(2)) : null;
+        const curFcr = (curBiomassKg > 0 && latestBw > 0) ? Number((curCumFeedKg / curBiomassKg).toFixed(3)) : null;
+        const dayStdFcr = BROILER_STD[l.day] ? BROILER_STD[l.day].fcr : null;
+        let dayIp = null;
+        if (curFcr && curFcr > 0 && l.day > 0 && latestBw > 0 && popAwal > 0) {
+            const curLivability = 100 - (((totalMati + totalAfkir) / popAwal) * 100);
+            dayIp = Math.round(((curLivability * (latestBw / 1000)) / (curFcr * l.day)) * 100);
+        }
 
         window._dailySeries.push({
             day: l.day,
@@ -1627,7 +1614,9 @@ function recalculateAndRenderAll() {
             afkir: a,
             bw: curBw > 0 ? curBw : null,
             adg: dayAdg,
-            fcr: curFcr
+            fcr: curFcr,
+            stdFcr: dayStdFcr,
+            ip: dayIp
         });
     });
 
@@ -2257,7 +2246,6 @@ function openProfileModal() {
     } else {
         document.getElementById("profileAvatarPreview").innerHTML = "👤";
     }
-    refreshBiometricProfileUI();
     openModal("profileModal");
 }
 
@@ -2804,238 +2792,11 @@ function recoverFrozenUi() {
     renderMascotLogos();
 }
 
-
-/* ==========================================================================
-   10. AKSES BIOMETRIK PERANGKAT (WEBAUTHN: SIDIK JARI / FACE ID)
-   ========================================================================== */
-const BIOMETRIC_STORAGE_KEY = "broilersync_biometric_vault_v1";
-let _sessionPlainPin = "";
-
-function saveBiometricPendingCreds(email, pin) {
-    if (email && pin) {
-        _sessionPlainPin = pin;
-        try {
-            const existing = getBiometricVault();
-            if (existing && existing.email === email && existing.credentialId) {
-                existing.encPin = btoa(unescape(encodeURIComponent(pin)));
-                localStorage.setItem(BIOMETRIC_STORAGE_KEY, JSON.stringify(existing));
-            }
-        } catch (_) {}
-    }
-}
-
-function getBiometricVault() {
-    try {
-        return JSON.parse(localStorage.getItem(BIOMETRIC_STORAGE_KEY) || "null");
-    } catch (_) {
-        return null;
-    }
-}
-
-function bufToBase64Url(buffer) {
-    const bytes = new Uint8Array(buffer);
-    let str = "";
-    for (let i = 0; i < bytes.byteLength; i++) str += String.fromCharCode(bytes[i]);
-    return btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-function base64UrlToBuf(base64url) {
-    const base64 = base64url.replace(/-/g, "+").replace(/_/g, "/");
-    const pad = base64.length % 4 === 0 ? "" : "=".repeat(4 - (base64.length % 4));
-    const binary = atob(base64 + pad);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-    return bytes.buffer;
-}
-
-async function isPlatformBiometricSupported() {
-    if (!window.PublicKeyCredential || !navigator.credentials) return false;
-    try {
-        if (typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === "function") {
-            return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
-        }
-        return true;
-    } catch (_) {
-        return false;
-    }
-}
-
-async function initBiometricLoginUI() {
-    const btn = document.getElementById("btnBiometricLogin");
-    const label = document.getElementById("biometricBtnLabel");
-    if (!btn) return;
-
-    const vault = getBiometricVault();
-    const supported = await isPlatformBiometricSupported();
-    if (supported && vault && vault.credentialId && vault.email && vault.encPin) {
-        btn.classList.remove("hidden");
-        if (label) {
-            label.textContent = `Masuk Biometrik (${vault.email})`;
-        }
-        const emailInput = document.getElementById("loginIdentity");
-        if (emailInput && !emailInput.value) {
-            emailInput.value = vault.email;
-        }
-    } else {
-        btn.classList.add("hidden");
-    }
-}
-
-async function refreshBiometricProfileUI() {
-    const btn = document.getElementById("btnToggleBiometric");
-    const desc = document.getElementById("biometricStatusDesc");
-    if (!btn || !desc) return;
-
-    const supported = await isPlatformBiometricSupported();
-    if (!supported) {
-        btn.disabled = true;
-        btn.textContent = "Tidak Didukung";
-        btn.className = "px-3 py-1.5 rounded-xl bg-zinc-800 text-zinc-500 text-[11px] font-bold shrink-0 cursor-not-allowed";
-        desc.textContent = "Perangkat / browser belum mendukung sensor biometrik (wajib HTTPS/APK)";
-        return;
-    }
-
-    const vault = getBiometricVault();
-    const activeEmail = ((currentUser && currentUser.email) || "").toLowerCase();
-    const isActiveForThisUser = Boolean(vault && vault.credentialId && vault.email === activeEmail);
-
-    btn.disabled = false;
-    if (isActiveForThisUser) {
-        btn.textContent = "Nonaktifkan";
-        btn.className = "px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-[11px] font-extrabold transition shrink-0";
-        desc.textContent = "Aktif untuk " + activeEmail;
-    } else {
-        btn.textContent = "Aktifkan";
-        btn.className = "px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-[11px] font-extrabold transition shrink-0";
-        desc.textContent = "Sidik jari / Face ID di perangkat ini";
-    }
-}
-
-async function toggleBiometricSetup() {
-    const activeEmail = ((currentUser && currentUser.email) || "").toLowerCase();
-    if (!activeEmail) return showToast("Silakan login terlebih dahulu!", true);
-
-    const vault = getBiometricVault();
-    const isActiveForThisUser = Boolean(vault && vault.credentialId && vault.email === activeEmail);
-
-    if (isActiveForThisUser) {
-        localStorage.removeItem(BIOMETRIC_STORAGE_KEY);
-        await refreshBiometricProfileUI();
-        await initBiometricLoginUI();
-        return showToast("Akses biometrik di perangkat ini dinonaktifkan");
-    }
-
-    const supported = await isPlatformBiometricSupported();
-    if (!supported) {
-        return showToast("Sensor biometrik tidak tersedia atau koneksi bukan HTTPS.", true);
-    }
-
-    let pinToSave = _sessionPlainPin;
-    if (!pinToSave) {
-        pinToSave = window.prompt("Masukkan Password / PIN akun Anda untuk mengikat akses biometrik:");
-        if (!pinToSave || pinToSave.length < 6) {
-            return showToast("Password / PIN minimal 6 karakter diperlukan!", true);
-        }
-    }
-
-    try {
-        const challenge = new Uint8Array(32);
-        crypto.getRandomValues(challenge);
-        const userIdBytes = new TextEncoder().encode((currentUser && currentUser.uid) || activeEmail);
-
-        const credential = await navigator.credentials.create({
-            publicKey: {
-                challenge: challenge,
-                rp: { name: "BroilerKu Pro" },
-                user: {
-                    id: userIdBytes,
-                    name: activeEmail,
-                    displayName: (currentUserProfile && currentUserProfile.name) || activeEmail
-                },
-                pubKeyCredParams: [
-                    { type: "public-key", alg: -7 },
-                    { type: "public-key", alg: -257 }
-                ],
-                authenticatorSelection: {
-                    authenticatorAttachment: "platform",
-                    userVerification: "required",
-                    residentKey: "preferred"
-                },
-                timeout: 60000
-            }
-        });
-
-        if (!credential) return showToast("Pendaftaran biometrik dibatalkan.", true);
-
-        const payload = {
-            email: activeEmail,
-            encPin: btoa(unescape(encodeURIComponent(pinToSave))),
-            credentialId: bufToBase64Url(credential.rawId),
-            updatedAt: Date.now()
-        };
-        localStorage.setItem(BIOMETRIC_STORAGE_KEY, JSON.stringify(payload));
-        _sessionPlainPin = pinToSave;
-
-        await refreshBiometricProfileUI();
-        await initBiometricLoginUI();
-        showToast("Sidik jari / Face ID berhasil diaktifkan!");
-    } catch (err) {
-        console.error("Biometric register error:", err);
-        showToast("Gagal mengaktifkan biometrik: " + (err.message || "Dibatalkan pengguna"), true);
-    }
-}
-
-async function loginWithBiometric() {
-    const vault = getBiometricVault();
-    if (!vault || !vault.credentialId || !vault.email || !vault.encPin) {
-        return showToast("Biometrik belum diaktifkan. Masuk manual lalu aktifkan di Profil Akun.", true);
-    }
-
-    const btn = document.getElementById("btnBiometricLogin");
-    const label = document.getElementById("biometricBtnLabel");
-    const origLabel = label ? label.textContent : "";
-    if (btn) btn.disabled = true;
-    if (label) label.textContent = "Memindai Biometrik...";
-
-    try {
-        const challenge = new Uint8Array(32);
-        crypto.getRandomValues(challenge);
-
-        const assertion = await navigator.credentials.get({
-            publicKey: {
-                challenge: challenge,
-                allowCredentials: [{
-                    type: "public-key",
-                    id: base64UrlToBuf(vault.credentialId),
-                    transports: ["internal"]
-                }],
-                userVerification: "required",
-                timeout: 60000
-            }
-        });
-
-        if (!assertion) throw new Error("Verifikasi biometrik gagal");
-
-        const decodedPin = decodeURIComponent(escape(atob(vault.encPin)));
-        document.getElementById("loginIdentity").value = vault.email;
-        document.getElementById("loginPin").value = decodedPin;
-
-        await handleAuthAction("login");
-    } catch (err) {
-        console.error("Biometric login error:", err);
-        showToast("Verifikasi biometrik dibatalkan atau gagal.", true);
-    } finally {
-        if (btn) btn.disabled = false;
-        if (label) label.textContent = origLabel;
-    }
-}
-
 function safeBoot() {
     try {
         renderMascotLogos();
         recoverFrozenUi();
         initFirebaseEngine();
-        initBiometricLoginUI();
     } catch (e) {
         console.error("Boot error:", e);
     }
