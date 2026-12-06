@@ -695,7 +695,7 @@
             <button onclick="closeModal('appUpdateModal')" class="text-zinc-400 hover:text-white text-lg">✕</button>
         </div>
         <div class="bg-zinc-900 p-3 rounded-2xl border border-zinc-800 flex items-center justify-between text-xs">
-            <span>Versi Terpasang: <b>v9.5.0</b></span>
+            <span>Versi Terpasang: <b>v9.6.0</b></span>
             <span id="modalCloudVerBadge" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-[10px]">Mengecek...</span>
         </div>
         <p id="modalReleaseNotes" class="text-xs text-zinc-400">Mendukung autentikasi Biometrik Sidik Jari & Face ID serta sinkronisasi multi-kandang.</p>
@@ -707,7 +707,7 @@
 /* ==========================================================================
    1. KONFIGURASI GLOBAL & STANDAR BROILER (COBB / ROSS)
    ========================================================================== */
-const APP_VERSION = "9.5.0";
+const APP_VERSION = "9.6.0";
 const DEFAULT_FIREBASE_CONFIG = {
     apiKey: "",
     authDomain: "",
@@ -777,13 +777,24 @@ function renderMascotLogos() {
 /* ==========================================================================
    2. INISIALISASI FIREBASE & AUTENTIKASI
    ========================================================================== */
-function initFirebaseEngine() {
-    const badge = document.getElementById("cloudStatusBadge");
-    let cfg = DEFAULT_FIREBASE_CONFIG;
+
+function getEffectiveFirebaseConfig() {
     try {
         const savedCfg = localStorage.getItem("broilersync_firebase_cfg");
-        if (savedCfg) cfg = JSON.parse(savedCfg);
+        if (savedCfg) {
+            const parsed = JSON.parse(savedCfg);
+            if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+        }
     } catch (_) {}
+    if (DEFAULT_FIREBASE_CONFIG && DEFAULT_FIREBASE_CONFIG.apiKey && DEFAULT_FIREBASE_CONFIG.projectId) {
+        return DEFAULT_FIREBASE_CONFIG;
+    }
+    return null;
+}
+
+function initFirebaseEngine() {
+    const badge = document.getElementById("cloudStatusBadge");
+    let cfg = getEffectiveFirebaseConfig() || DEFAULT_FIREBASE_CONFIG;
 
     if (!cfg || !cfg.apiKey || !cfg.projectId) {
         isOfflineDemoMode = true;
@@ -951,6 +962,7 @@ async function registerBiometricDevice() {
         localStorage.removeItem(BIOMETRIC_STORAGE_KEY);
         updateBiometricProfileUI();
         initBiometricSupport();
+        initAndroidApkSupport();
         return showToast("Login biometrik dinonaktifkan dari perangkat ini.");
     }
 
@@ -987,9 +999,12 @@ async function registerBiometricDevice() {
         const bioData = {
             credentialId: bufferToBase64Url(credential.rawId),
             email: currentUser.email,
-            pin: btoa(pinInput),
-            registeredAt: new Date().toISOString()
+            registeredAt: new Date().toISOString(),
+            verified: true
         };
+        try {
+            sessionStorage.setItem("broilerku_bio_session_" + currentUser.email, btoa(pinInput));
+        } catch (_) {}
 
         localStorage.setItem(BIOMETRIC_STORAGE_KEY, JSON.stringify(bioData));
         updateBiometricProfileUI();
@@ -1024,9 +1039,26 @@ async function loginWithBiometric() {
 
         if (assertion) {
             document.getElementById("loginIdentity").value = savedBio.email;
-            document.getElementById("loginPin").value = atob(savedBio.pin);
-            showToast("🔓 Biometrik cocok! Membuka dashboard...");
-            await handleAuthAction("login");
+            let cachedPass = "";
+            try {
+                cachedPass = sessionStorage.getItem("broilerku_bio_session_" + savedBio.email) || "";
+            } catch (_) {}
+            if (cachedPass) {
+                document.getElementById("loginPin").value = atob(cachedPass);
+                showToast("🔓 Biometrik cocok! Membuka dashboard...");
+                await handleAuthAction("login");
+            } else {
+                const pinPrompt = prompt("Biometrik terverifikasi. Masukkan Password / PIN akun Anda untuk membuka sesi:");
+                if (!pinPrompt || pinPrompt.length < 6) {
+                    return showToast("Password / PIN wajib diisi minimal 6 karakter.", true);
+                }
+                try {
+                    sessionStorage.setItem("broilerku_bio_session_" + savedBio.email, btoa(pinPrompt));
+                } catch (_) {}
+                document.getElementById("loginPin").value = pinPrompt;
+                showToast("🔓 Biometrik cocok! Membuka dashboard...");
+                await handleAuthAction("login");
+            }
         }
     } catch (err) {
         console.error(err);
@@ -1791,14 +1823,17 @@ function renderHistoryList() {
     const ascLogs = [...activeLogs].sort((a, b) => a.day - b.day);
     const popAwal = Number(activeKandang?.populasiAwal) || 0;
     let runningDeplesi = 0;
+    let runningHarvest = 0;
     let runningFeedIn = 0;
     let runningFeedUsed = 0;
 
     const computedRows = ascLogs.map((l) => {
         const mati = Number(l.mati || 0);
         const afkir = Number(l.afkir || 0);
+        const panenEkor = Number(l.panenEkor || 0);
         runningDeplesi += (mati + afkir);
-        const livePop = Math.max(0, popAwal - runningDeplesi);
+        runningHarvest += panenEkor;
+        const livePop = Math.max(0, popAwal - runningDeplesi - runningHarvest);
 
         const pakanMasuk = Number(l.pakanMasukZak || l.masukZak || 0);
         const pakanPakai = Number(l.pakanZak || 0);
@@ -1885,7 +1920,8 @@ function runHarvestSimulation() {
     if (!activeKandang) return;
     const popAwal = Number(activeKandang.populasiAwal) || 0;
     const totalDeplesi = activeLogs.reduce((s, l) => s + Number(l.mati || 0) + Number(l.afkir || 0), 0);
-    const estEkorPanen = Math.max(0, popAwal - totalDeplesi);
+    const totalPanenEkorSim = activeLogs.reduce((s, l) => s + Number(l.panenEkor || 0), 0);
+    const estEkorPanen = Math.max(0, popAwal - totalDeplesi - totalPanenEkorSim);
 
     const targetBw = parseFloat(document.getElementById("simTargetBw").value) || 2.0;
     const targetFcr = parseFloat(document.getElementById("simTargetFcr").value) || 1.5;
@@ -2623,6 +2659,54 @@ function recoverFrozenUi() {
     renderMascotLogos();
 }
 
+
+function initAndroidApkSupport() {
+    window.addEventListener("popstate", () => {
+        const openModals = document.querySelectorAll(".modal-backdrop.is-open");
+        if (openModals.length > 0) {
+            openModals.forEach(m => m.classList.remove("is-open"));
+            return;
+        }
+        const importModal = document.getElementById("importChoiceModal");
+        if (importModal && !importModal.classList.contains("hidden")) {
+            importModal.classList.add("hidden");
+            return;
+        }
+        const dd = document.getElementById("headerDropdown");
+        if (dd && !dd.classList.contains("hidden")) {
+            dd.classList.add("hidden");
+            return;
+        }
+    });
+
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+        try {
+            window.Capacitor.Plugins.App.addListener("backButton", ({ canGoBack }) => {
+                const openModals = document.querySelectorAll(".modal-backdrop.is-open");
+                if (openModals.length > 0) {
+                    openModals.forEach(m => m.classList.remove("is-open"));
+                    return;
+                }
+                const importModal = document.getElementById("importChoiceModal");
+                if (importModal && !importModal.classList.contains("hidden")) {
+                    importModal.classList.add("hidden");
+                    return;
+                }
+                const dd = document.getElementById("headerDropdown");
+                if (dd && !dd.classList.contains("hidden")) {
+                    dd.classList.add("hidden");
+                    return;
+                }
+                if (canGoBack) {
+                    window.history.back();
+                } else {
+                    showToast("Tekan sekali lagi atau gunakan menu Keluar untuk menutup aplikasi.");
+                }
+            });
+        } catch (_) {}
+    }
+}
+
 function safeBoot() {
     try {
         renderMascotLogos();
@@ -2636,6 +2720,59 @@ function safeBoot() {
 
 renderMascotLogos();
 window.addEventListener("DOMContentLoaded", safeBoot);
+
+function getRecommendedFirestoreRules() {
+    return `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isKandangOwner(kData) {
+      return isSignedIn() && kData.ownerId == request.auth.uid;
+    }
+    function isKandangAbk(kData) {
+      return isSignedIn() &&
+        request.auth.token.email != null &&
+        kData.abkEmails != null &&
+        (request.auth.token.email in kData.abkEmails);
+    }
+    function canAccessKandang(kandangId) {
+      let kDoc = get(/databases/$(database)/documents/kandangs/$(kandangId));
+      return kDoc.exists() && (isKandangOwner(kDoc.data) || isKandangAbk(kDoc.data));
+    }
+
+    match /users/{userId} {
+      allow read, write: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    match /kandangs/{kandangId} {
+      allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow read: if isKandangOwner(resource.data) || isKandangAbk(resource.data);
+      allow update: if isKandangOwner(resource.data) || (
+        isKandangAbk(resource.data) &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['ownerId', 'abkEmails'])
+      );
+      allow delete: if isKandangOwner(resource.data);
+
+      match /logs/{logId} {
+        allow read, write: if canAccessKandang(kandangId);
+      }
+
+      match /entries/{entryId} {
+        allow read, create: if canAccessKandang(kandangId);
+        allow update, delete: if canAccessKandang(kandangId);
+      }
+    }
+
+    match /app_meta/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+  }
+}`;
+}
+
 </script>
 </body>
 </html>
