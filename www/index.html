@@ -69,6 +69,13 @@ input:focus, select:focus { outline: none; border-color: #10b981; box-shadow: 0 
                 <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Password / PIN Akses (Min. 6 Karakter)</label>
                 <input type="password" id="loginPin" placeholder="••••••••" class="w-full px-4 py-3 text-sm font-medium">
             </div>
+            <div>
+                <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Peran Akun (Khusus Pendaftaran Baru)</label>
+                <select id="loginRoleSelect" class="w-full px-4 py-2.5 text-xs font-semibold">
+                    <option value="owner">Pemilik Kandang (Owner — Buat & Kelola Kandang)</option>
+                    <option value="abk">Anak Buah Kandang (ABK — Input Data Kandang Bos)</option>
+                </select>
+            </div>
 
             <div class="pt-1 flex flex-col gap-2">
                 <button type="button" onclick="handleAuthAction('login')" id="btnLogin" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:scale-[0.99] text-zinc-950 font-extrabold text-sm transition shadow-lg shadow-emerald-500/20">
@@ -547,14 +554,14 @@ input:focus, select:focus { outline: none; border-color: #10b981; box-shadow: 0 
             <h3 class="text-base font-extrabold text-white">⚙️ Koneksi Cloud & AI Vision</h3>
             <button type="button" onclick="closeModal('setupModal')" class="text-zinc-400 hover:text-white text-lg">✕</button>
         </div>
-        <p class="text-xs text-zinc-400 leading-relaxed">Aplikasi ini sudah terhubung ke server Firebase utama. Anda juga dapat menambahkan <b>Gemini API Key</b> gratis agar fitur Scan Foto membaca tulisan tangan jauh lebih akurat.</p>
+        <p class="text-xs text-zinc-400 leading-relaxed">Aplikasi ini sudah terhubung langsung ke server Firebase proyek <b>broiler-kandang</b>. Anda dapat menambahkan <b>Gemini API Key</b> (opsional) untuk fitur Scan Foto AI.</p>
         <div>
             <label class="block text-[11px] font-semibold text-zinc-300 mb-1">Gemini API Key (Opsional - AI Vision)</label>
             <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." class="w-full px-3 py-2.5 text-xs">
         </div>
         <div>
-            <label class="block text-[11px] font-semibold text-zinc-300 mb-1">Custom Firebase Config JSON (Opsional)</label>
-            <textarea id="customFirebaseInput" rows="3" placeholder="Biarkan kosong untuk memakai server bawaan..." class="w-full p-3 text-xs bg-zinc-900 border border-zinc-700 rounded-xl text-zinc-200"></textarea>
+            <label class="block text-[11px] font-semibold text-zinc-300 mb-1">Custom Firebase Config JSON (Opsional — Biarkan Kosong)</label>
+            <textarea id="customFirebaseInput" rows="4" placeholder='Biarkan kosong untuk memakai server utama broiler-kandang...' class="w-full p-3 text-xs bg-zinc-900 border border-zinc-700 rounded-xl text-zinc-200"></textarea>
         </div>
         <div class="flex gap-2 pt-2">
             <button type="button" onclick="saveApiSettings()" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-zinc-950 font-extrabold text-xs">Simpan Pengaturan</button>
@@ -686,7 +693,7 @@ input:focus, select:focus { outline: none; border-color: #10b981; box-shadow: 0 
         </div>
 
         <!-- PANEL KHUSUS OWNER UNTUK PUBLIKASI RILIS BARU -->
-        <div id="ownerReleasePanel" class="pt-3 border-t border-zinc-800 space-y-2.5">
+        <div id="ownerReleasePanel" class="hidden pt-3 border-t border-zinc-800 space-y-2.5">
             <div class="text-[11px] font-extrabold text-amber-400 uppercase tracking-wider">👑 Panel Rilis Pemilik (Broadcast Update)</div>
             <div class="grid grid-cols-2 gap-2">
                 <input type="text" id="pubNewVersion" placeholder="Versi Baru (mis. 9.5.0)" class="px-3 py-2 text-xs font-bold">
@@ -731,24 +738,15 @@ const CHICKEN_MASCOT_SVG = `<svg viewBox="0 0 120 120" class="w-full h-full" xml
       <stop offset="100%" stop-color="#a1a1aa"/>
     </linearGradient>
   </defs>
-  <!-- Bayangan halus di bawah -->
   <ellipse cx="60" cy="106" rx="34" ry="7" fill="#09090b" opacity="0.35"/>
-  <!-- Kaki ayam -->
   <path d="M47 86 L47 99 M41 99 L53 99 M73 86 L73 99 M67 99 L79 99" stroke="#f59e0b" stroke-width="4.5" stroke-linecap="round"/>
-  <!-- Jengger merah -->
   <path d="M46 28 C44 17, 54 15, 56 24 C59 13, 70 14, 69 25 C74 18, 82 23, 76 31 Z" fill="url(#bsCombGrad)"/>
-  <!-- Badan utama ayam broiler -->
   <path d="M26 62 C26 39, 44 27, 64 27 C82 27, 94 38, 94 56 C94 75, 80 90, 58 90 C38 90, 26 78, 26 62 Z" fill="url(#bsBodyGrad)"/>
-  <!-- Sayap -->
   <path d="M42 54 C54 49, 71 53, 75 66 C68 75, 51 75, 41 66 C39 62, 39 57, 42 54 Z" fill="url(#bsWingGrad)"/>
-  <!-- Pial (wattle) di bawah paruh -->
   <path d="M31 54 C29 61, 34 65, 37 59 C38 56, 35 53, 31 54 Z" fill="url(#bsCombGrad)"/>
-  <!-- Paruh -->
   <path d="M27 45 L15 50 L28 55 Z" fill="url(#bsBeakGrad)" stroke-linejoin="round"/>
-  <!-- Mata & kilau -->
   <circle cx="43" cy="45" r="5.2" fill="#18181b"/>
   <circle cx="41.3" cy="43.2" r="1.8" fill="#ffffff"/>
-  <!-- Badge kecil aksen hijau -->
   <circle cx="84" cy="34" r="9" fill="#10b981" stroke="#09090b" stroke-width="2.5"/>
   <path d="M80.5 34.2 L83 36.7 L87.8 31.8" fill="none" stroke="#09090b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`;
@@ -762,12 +760,13 @@ function renderMascotLogos() {
 const APP_VERSION = "9.4.0";
 
 const DEFAULT_FIREBASE_CONFIG = {
-    apiKey: "AIzaSyBroilerSyncDefaultPublicKey_ReplaceIfNeeded",
-    authDomain: "broilersync-pro.firebaseapp.com",
-    projectId: "broilersync-pro",
-    storageBucket: "broilersync-pro.appspot.com",
-    messagingSenderId: "102938475610",
-    appId: "1:102938475610:web:abcdef1234567890"
+    apiKey: "AIzaSyA8B4PkU9Tk7n8bSSeYSW9u9RGX4rAje3Y",
+    authDomain: "broiler-kandang.firebaseapp.com",
+    projectId: "broiler-kandang",
+    storageBucket: "broiler-kandang.firebasestorage.app",
+    messagingSenderId: "390280743554",
+    appId: "1:390280743554:web:868611f418ccea72edc29b",
+    measurementId: "G-ZRCNJFK46D"
 };
 
 let auth = null;
@@ -818,6 +817,13 @@ function closeModal(id) {
     if (el) el.classList.remove("is-open");
 }
 
+function isPlaceholderFirebaseConfig(cfg) {
+    if (!cfg || typeof cfg !== "object") return true;
+    const key = String(cfg.apiKey || "").trim();
+    const pid = String(cfg.projectId || "").trim();
+    return !key || !pid || key.includes("ReplaceIfNeeded") || key.includes("DefaultPublicKey");
+}
+
 function initFirebaseEngine() {
     const badge = document.getElementById("firebaseBadge");
     try {
@@ -825,6 +831,12 @@ function initFirebaseEngine() {
         const savedCustom = localStorage.getItem("broilersync_firebase_cfg");
         if (savedCustom) {
             cfg = JSON.parse(savedCustom);
+        }
+
+        if (isPlaceholderFirebaseConfig(cfg)) {
+            isOfflineDemoMode = true;
+            badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Mode Lokal Offline (Isi Config Cloud untuk Multi-User)`;
+            return;
         }
 
         if (!firebase.apps.length) {
@@ -869,6 +881,7 @@ function listenAuthState() {
 async function handleAuthAction(mode) {
     const email = (document.getElementById("loginIdentity").value || "").trim().toLowerCase();
     const pin = (document.getElementById("loginPin").value || "").trim();
+    const selectedRole = (document.getElementById("loginRoleSelect") && document.getElementById("loginRoleSelect").value) || "owner";
 
     if (!email || email.indexOf("@") === -1) {
         return showToast("Masukkan alamat Email yang valid!", true);
@@ -878,14 +891,16 @@ async function handleAuthAction(mode) {
     }
 
     if (isOfflineDemoMode || !auth) {
-        currentUser = { uid: "local_" + btoa(email).slice(0, 10), email: email };
-        currentUserProfile = JSON.parse(localStorage.getItem("broilersync_local_profile") || "null") || {
+        const localProfileKey = "broilersync_local_profile_" + email;
+        currentUser = { uid: "local_" + btoa(email).replace(/[^a-zA-Z0-9]/g, "").slice(0, 12), email: email };
+        currentUserProfile = JSON.parse(localStorage.getItem(localProfileKey) || "null") || {
             uid: currentUser.uid,
             email: email,
             name: email.split("@")[0],
-            role: "owner",
+            role: selectedRole,
             photoData: ""
         };
+        localStorage.setItem(localProfileKey, JSON.stringify(currentUserProfile));
         localStorage.setItem("broilersync_local_profile", JSON.stringify(currentUserProfile));
         enterMainDashboard();
         return showToast("Masuk dalam Mode Penyimpanan Lokal");
@@ -899,14 +914,25 @@ async function handleAuthAction(mode) {
     try {
         if (mode === "register") {
             const cred = await auth.createUserWithEmailAndPassword(email, pin);
+            let finalRole = selectedRole;
+            try {
+                const invitedCheck = await db.collection("kandangs").where("abkEmails", "array-contains", email).limit(1).get();
+                if (!invitedCheck.empty) {
+                    finalRole = "abk";
+                }
+            } catch (checkErr) {
+                console.warn("Cek undangan ABK dilewati:", checkErr);
+            }
+
             await db.collection("users").doc(cred.user.uid).set({
                 uid: cred.user.uid,
                 email: email,
                 name: email.split("@")[0],
-                role: "owner",
+                role: finalRole,
+                photoData: "",
                 createdAt: firebase.firestore.FieldValue.serverTimestamp()
             });
-            showToast("Akun berhasil dibuat!");
+            showToast(finalRole === "abk" ? "Akun ABK berhasil dibuat!" : "Akun Pemilik Kandang berhasil dibuat!");
         } else {
             await auth.signInWithEmailAndPassword(email, pin);
             showToast("Selamat datang kembali!");
@@ -917,7 +943,7 @@ async function handleAuthAction(mode) {
             msg = "Email belum terdaftar atau PIN salah.";
         } else if (err.code === "auth/email-already-in-use") {
             msg = "Email sudah terdaftar. Silakan klik Masuk.";
-        } else if (err.code === "auth/api-key-not-valid.-please-pass-a-valid-api-key.") {
+        } else if (err.code && err.code.includes("api-key-not-valid")) {
             isOfflineDemoMode = true;
             return handleAuthAction(mode);
         }
@@ -935,11 +961,20 @@ async function loadOrCreateUserProfile(user) {
     if (snap.exists) {
         currentUserProfile = snap.data();
     } else {
+        const selectedRole = (document.getElementById("loginRoleSelect") && document.getElementById("loginRoleSelect").value) || "owner";
+        let resolvedRole = selectedRole;
+        try {
+            const invitedCheck = await db.collection("kandangs").where("abkEmails", "array-contains", (user.email || "").toLowerCase()).limit(1).get();
+            if (!invitedCheck.empty) {
+                resolvedRole = "abk";
+            }
+        } catch (e) {}
+
         currentUserProfile = {
             uid: user.uid,
-            email: user.email || "",
+            email: (user.email || "").toLowerCase(),
             name: (user.email || "Peternak").split("@")[0],
-            role: "owner",
+            role: resolvedRole,
             photoData: ""
         };
         await ref.set(currentUserProfile);
@@ -977,6 +1012,8 @@ function enterMainDashboard() {
 
     if (currentUserProfile && currentUserProfile.photoData) {
         document.getElementById("headerAvatarBtn").innerHTML = `<img src="${currentUserProfile.photoData}" class="w-full h-full object-cover">`;
+    } else {
+        document.getElementById("headerAvatarBtn").innerHTML = "👤";
     }
 
     if (role === "owner") {
@@ -984,6 +1021,11 @@ function enterMainDashboard() {
         document.getElementById("btnEditKandang").classList.remove("hidden");
         document.getElementById("btnTeamHeader").classList.remove("hidden");
         document.getElementById("ownerReleasePanel").classList.remove("hidden");
+    } else {
+        document.getElementById("btnNewKandang").classList.add("hidden");
+        document.getElementById("btnEditKandang").classList.add("hidden");
+        document.getElementById("btnTeamHeader").classList.add("hidden");
+        document.getElementById("ownerReleasePanel").classList.add("hidden");
     }
 
     loadKandangList();
@@ -994,9 +1036,11 @@ function enterMainDashboard() {
    3. MANAJEMEN MULTI-KANDANG
    ========================================================================== */
 async function loadKandangList() {
+    const userRole = (currentUserProfile && currentUserProfile.role) || "owner";
+
     if (isOfflineDemoMode || !db) {
         const localKd = JSON.parse(localStorage.getItem("broilersync_local_kandangs") || "[]");
-        if (localKd.length === 0) {
+        if (localKd.length === 0 && userRole === "owner") {
             const defaultKd = {
                 id: "kd_default_1",
                 nama: "Kandang Close Utama",
@@ -1015,8 +1059,9 @@ async function loadKandangList() {
     }
 
     try {
+        const userEmailLower = (currentUser.email || "").toLowerCase();
         const ownSnap = await db.collection("kandangs").where("ownerId", "==", currentUser.uid).get();
-        const abkSnap = await db.collection("kandangs").where("abkEmails", "array-contains", currentUser.email).get();
+        const abkSnap = await db.collection("kandangs").where("abkEmails", "array-contains", userEmailLower).get();
 
         const map = new Map();
         ownSnap.forEach(doc => map.set(doc.id, { id: doc.id, ...doc.data() }));
@@ -1024,7 +1069,7 @@ async function loadKandangList() {
 
         kandangList = Array.from(map.values());
 
-        if (kandangList.length === 0) {
+        if (kandangList.length === 0 && userRole === "owner") {
             const newRef = db.collection("kandangs").doc();
             const initData = {
                 nama: "Kandang Close - Siklus 1",
@@ -1049,6 +1094,18 @@ async function loadKandangList() {
 
 function renderKandangSelector() {
     const selector = document.getElementById("kandangSelector");
+    if (kandangList.length === 0) {
+        activeKandang = null;
+        activeLogs = [];
+        selector.innerHTML = `<option value="">Belum ada akses kandang — Minta Owner tambahkan email Anda di menu Tim</option>`;
+        document.getElementById("dashKandangTitle").textContent = "Menunggu Akses Kandang";
+        document.getElementById("dashPeriodeInfo").textContent = "Hubungi Pemilik Kandang untuk menambahkan email Anda di menu Tim";
+        document.getElementById("dashPopAwal").textContent = "0 Ekor";
+        document.getElementById("btnEditKandang").classList.add("hidden");
+        document.getElementById("btnTeamHeader").classList.add("hidden");
+        return;
+    }
+
     selector.innerHTML = kandangList.map(k =>
         `<option value="${k.id}">${k.nama} (${Number(k.populasiAwal).toLocaleString('id-ID')} ekor)</option>`
     ).join("");
@@ -1065,6 +1122,17 @@ function switchKandang(kandangId) {
     activeKandang = kandangList.find(k => k.id === kandangId);
     if (!activeKandang) return;
     localStorage.setItem("broilersync_active_kandang", kandangId);
+
+    const isOwnerOfActive = Boolean(currentUser && activeKandang.ownerId === currentUser.uid);
+    const editBtn = document.getElementById("btnEditKandang");
+    const teamBtn = document.getElementById("btnTeamHeader");
+    if (isOwnerOfActive) {
+        editBtn.classList.remove("hidden");
+        teamBtn.classList.remove("hidden");
+    } else {
+        editBtn.classList.add("hidden");
+        teamBtn.classList.add("hidden");
+    }
 
     document.getElementById("dashKandangTitle").textContent = activeKandang.nama;
     document.getElementById("dashPopAwal").textContent = `${Number(activeKandang.populasiAwal).toLocaleString('id-ID')} Ekor`;
@@ -1088,6 +1156,9 @@ function openKandangModal() {
 
 function openEditKandangModal() {
     if (!activeKandang) return;
+    if (!currentUser || activeKandang.ownerId !== currentUser.uid) {
+        return showToast("Hanya pemilik kandang yang dapat mengubah pengaturan ini!", true);
+    }
     document.getElementById("kandangModalTitle").textContent = "⚙️ Pengaturan Kandang";
     document.getElementById("editKandangId").value = activeKandang.id;
     document.getElementById("kdNama").value = activeKandang.nama;
@@ -1128,6 +1199,9 @@ async function saveKandangData() {
 
     try {
         if (editId) {
+            if (!activeKandang || activeKandang.ownerId !== currentUser.uid) {
+                return showToast("Akses ditolak: Anda bukan pemilik kandang ini!", true);
+            }
             await db.collection("kandangs").doc(editId).update(payload);
             showToast("Pengaturan kandang diperbarui");
         } else {
@@ -1146,12 +1220,16 @@ async function saveKandangData() {
 }
 
 async function deleteCurrentKandang() {
-    if (!activeKandang || kandangList.length <= 1) {
+    if (!activeKandang || !currentUser || activeKandang.ownerId !== currentUser.uid) {
+        return showToast("Hanya pemilik kandang yang dapat menghapus kandang ini!", true);
+    }
+    if (kandangList.length <= 1) {
         return showToast("Minimal harus menyisakan 1 kandang aktif!", true);
     }
-    if (!confirm(`Yakin ingin menghapus "${activeKandang.nama}"?`)) return;
+    if (!confirm(`Yakin ingin menghapus "${activeKandang.nama}" beserta seluruh catatannya?`)) return;
 
     if (isOfflineDemoMode || !db) {
+        localStorage.removeItem("broilersync_logs_" + activeKandang.id);
         kandangList = kandangList.filter(k => k.id !== activeKandang.id);
         localStorage.setItem("broilersync_local_kandangs", JSON.stringify(kandangList));
         closeModal("kandangModal");
@@ -1159,10 +1237,20 @@ async function deleteCurrentKandang() {
         return showToast("Kandang dihapus");
     }
 
-    await db.collection("kandangs").doc(activeKandang.id).delete();
-    closeModal("kandangModal");
-    showToast("Kandang berhasil dihapus");
-    await loadKandangList();
+    try {
+        const kdRef = db.collection("kandangs").doc(activeKandang.id);
+        const logsSnap = await kdRef.collection("logs").get();
+        const batch = db.batch();
+        logsSnap.forEach(doc => batch.delete(doc.ref));
+        batch.delete(kdRef);
+        await batch.commit();
+
+        closeModal("kandangModal");
+        showToast("Kandang berhasil dihapus");
+        await loadKandangList();
+    } catch (e) {
+        showToast("Gagal menghapus kandang: " + e.message, true);
+    }
 }
 
 /* ==========================================================================
@@ -1244,13 +1332,18 @@ async function saveSingleLog() {
     btn.textContent = "Menyimpan...";
 
     try {
+        const existingDayLog = activeLogs.find(l => l.day === day);
+        const computedBw = (!isEditOverwrite && existingDayLog && existingDayLog.bw > 0 && bw > 0)
+            ? Math.round((Number(existingDayLog.bw) + bw) / 2)
+            : bw;
+
         if (isOfflineDemoMode || !db) {
             const idx = activeLogs.findIndex(l => l.day === day);
             if (idx !== -1 && !isEditOverwrite) {
                 activeLogs[idx].mati = (activeLogs[idx].mati || 0) + mati;
                 activeLogs[idx].afkir = (activeLogs[idx].afkir || 0) + afkir;
                 activeLogs[idx].pakanZak = Number(((activeLogs[idx].pakanZak || 0) + pakanZak).toFixed(2));
-                if (bw > 0) activeLogs[idx].bw = bw;
+                if (computedBw > 0) activeLogs[idx].bw = computedBw;
                 activeLogs[idx].panenEkor = (activeLogs[idx].panenEkor || 0) + panenEkor;
                 activeLogs[idx].panenKg = Number(((activeLogs[idx].panenKg || 0) + panenKg).toFixed(2));
                 if (note) activeLogs[idx].note = note;
@@ -1292,14 +1385,13 @@ async function saveSingleLog() {
                     updatedBy: currentUser.email,
                     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                 };
-                if (bw > 0) updatePayload.bw = bw;
+                if (computedBw > 0) updatePayload.bw = computedBw;
                 if (note) updatePayload.note = note;
                 await logRef.set(updatePayload, { merge: true });
             }
         }
 
         delete btn.dataset.editMode;
-        btn.textContent = "💾 Simpan Data Harian";
         document.getElementById("inMati").value = "";
         document.getElementById("inAfkir").value = "";
         document.getElementById("inPakanZak").value = "";
@@ -1353,8 +1445,12 @@ async function deleteLogRow(day) {
         return showToast(`Hari ke-${day} dihapus`);
     }
 
-    await db.collection("kandangs").doc(activeKandang.id).collection("logs").doc(docId).delete();
-    showToast(`Catatan Hari ke-${day} dihapus`);
+    try {
+        await db.collection("kandangs").doc(activeKandang.id).collection("logs").doc(docId).delete();
+        showToast(`Catatan Hari ke-${day} dihapus`);
+    } catch (e) {
+        showToast("Gagal menghapus catatan: " + e.message, true);
+    }
 }
 
 /* ==========================================================================
@@ -1558,7 +1654,6 @@ function renderGrowthChart() {
     const series = window._dailySeries || [];
     const labels = series.length ? series.map(s => `H-${s.day}`) : ["H-1"];
 
-    // 1. GRAFIK BOBOT & ADG HARIAN (DUAL AXIS)
     const ctx = document.getElementById("growthChart");
     if (ctx) {
         const actualBw = series.length ? series.map(s => s.bw) : [0];
@@ -1617,7 +1712,6 @@ function renderGrowthChart() {
         });
     }
 
-    // 2. GRAFIK FCR AKTUAL VS STANDAR
     const fcrCtx = document.getElementById("fcrChart");
     if (fcrCtx) {
         const actualFcr = series.length ? series.map(s => s.fcr) : [0];
@@ -1662,7 +1756,6 @@ function renderGrowthChart() {
         });
     }
 
-    // 3. GRAFIK KEMATIAN & AFKIR HARIAN (BAR CHART STACKED)
     const depCtx = document.getElementById("deplesiChart");
     if (depCtx) {
         const matiArr = series.length ? series.map(s => s.mati) : [0];
@@ -1773,9 +1866,11 @@ function runHarvestSimulation() {
 
 function exportCsvData() {
     if (!activeLogs.length) return showToast("Belum ada data untuk diexport", true);
-    let csv = "Hari,Tanggal,Mati,Afkir,Pakan_Zak,Bobot_Gram,Panen_Ekor,Panen_Kg,Catatan\n";
+    let csv = "Hari,Tanggal,Mati,Afkir,Pakan_Zak,Bobot_Gram,Panen_Ekor,Panen_Kg,Catatan
+";
     activeLogs.forEach(l => {
-        csv += `${l.day},${l.date || ""},${l.mati || 0},${l.afkir || 0},${l.pakanZak || 0},${l.bw || 0},${l.panenEkor || 0},${l.panenKg || 0},"${(l.note || "").replace(/"/g, '""')}"\n`;
+        csv += `${l.day},${l.date || ""},${l.mati || 0},${l.afkir || 0},${l.pakanZak || 0},${l.bw || 0},${l.panenEkor || 0},${l.panenKg || 0},"${(l.note || "").replace(/"/g, '""')}"
+`;
     });
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
@@ -1981,6 +2076,9 @@ async function importScannedRowsToCloud() {
    ========================================================================== */
 function openTeamModal() {
     if (!activeKandang) return;
+    if (!currentUser || activeKandang.ownerId !== currentUser.uid) {
+        return showToast("Hanya pemilik kandang yang dapat mengelola tim ABK!", true);
+    }
     renderTeamMembers();
     openModal("teamModal");
 }
@@ -2005,23 +2103,34 @@ async function assignAbkToKandang() {
     if (!email || !email.includes("@")) return showToast("Masukkan email ABK yang valid!", true);
     if (!activeKandang || isOfflineDemoMode || !db) return showToast("Fitur tim membutuhkan koneksi Cloud", true);
 
-    await db.collection("kandangs").doc(activeKandang.id).update({
-        abkEmails: firebase.firestore.FieldValue.arrayUnion(email)
-    });
-    activeKandang.abkEmails = [...(activeKandang.abkEmails || []), email];
-    document.getElementById("inviteAbkEmail").value = "";
-    renderTeamMembers();
-    showToast("Akses ABK berhasil ditambahkan!");
+    try {
+        await db.collection("kandangs").doc(activeKandang.id).update({
+            abkEmails: firebase.firestore.FieldValue.arrayUnion(email)
+        });
+        const existing = activeKandang.abkEmails || [];
+        if (!existing.includes(email)) {
+            activeKandang.abkEmails = [...existing, email];
+        }
+        document.getElementById("inviteAbkEmail").value = "";
+        renderTeamMembers();
+        showToast("Akses ABK berhasil ditambahkan!");
+    } catch (e) {
+        showToast("Gagal menambahkan akses ABK: " + e.message, true);
+    }
 }
 
 async function removeAbkFromKandang(email) {
     if (!activeKandang || isOfflineDemoMode || !db) return;
-    await db.collection("kandangs").doc(activeKandang.id).update({
-        abkEmails: firebase.firestore.FieldValue.arrayRemove(email)
-    });
-    activeKandang.abkEmails = (activeKandang.abkEmails || []).filter(e => e !== email);
-    renderTeamMembers();
-    showToast("Akses ABK dicabut");
+    try {
+        await db.collection("kandangs").doc(activeKandang.id).update({
+            abkEmails: firebase.firestore.FieldValue.arrayRemove(email)
+        });
+        activeKandang.abkEmails = (activeKandang.abkEmails || []).filter(e => e !== email);
+        renderTeamMembers();
+        showToast("Akses ABK dicabut");
+    } catch (e) {
+        showToast("Gagal mencabut akses ABK: " + e.message, true);
+    }
 }
 
 function openProfileModal() {
@@ -2030,6 +2139,8 @@ function openProfileModal() {
     document.getElementById("profileRoleText").textContent = (currentUserProfile && currentUserProfile.role) || "owner";
     if (currentUserProfile && currentUserProfile.photoData) {
         document.getElementById("profileAvatarPreview").innerHTML = `<img src="${currentUserProfile.photoData}" class="w-full h-full object-cover">`;
+    } else {
+        document.getElementById("profileAvatarPreview").innerHTML = "👤";
     }
     openModal("profileModal");
 }
@@ -2061,6 +2172,9 @@ async function saveUserProfile() {
 
     if (isOfflineDemoMode || !db) {
         localStorage.setItem("broilersync_local_profile", JSON.stringify(currentUserProfile));
+        if (currentUser && currentUser.email) {
+            localStorage.setItem("broilersync_local_profile_" + currentUser.email, JSON.stringify(currentUserProfile));
+        }
     } else {
         await db.collection("users").doc(currentUser.uid).set({
             name: newName,
@@ -2091,7 +2205,10 @@ function saveApiSettings() {
 
     if (fbJson) {
         try {
-            JSON.parse(fbJson);
+            const parsed = JSON.parse(fbJson);
+            if (!parsed.apiKey || !parsed.projectId) {
+                return showToast("JSON Firebase harus memiliki apiKey dan projectId!", true);
+            }
             localStorage.setItem("broilersync_firebase_cfg", fbJson);
         } catch (e) {
             return showToast("Format JSON Firebase tidak valid!", true);
