@@ -460,27 +460,47 @@ input:focus, select:focus { outline: none; border-color: #10b981; box-shadow: 0 
     </section>
 
     <!-- ==================== VIEW C: RIWAYAT LOG HARIAN ==================== -->
-    <section id="view-history" class="hidden space-y-3 animate-fade">
-        <div class="flex items-center justify-between">
-            <div>
-                <h3 class="text-sm font-extrabold text-white">Riwayat Recording Harian</h3>
-                <p class="text-[11px] text-zinc-400">Ketuk baris untuk mengedit atau menghapus data</p>
-            </div>
-            <div class="flex items-center gap-1.5">
-                <input type="file" id="jsonImportInput" accept=".json,application/json" onchange="handleJsonFileUpload(event)" class="hidden">
-                <button type="button" onclick="document.getElementById('jsonImportInput').click()" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 text-xs font-bold">
-                    📂 Import JSON
+    <section id="view-history" class="hidden space-y-4 animate-fade">
+    <div class="glass-card rounded-2xl p-4 border border-zinc-800">
+        <!-- Header & Tombol Aksi -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <h2 class="text-base font-extrabold text-white tracking-tight">Riwayat Harian, FCR &amp; IP</h2>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="switchTab('input'); switchInputMode('rapel');" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold hover:bg-amber-500/25 transition">
+                    <span>📥</span> Import / Rapel
                 </button>
-                <button type="button" onclick="exportJsonData()" class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-sky-400 border border-zinc-700 text-xs font-bold">
-                    💾 Backup JSON
-                </button>
-                <button type="button" onclick="exportCsvData()" class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-emerald-400 border border-zinc-700 text-xs font-bold">
-                    ⬇️ Export CSV
+                <button type="button" onclick="exportLogsCSV()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-bold hover:bg-emerald-500/25 transition">
+                    <span>📊</span> Export CSV
                 </button>
             </div>
         </div>
 
-        <div id="historyListContainer" class="space-y-2.5"></div>
+        <!-- Tabel Scroll Horizontal -->
+        <div class="overflow-x-auto rounded-xl border border-zinc-800/80">
+            <table class="w-full text-left border-collapse whitespace-nowrap text-xs">
+                <thead>
+                    <tr class="border-b border-zinc-800 bg-zinc-950/70 text-[11px] font-bold text-zinc-400">
+                        <th class="py-3 px-3 sticky left-0 bg-zinc-950 z-10">Hari</th>
+                        <th class="py-3 px-3">Tanggal</th>
+                        <th class="py-3 px-3">Mati+Afkir</th>
+                        <th class="py-3 px-3">Populasi</th>
+                        <th class="py-3 px-3">Masuk (Sak)</th>
+                        <th class="py-3 px-3">Pakai (Sak)</th>
+                        <th class="py-3 px-3">Sisa Gudang</th>
+                        <th class="py-3 px-3">Bobot (g)</th>
+                        <th class="py-3 px-3">FCR Aktual</th>
+                        <th class="py-3 px-3">Std FCR</th>
+                        <th class="py-3 px-3">IP</th>
+                        <th class="py-3 px-3">Petugas</th>
+                        <th class="py-3 px-3 text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="historyTableBody" class="divide-y divide-zinc-800/60 text-zinc-200">
+                    <!-- Baris data dirender otomatis oleh JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
     </section>
 
     <!-- ==================== VIEW D: SIMULATOR PANEN & ANALISIS ==================== -->
@@ -1776,39 +1796,115 @@ function renderGrowthChart() {
 }
 
 function renderHistoryList() {
-    const container = document.getElementById("historyListContainer");
-    if (activeLogs.length === 0) {
-        container.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-xs text-zinc-500">Belum ada data harian tercatat untuk kandang ini.</div>`;
+    const tbody = document.getElementById("historyTableBody");
+    if (!tbody) return;
+
+    if (!activeLogs || activeLogs.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="13" class="py-8 text-center text-zinc-500 text-xs">
+                    Belum ada data recording harian. Silakan input data terlebih dahulu.
+                </td>
+            </tr>`;
         return;
     }
 
-    const sortedDesc = [...activeLogs].sort((a, b) => b.day - a.day);
-    container.innerHTML = sortedDesc.map(l => `
-        <div class="glass-card rounded-2xl p-3.5 border border-zinc-800 flex items-center justify-between gap-3">
-            <div class="space-y-1 min-w-0">
-                <div class="flex items-center gap-2">
-                    <span class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-extrabold">Hari ke-${l.day}</span>
-                    <span class="text-[11px] text-zinc-400">${l.date || ""}</span>
-                </div>
-                <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-zinc-200 font-semibold">
-                    <span>💀 Mati: <b class="text-rose-400">${l.mati || 0}</b></span>
-                    <span>⚠️ Afkir: <b class="text-amber-400">${l.afkir || 0}</b></span>
-                    <span>🌾 Pakan: <b class="text-white">${l.pakanZak || 0} zak</b></span>
-                    <span>⚖️ Bobot: <b class="text-sky-400">${l.bw ? l.bw + ' gr' : '-'}</b></span>
-                    ${(() => {
-                        const sItem = (window._dailySeries || []).find(s => s.day === l.day);
-                        return (sItem && sItem.adg !== null) ? `<span>🚀 ADG: <b class="text-purple-400">${sItem.adg} gr/hr</b></span>` : "";
-                    })()}
-                </div>
-                ${l.panenEkor ? `<div class="text-[11px] text-amber-300">🚚 Penjarangan: ${l.panenEkor} ekor (${l.panenKg} kg)</div>` : ""}
-                ${l.note ? `<div class="text-[11px] text-zinc-400 italic truncate">📝 ${l.note}</div>` : ""}
-            </div>
-            <div class="flex flex-col gap-1.5 shrink-0">
-                <button type="button" onclick="editLogRow(${l.day})" class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[11px] font-bold">Edit</button>
-                <button type="button" onclick="deleteLogRow(${l.day})" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-[11px] font-bold">Hapus</button>
-            </div>
-        </div>
-    `).join("");
+    // Urutkan dari hari ke-1 untuk menghitung populasi & sisa pakan kumulatif secara akurat
+    const ascLogs = [...activeLogs].sort((a, b) => a.day - b.day);
+    const popAwal = Number(activeKandang?.populasiAwal) || 0;
+    let runningDeplesi = 0;
+    let runningFeedIn = 0;
+    let runningFeedUsed = 0;
+
+    const computedRows = ascLogs.map((l) => {
+        const mati = Number(l.mati || 0);
+        const afkir = Number(l.afkir || 0);
+        runningDeplesi += (mati + afkir);
+        const livePop = Math.max(0, popAwal - runningDeplesi);
+
+        const pakanMasuk = Number(l.pakanMasukZak || l.masukZak || 0);
+        const pakanPakai = Number(l.pakanZak || 0);
+        runningFeedIn += pakanMasuk;
+        runningFeedUsed += pakanPakai;
+        const sisaGudang = Math.max(0, runningFeedIn - runningFeedUsed);
+
+        // Ambil data FCR, Std FCR, IP dari kalkulasi _dailySeries jika tersedia
+        const sItem = (window._dailySeries || []).find(s => s.day === l.day) || {};
+        const fcrAktual = sItem.fcr || l.fcr || null;
+        const stdFcr = sItem.stdFcr || l.stdFcr || null;
+        const ipVal = sItem.ip || l.ip || null;
+
+        return {
+            ...l,
+            deplesiHarian: mati + afkir,
+            livePop,
+            pakanMasuk,
+            pakanPakai,
+            sisaGudang,
+            fcrAktual,
+            stdFcr,
+            ipVal
+        };
+    });
+
+    // Tampilkan urutan terbaru di atas (descending)
+    const displayRows = computedRows.reverse();
+
+    tbody.innerHTML = displayRows.map((row) => {
+        // Badge FCR Aktual
+        let fcrBadge = `<span class="text-zinc-500">-</span>`;
+        if (row.fcrAktual && row.fcrAktual > 0) {
+            const isGoodFcr = !row.stdFcr || row.fcrAktual <= row.stdFcr + 0.15;
+            const badgeStyle = isGoodFcr
+                ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
+                : "bg-rose-500/20 text-rose-300 border-rose-500/40";
+            fcrBadge = `<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold border ${badgeStyle}">${Number(row.fcrAktual).toFixed(3)}</span>`;
+        }
+
+        // Badge IP
+        let ipBadge = `<span class="text-zinc-500">-</span>`;
+        if (row.ipVal && row.ipVal > 0) {
+            let ipStyle = "bg-rose-500/20 text-rose-300 border-rose-500/40";
+            if (row.ipVal >= 350) {
+                ipStyle = "bg-emerald-500/20 text-emerald-300 border-emerald-500/40";
+            } else if (row.ipVal >= 300) {
+                ipStyle = "bg-teal-500/20 text-teal-300 border-teal-500/40";
+            }
+            ipBadge = `<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold border ${ipStyle}">${Math.round(row.ipVal)}</span>`;
+        }
+
+        const petugasRaw = row.updatedBy || "-";
+        const petugasText = petugasRaw.includes(" (")
+            ? petugasRaw.replace(" (", "<br><span class='text-[10px] text-zinc-400'>(") + "</span>"
+            : petugasRaw;
+
+        return `
+            <tr class="hover:bg-zinc-900/60 transition">
+                <td class="py-3 px-3 font-extrabold text-white sticky left-0 bg-[#0d131a] z-10">H-${row.day}</td>
+                <td class="py-3 px-3 text-zinc-300 whitespace-normal leading-tight min-w-[76px]">${row.date || "-"}</td>
+                <td class="py-3 px-3 font-medium text-zinc-200">${row.deplesiHarian}</td>
+                <td class="py-3 px-3 font-medium text-zinc-200">${row.livePop.toLocaleString("id-ID")}</td>
+                <td class="py-3 px-3 text-zinc-300">${row.pakanMasuk > 0 ? "+" + row.pakanMasuk : "-"}</td>
+                <td class="py-3 px-3 text-zinc-200">${row.pakanPakai}</td>
+                <td class="py-3 px-3 font-medium text-zinc-200">${row.sisaGudang.toFixed(1)} sak</td>
+                <td class="py-3 px-3 font-medium text-zinc-200">${row.bw ? row.bw + " g" : "-"}</td>
+                <td class="py-3 px-3">${fcrBadge}</td>
+                <td class="py-3 px-3 text-zinc-300">${row.stdFcr ? Number(row.stdFcr).toFixed(2) : "-"}</td>
+                <td class="py-3 px-3">${ipBadge}</td>
+                <td class="py-3 px-3 text-zinc-200 leading-tight min-w-[85px]">${petugasText}</td>
+                <td class="py-3 px-3">
+                    <div class="flex items-center justify-center gap-1.5">
+                        <button type="button" onclick="editLogRow(${row.day})" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 text-[11px] font-semibold transition">
+                            Edit
+                        </button>
+                        <button type="button" onclick="deleteLogRow(${row.day})" class="px-2.5 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900/60 border border-rose-800/60 text-rose-300 text-[11px] font-semibold transition">
+                            Hapus
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `;
+    }).join("");
 }
 
 function runHarvestSimulation() {
