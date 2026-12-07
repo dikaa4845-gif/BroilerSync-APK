@@ -61,17 +61,6 @@ input:focus, select:focus { outline: none; border-color: #10b981; box-shadow: 0 
             <p class="text-xs text-zinc-400 mt-1">Input Harian &bull; Rapel &bull; Multi-Kandang &bull; Cloud Sync</p>
         </div>
 
-                <!-- PINTASAN LOGIN CEPAT (MIRIP BIOMETRIK / PASSKEY / PIN CEPAT) -->
-        <div id="quickLoginSection" class="hidden mb-5 p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 space-y-2.5">
-            <div class="flex items-center justify-between">
-                <span class="text-[11px] font-extrabold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
-                    <span>⚡</span> Pintasan Login Cepat
-                </span>
-                <span class="text-[10px] text-zinc-400">1-Ketuk Masuk</span>
-            </div>
-            <div id="quickAccountsList" class="space-y-2"></div>
-        </div>
-
         <div class="space-y-3.5">
             <div>
                 <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Email Akun</label>
@@ -133,10 +122,7 @@ input:focus, select:focus { outline: none; border-color: #10b981; box-shadow: 0 
                 <button type="button" onclick="openTeamModal(); closeHeaderMenu()" id="btnTeamHeader" class="hidden w-full text-left px-4 py-2.5 hover:bg-zinc-800 flex items-center gap-2.5 text-zinc-200 font-semibold">
                     <span>👥</span> <span>Tim &amp; ABK</span>
                 </button>
-                <button type="button" onclick="openQuickPinModal(); closeHeaderMenu()" class="w-full text-left px-4 py-2.5 hover:bg-zinc-800 flex items-center gap-2.5 text-amber-300 font-semibold">
-                    <span>⚡</span> <span>Login Cepat / PIN</span>
-                </button>
-                <button type="button" onclick="openProfileModal(); closeHeaderMenu()"  class="w-full text-left px-4 py-2.5 hover:bg-zinc-800 flex items-center gap-2.5 text-zinc-200 font-semibold">
+                <button type="button" onclick="openProfileModal(); closeHeaderMenu()" class="w-full text-left px-4 py-2.5 hover:bg-zinc-800 flex items-center gap-2.5 text-zinc-200 font-semibold">
                     <span>👤</span> <span>Profil Akun</span>
                 </button>
                 <button type="button" onclick="openAppUpdateModal(); closeHeaderMenu()" class="w-full text-left px-4 py-2.5 hover:bg-zinc-800 flex items-center gap-2.5 text-emerald-400 font-semibold">
@@ -727,17 +713,6 @@ input:focus, select:focus { outline: none; border-color: #10b981; box-shadow: 0 
                 Peran: <span id="profileRoleText" class="text-emerald-400 font-bold uppercase">-</span>
             </div>
         </div>
-        <div class="pt-2 border-t border-zinc-800/80 text-left space-y-2">
-            <div class="flex items-center justify-between gap-2">
-                <div>
-                    <div class="text-xs font-bold text-white">⚡ Pintasan Login Cepat</div>
-                    <div class="text-[10px] text-zinc-400">Masuk instan dengan Biometrik / PIN 4-6 digit</div>
-                </div>
-                <button type="button" onclick="closeModal('profileModal'); openQuickPinModal()" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/40 text-[11px] font-bold shrink-0">
-                    Atur
-                </button>
-            </div>
-        </div>
         <button type="button" onclick="saveUserProfile()" class="w-full py-2.5 rounded-xl bg-emerald-500 text-zinc-950 font-extrabold text-xs">Simpan Profil</button>
     </div>
 </div>
@@ -780,73 +755,6 @@ input:focus, select:focus { outline: none; border-color: #10b981; box-shadow: 0 
             <input type="text" id="pubReleaseNotes" placeholder="Catatan fitur baru untuk semua ABK..." class="w-full px-3 py-2 text-xs">
             <button type="button" onclick="publishNewReleaseToCloud()" class="w-full py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-extrabold">
                 📡 Siarkan Notifikasi Update ke Semua Perangkat
-            </button>
-        </div>
-    </div>
-</div>
-
-<!-- MODAL F: PENGATURAN & VERIFIKASI PINTASAN LOGIN CEPAT (BIOMETRIK / PIN) -->
-<div id="quickPinSetupModal" class="modal-backdrop">
-    <div class="glass-card w-full max-w-sm rounded-3xl p-6 border border-zinc-700 space-y-4 text-center">
-        <div class="flex items-center justify-between">
-            <h3 class="text-base font-extrabold text-white">🔐 Pintasan Login Cepat</h3>
-            <button type="button" onclick="closeModal('quickPinSetupModal')" class="text-zinc-400 hover:text-white text-lg">✕</button>
-        </div>
-        <p class="text-xs text-zinc-400 leading-relaxed text-left">
-            Simpan pintasan akun di perangkat ini agar bisa masuk dalam 1 ketukan menggunakan <b>Sidik Jari / FaceID (Biometrik)</b> atau <b>PIN Cepat 4-6 Digit</b>.
-        </p>
-        <div class="space-y-3 text-left">
-            <div>
-                <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Password Akun Anda (Untuk Verifikasi)</label>
-                <input type="password" id="qlAccountPassword" placeholder="Masukkan password akun..." class="w-full px-3 py-2 text-xs">
-            </div>
-            <div>
-                <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Buat PIN Cepat (4 - 6 Angka)</label>
-                <input type="password" id="qlCustomPin" inputmode="numeric" maxlength="6" placeholder="Contoh: 1234" class="w-full px-3 py-2 text-sm font-bold tracking-widest text-center text-emerald-400">
-            </div>
-            <label class="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer pt-1">
-                <input type="checkbox" id="qlUseBiometric" checked class="accent-emerald-500 w-4 h-4 rounded">
-                <span>Aktifkan Sensor Biometrik HP (Sidik Jari / Wajah) jika didukung</span>
-            </label>
-        </div>
-        <div class="flex gap-2 pt-2">
-            <button type="button" onclick="saveQuickLoginCredential()" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-extrabold text-xs">
-                ✅ Simpan Pintasan
-            </button>
-            <button type="button" onclick="removeCurrentQuickLogin()" class="px-3 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-rose-400 text-xs font-bold">
-                Hapus
-            </button>
-        </div>
-    </div>
-</div>
-
-<div id="quickPinUnlockModal" class="modal-backdrop">
-    <div class="glass-card w-full max-w-xs rounded-3xl p-6 border border-emerald-500/40 space-y-4 text-center">
-        <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-emerald-400 uppercase tracking-wider">Verifikasi Cepat</span>
-            <button type="button" onclick="closeModal('quickPinUnlockModal')" class="text-zinc-400 hover:text-white text-lg">✕</button>
-        </div>
-        <div class="w-16 h-16 rounded-full bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-3xl mx-auto shadow-lg shadow-emerald-500/10" id="unlockAvatarIcon">
-            👆
-        </div>
-        <div>
-            <h4 id="unlockAccountName" class="text-sm font-extrabold text-white">Akun</h4>
-            <p id="unlockAccountEmail" class="text-[11px] text-zinc-400">-</p>
-        </div>
-        <div id="biometricRetryArea">
-            <button type="button" onclick="triggerBiometricPrompt()" class="w-full py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold flex items-center justify-center gap-2 transition">
-                <span>🧬</span> Pindai Sidik Jari / Wajah
-            </button>
-        </div>
-        <div class="relative flex py-1 items-center">
-            <div class="flex-grow border-t border-zinc-800"></div>
-            <span class="flex-shrink mx-2 text-[10px] text-zinc-500 uppercase">atau masukkan PIN Cepat</span>
-            <div class="flex-grow border-t border-zinc-800"></div>
-        </div>
-        <div class="space-y-2.5">
-            <input type="password" id="unlockPinInput" inputmode="numeric" maxlength="6" placeholder="••••" onkeyup="if(event.key==='Enter') verifyQuickPinUnlock()" class="w-full px-3 py-2.5 text-center text-lg font-extrabold tracking-[0.4em] text-emerald-400">
-            <button type="button" onclick="verifyQuickPinUnlock()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-extrabold text-xs">
-                Buka Dashboard
             </button>
         </div>
     </div>
@@ -995,7 +903,6 @@ function listenAuthState() {
 async function handleAuthAction(mode) {
     const email = (document.getElementById("loginIdentity").value || "").trim().toLowerCase();
     const pin = (document.getElementById("loginPin").value || "").trim();
-    window._lastSessionPassword = pin;
     const selectedRole = (document.getElementById("loginRoleSelect") && document.getElementById("loginRoleSelect").value) || "owner";
 
     if (!email || email.indexOf("@") === -1) {
@@ -1051,14 +958,6 @@ async function handleAuthAction(mode) {
         } else {
             await auth.signInWithEmailAndPassword(email, pin);
             showToast("Selamat datang kembali!");
-            const existingVault = getQuickVault();
-            if (!existingVault.some(v => v.email === email)) {
-                setTimeout(() => {
-                    if (confirm("Aktifkan Pintasan Login Cepat (Biometrik / PIN) untuk akun ini di perangkat ini?")) {
-                        openQuickPinModal();
-                    }
-                }, 900);
-            }
         }
     } catch (err) {
         let msg = err.message;
@@ -2383,13 +2282,6 @@ async function saveUserProfile() {
     if (currentUserProfile.photoData) {
         document.getElementById("headerAvatarBtn").innerHTML = `<img src="${currentUserProfile.photoData}" class="w-full h-full object-cover">`;
     }
-    const vault = getQuickVault();
-    const vIdx = vault.findIndex(v => currentUser && v.email === currentUser.email.toLowerCase());
-    if (vIdx !== -1) {
-        vault[vIdx].name = newName;
-        vault[vIdx].photoData = currentUserProfile.photoData || "";
-        saveQuickVault(vault);
-    }
     closeModal("profileModal");
     showToast("Profil berhasil disimpan!");
 }
@@ -2886,268 +2778,6 @@ function selectDashboardChart(chartKey) {
     } catch (_) {}
 }
 
-
-/* ==========================================================================
-   10. PINTASAN LOGIN CEPAT (BIOMETRIK WEBAUTHN & PIN INSTAN)
-   ========================================================================== */
-const QUICK_VAULT_KEY = "broilerku_quick_vault_v1";
-let pendingUnlockAccount = null;
-
-function getQuickVault() {
-    try {
-        return JSON.parse(localStorage.getItem(QUICK_VAULT_KEY) || "[]");
-    } catch (e) {
-        return [];
-    }
-}
-
-function saveQuickVault(list) {
-    localStorage.setItem(QUICK_VAULT_KEY, JSON.stringify(list));
-    renderQuickLoginShortcuts();
-}
-
-function encodeSecret(str, salt) {
-    const raw = salt + "::" + str;
-    return btoa(unescape(encodeURIComponent(raw)));
-}
-
-function decodeSecret(encoded, salt) {
-    try {
-        const decoded = decodeURIComponent(escape(atob(encoded)));
-        const prefix = salt + "::";
-        return decoded.startsWith(prefix) ? decoded.slice(prefix.length) : "";
-    } catch (e) {
-        return "";
-    }
-}
-
-function renderQuickLoginShortcuts() {
-    const section = document.getElementById("quickLoginSection");
-    const listEl = document.getElementById("quickAccountsList");
-    if (!section || !listEl) return;
-
-    const vault = getQuickVault();
-    if (!vault || vault.length === 0) {
-        section.classList.add("hidden");
-        return;
-    }
-
-    section.classList.remove("hidden");
-    listEl.innerHTML = vault.map((acc, idx) => {
-        const avatarHtml = acc.photoData
-            ? `<img src="${acc.photoData}" class="w-full h-full object-cover">`
-            : `<span>${(acc.name || acc.email || "U")[0].toUpperCase()}</span>`;
-        const badgeText = acc.useBiometric ? "Biometrik / PIN" : "PIN Cepat";
-        return `
-            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/80 transition">
-                <button type="button" onclick="startQuickLogin(${idx})" class="flex items-center gap-2.5 flex-1 text-left min-w-0">
-                    <div class="w-9 h-9 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-xs font-extrabold text-emerald-400 overflow-hidden shrink-0">
-                        ${avatarHtml}
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        <div class="text-xs font-extrabold text-white truncate">${acc.name || acc.email.split('@')[0]}</div>
-                        <div class="text-[10px] text-zinc-400 truncate">${acc.email}</div>
-                    </div>
-                    <span class="px-2 py-1 rounded-lg bg-emerald-500 text-zinc-950 text-[10px] font-extrabold shrink-0 flex items-center gap-1">
-                        <span>👆</span> ${badgeText}
-                    </span>
-                </button>
-                <button type="button" onclick="deleteQuickAccount(${idx})" title="Hapus Pintasan" class="p-1.5 text-zinc-500 hover:text-rose-400 text-xs">✕</button>
-            </div>
-        `;
-    }).join("");
-}
-
-function openQuickPinModal() {
-    if (!currentUser || !currentUser.email) {
-        return showToast("Masuk ke akun terlebih dahulu untuk mengatur pintasan!", true);
-    }
-    const vault = getQuickVault();
-    const existing = vault.find(v => v.email === currentUser.email.toLowerCase());
-    document.getElementById("qlAccountPassword").value = window._lastSessionPassword || "";
-    document.getElementById("qlCustomPin").value = existing ? existing.quickPin : "";
-    document.getElementById("qlUseBiometric").checked = existing ? Boolean(existing.useBiometric) : true;
-    openModal("quickPinSetupModal");
-}
-
-async function saveQuickLoginCredential() {
-    if (!currentUser || !currentUser.email) return;
-    const email = currentUser.email.toLowerCase();
-    const accPass = (document.getElementById("qlAccountPassword").value || "").trim();
-    const quickPin = (document.getElementById("qlCustomPin").value || "").trim();
-    const useBiometric = document.getElementById("qlUseBiometric").checked;
-
-    if (accPass.length < 6) {
-        return showToast("Masukkan password akun yang valid (min. 6 karakter)!", true);
-    }
-    if (!/^\d{4,6}$/.test(quickPin)) {
-        return showToast("PIN Cepat harus berupa 4 sampai 6 digit angka!", true);
-    }
-
-    let credentialId = "";
-    if (useBiometric && window.PublicKeyCredential) {
-        try {
-            const challenge = new Uint8Array(32);
-            window.crypto.getRandomValues(challenge);
-            const userId = new TextEncoder().encode(email);
-
-            const cred = await navigator.credentials.create({
-                publicKey: {
-                    challenge: challenge,
-                    rp: { name: "BroilerKu Pro" },
-                    user: {
-                        id: userId,
-                        name: email,
-                        displayName: (currentUserProfile && currentUserProfile.name) || email
-                    },
-                    pubKeyCredParams: [{ alg: -7, type: "public-key" }, { alg: -257, type: "public-key" }],
-                    authenticatorSelection: {
-                        authenticatorAttachment: "platform",
-                        userVerification: "required"
-                    },
-                    timeout: 30000
-                }
-            });
-            if (cred && cred.rawId) {
-                credentialId = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
-            }
-        } catch (bioErr) {
-            console.warn("Sensor biometrik WebAuthn tidak tersedia / dilewati, memakai fallback PIN Cepat:", bioErr);
-            showToast("Sensor biometrik tidak tersedia di browser ini, menggunakan PIN Cepat.", false);
-        }
-    }
-
-    const vault = getQuickVault().filter(v => v.email !== email);
-    vault.unshift({
-        email: email,
-        name: (currentUserProfile && currentUserProfile.name) || email.split("@")[0],
-        role: (currentUserProfile && currentUserProfile.role) || "owner",
-        photoData: (currentUserProfile && currentUserProfile.photoData) || "",
-        quickPin: quickPin,
-        secretPass: encodeSecret(accPass, email + "_" + quickPin),
-        useBiometric: useBiometric,
-        credentialId: credentialId,
-        savedAt: new Date().toISOString()
-    });
-
-    saveQuickVault(vault);
-    closeModal("quickPinSetupModal");
-    showToast("Pintasan Login Cepat berhasil diaktifkan!");
-}
-
-function removeCurrentQuickLogin() {
-    if (!currentUser || !currentUser.email) return;
-    const email = currentUser.email.toLowerCase();
-    const vault = getQuickVault().filter(v => v.email !== email);
-    saveQuickVault(vault);
-    closeModal("quickPinSetupModal");
-    showToast("Pintasan Login Cepat dihapus dari perangkat ini");
-}
-
-function deleteQuickAccount(index) {
-    const vault = getQuickVault();
-    if (!vault[index]) return;
-    if (!confirm(`Hapus pintasan login cepat untuk ${vault[index].email}?`)) return;
-    vault.splice(index, 1);
-    saveQuickVault(vault);
-    showToast("Pintasan dihapus");
-}
-
-async function startQuickLogin(index) {
-    const vault = getQuickVault();
-    const acc = vault[index];
-    if (!acc) return;
-
-    pendingUnlockAccount = acc;
-    document.getElementById("unlockAccountName").textContent = acc.name || acc.email.split("@")[0];
-    document.getElementById("unlockAccountEmail").textContent = acc.email;
-    document.getElementById("unlockPinInput").value = "";
-
-    const avatarEl = document.getElementById("unlockAvatarIcon");
-    if (acc.photoData) {
-        avatarEl.innerHTML = `<img src="${acc.photoData}" class="w-full h-full object-cover rounded-full">`;
-    } else {
-        avatarEl.innerHTML = acc.useBiometric ? "👆" : "🔐";
-    }
-
-    const bioArea = document.getElementById("biometricRetryArea");
-    if (acc.useBiometric && window.PublicKeyCredential) {
-        bioArea.classList.remove("hidden");
-    } else {
-        bioArea.classList.add("hidden");
-    }
-
-    openModal("quickPinUnlockModal");
-
-    if (acc.useBiometric && window.PublicKeyCredential) {
-        setTimeout(() => triggerBiometricPrompt(), 250);
-    } else {
-        setTimeout(() => document.getElementById("unlockPinInput").focus(), 200);
-    }
-}
-
-async function triggerBiometricPrompt() {
-    if (!pendingUnlockAccount) return;
-    if (!window.PublicKeyCredential) {
-        return showToast("Browser tidak mendukung sensor biometrik, gunakan PIN Cepat.", true);
-    }
-
-    try {
-        const challenge = new Uint8Array(32);
-        window.crypto.getRandomValues(challenge);
-
-        const publicKeyOptions = {
-            challenge: challenge,
-            userVerification: "required",
-            timeout: 30000
-        };
-
-        if (pendingUnlockAccount.credentialId) {
-            const rawStr = atob(pendingUnlockAccount.credentialId);
-            const rawBytes = new Uint8Array(rawStr.length);
-            for (let i = 0; i < rawStr.length; i++) rawBytes[i] = rawStr.charCodeAt(i);
-            publicKeyOptions.allowCredentials = [{
-                id: rawBytes,
-                type: "public-key",
-                transports: ["internal"]
-            }];
-        }
-
-        const assertion = await navigator.credentials.get({ publicKey: publicKeyOptions });
-        if (assertion) {
-            await completeQuickLoginExecution(pendingUnlockAccount);
-        }
-    } catch (err) {
-        console.warn("Biometrik dibatalkan atau gagal:", err);
-        showToast("Silakan masukkan PIN Cepat Anda untuk membuka akun.", false);
-        document.getElementById("unlockPinInput").focus();
-    }
-}
-
-async function verifyQuickPinUnlock() {
-    if (!pendingUnlockAccount) return;
-    const enteredPin = (document.getElementById("unlockPinInput").value || "").trim();
-    if (enteredPin !== pendingUnlockAccount.quickPin) {
-        document.getElementById("unlockPinInput").value = "";
-        return showToast("PIN Cepat salah! Silakan coba lagi.", true);
-    }
-    await completeQuickLoginExecution(pendingUnlockAccount);
-}
-
-async function completeQuickLoginExecution(acc) {
-    const recoveredPass = decodeSecret(acc.secretPass, acc.email + "_" + acc.quickPin);
-    if (!recoveredPass) {
-        closeModal("quickPinUnlockModal");
-        return showToast("Sesi pintasan kedaluwarsa. Silakan masuk manual sekali lagi.", true);
-    }
-
-    closeModal("quickPinUnlockModal");
-    document.getElementById("loginIdentity").value = acc.email;
-    document.getElementById("loginPin").value = recoveredPass;
-    showToast(`Autentikasi berhasil! Membuka dashboard ${acc.name}...`);
-    await handleAuthAction("login");
-}
-
 function recoverFrozenUi() {
     document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("is-open"));
     document.querySelectorAll("button").forEach(b => { b.disabled = false; });
@@ -3159,7 +2789,6 @@ function safeBoot() {
         renderMascotLogos();
         recoverFrozenUi();
         initFirebaseEngine();
-        renderQuickLoginShortcuts();
     } catch (e) {
         console.error("Boot error:", e);
     }
