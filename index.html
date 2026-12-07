@@ -78,6 +78,17 @@ input:focus, select:focus { outline: none; border-color: #10b981; box-shadow: 0 
                 </select>
             </div>
 
+            <!-- PINTASAN LOGIN CEPAT -->
+            <div id="quickLoginSection" class="hidden pt-1 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">⚡ Login Cepat Akun Tersimpan</span>
+                    <button type="button" onclick="clearSavedQuickAccounts()" class="text-[10px] text-rose-400 hover:underline font-semibold">
+                        Hapus Riwayat
+                    </button>
+                </div>
+                <div id="quickLoginChips" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
             <div class="pt-1 flex flex-col gap-2">
                 <button type="button" onclick="handleAuthAction('login')" id="btnLogin" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:scale-[0.99] text-zinc-950 font-extrabold text-sm transition shadow-lg shadow-emerald-500/20">
                     Masuk ke Dashboard
@@ -903,6 +914,7 @@ function listenAuthState() {
             enterMainDashboard();
         } else {
             currentUser = null;
+            clearLoginCredentialsInputs();
             document.getElementById("loginScreen").classList.remove("hidden");
             document.getElementById("appHeader").classList.add("hidden");
             document.getElementById("appMain").classList.add("hidden");
@@ -935,6 +947,7 @@ async function handleAuthAction(mode) {
         };
         localStorage.setItem(localProfileKey, JSON.stringify(currentUserProfile));
         localStorage.setItem("broilersync_local_profile", JSON.stringify(currentUserProfile));
+        saveQuickAccountShortcut(email, pin, currentUserProfile.role || selectedRole);
         enterMainDashboard();
         return showToast("Masuk dalam Mode Penyimpanan Lokal");
     }
@@ -968,6 +981,7 @@ async function handleAuthAction(mode) {
             showToast(finalRole === "abk" ? "Akun ABK berhasil dibuat!" : "Akun Pemilik Kandang berhasil dibuat!");
         } else {
             await auth.signInWithEmailAndPassword(email, pin);
+            saveQuickAccountShortcut(email, pin, (currentUserProfile && currentUserProfile.role) || selectedRole);
             showToast("Selamat datang kembali!");
         }
     } catch (err) {
@@ -1017,6 +1031,7 @@ async function loadOrCreateUserProfile(user) {
 async function logoutUser() {
     if (logsUnsubscribe) logsUnsubscribe();
     if (otaUnsubscribe) otaUnsubscribe();
+    clearLoginCredentialsInputs();
     if (auth && !isOfflineDemoMode) {
         await auth.signOut();
     } else {
@@ -1061,6 +1076,7 @@ function enterMainDashboard() {
         document.getElementById("ownerReleasePanel").classList.add("hidden");
     }
 
+    enforceAbkRestrictionsOnUi();
     loadKandangList();
     listenOtaCloudUpdates();
 }
@@ -1171,6 +1187,7 @@ function switchKandang(kandangId) {
     document.getElementById("dashPopAwal").textContent = `${Number(activeKandang.populasiAwal).toLocaleString('id-ID')} Ekor`;
     document.getElementById("dashStatusPill").textContent = activeKandang.status === "aktif" ? "AKTIF" : "SELESAI";
 
+    enforceAbkRestrictionsOnUi();
     listenKandangLogs(kandangId);
     updateSingleDayDatePreview();
 }
@@ -1253,6 +1270,9 @@ async function saveKandangData() {
 }
 
 async function deleteCurrentKandang() {
+    if (!canCurrentUserDeleteData()) {
+        return showToast("Akses ditolak: Akun ABK tidak dapat menghapus kandang!", true);
+    }
     if (!activeKandang || !currentUser || activeKandang.ownerId !== currentUser.uid) {
         return showToast("Hanya pemilik kandang yang dapat menghapus kandang ini!", true);
     }
@@ -1473,6 +1493,9 @@ function editLogRow(day) {
 }
 
 async function deleteLogRow(day) {
+    if (!canCurrentUserDeleteData()) {
+        return showToast("Akses ditolak: Akun ABK tidak dapat menghapus data!", true);
+    }
     if (!confirm(`Hapus catatan Hari ke-${day}?`)) return;
     const docId = `day_${String(day).padStart(3, '0')}`;
 
@@ -1990,9 +2013,10 @@ function renderHistoryList() {
                         <button type="button" onclick="editLogRow(${row.day})" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 text-[11px] font-semibold transition">
                             Edit
                         </button>
-                        <button type="button" onclick="deleteLogRow(${row.day})" class="px-2.5 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900/60 border border-rose-800/60 text-rose-300 text-[11px] font-semibold transition">
-                            Hapus
-                        </button>
+                        ${canCurrentUserDeleteData()
+                            ? `<button type="button" onclick="deleteLogRow(${row.day})" class="px-2.5 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900/60 border border-rose-800/60 text-rose-300 text-[11px] font-semibold transition">Hapus</button>`
+                            : `<span class="px-2 py-1 rounded-lg bg-zinc-900/80 border border-zinc-800 text-zinc-500 text-[10px] font-semibold" title="Hanya Owner yang dapat menghapus data">Terkunci</span>`
+                        }
                     </div>
                 </td>
             </tr>
@@ -2886,9 +2910,102 @@ function recoverFrozenUi() {
     renderMascotLogos();
 }
 
+/* ==========================================================================
+   PINTASAN LOGIN CEPAT (QUICK LOGIN) & PEMBATASAN HAK AKSES ABK
+   ========================================================================== */
+const QUICK_ACCOUNTS_KEY = "broilersync_quick_accounts";
+
+function canCurrentUserDeleteData() {
+    const role = String((currentUserProfile && currentUserProfile.role) || "").toLowerCase();
+    if (role === "abk") return false;
+    if (isOfflineDemoMode || !db) return role === "owner";
+    if (!currentUser) return false;
+    if (activeKandang && activeKandang.ownerId) {
+        return activeKandang.ownerId === currentUser.uid;
+    }
+    return role === "owner";
+}
+
+function getSavedQuickAccounts() {
+    try {
+        const raw = localStorage.getItem(QUICK_ACCOUNTS_KEY);
+        const list = JSON.parse(raw || "[]");
+        return Array.isArray(list) ? list : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+function saveQuickAccountShortcut(email, pin, role = "owner") {
+    if (!email || !pin) return;
+    const cleanEmail = String(email).trim().toLowerCase();
+    const list = getSavedQuickAccounts().filter(item => item.email !== cleanEmail);
+    list.unshift({
+        email: cleanEmail,
+        pin: String(pin),
+        role: role || "owner"
+    });
+    localStorage.setItem(QUICK_ACCOUNTS_KEY, JSON.stringify(list.slice(0, 5)));
+    renderQuickLoginChips();
+}
+
+function clearSavedQuickAccounts() {
+    localStorage.removeItem(QUICK_ACCOUNTS_KEY);
+    renderQuickLoginChips();
+    showToast("Pintasan login cepat dihapus");
+}
+
+function renderQuickLoginChips() {
+    const section = document.getElementById("quickLoginSection");
+    const container = document.getElementById("quickLoginChips");
+    if (!section || !container) return;
+
+    const accounts = getSavedQuickAccounts();
+    if (!accounts.length) {
+        section.classList.add("hidden");
+        container.innerHTML = "";
+        return;
+    }
+
+    section.classList.remove("hidden");
+    container.innerHTML = "";
+
+    accounts.forEach((acc) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-emerald-500/30 text-emerald-300 text-xs font-bold transition active:scale-95";
+        btn.textContent = `⚡ ${acc.email}`;
+        btn.addEventListener("click", () => {
+            document.getElementById("loginIdentity").value = acc.email;
+            document.getElementById("loginPin").value = acc.pin;
+            if (document.getElementById("loginRoleSelect") && acc.role) {
+                document.getElementById("loginRoleSelect").value = acc.role;
+            }
+            handleAuthAction("login");
+        });
+        container.appendChild(btn);
+    });
+}
+
+function clearLoginCredentialsInputs() {
+    const emailEl = document.getElementById("loginIdentity");
+    const pinEl = document.getElementById("loginPin");
+    if (emailEl) emailEl.value = "";
+    if (pinEl) pinEl.value = "";
+}
+
+function enforceAbkRestrictionsOnUi() {
+    const allowDelete = canCurrentUserDeleteData();
+    const delKandangBtn = document.getElementById("btnDeleteKandang");
+    if (delKandangBtn) {
+        delKandangBtn.classList.toggle("hidden", !allowDelete);
+    }
+}
+
 function safeBoot() {
     try {
         renderMascotLogos();
+        renderQuickLoginChips();
         recoverFrozenUi();
         initFirebaseEngine();
     } catch (e) {
