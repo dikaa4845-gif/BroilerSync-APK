@@ -489,6 +489,10 @@ input:focus, select:focus { outline: none; border-color: #10b981; box-shadow: 0 
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <h2 class="text-base font-extrabold text-white tracking-tight">Riwayat Harian, FCR &amp; IP</h2>
             <div class="flex items-center gap-2">
+  <!-- TAMBAHKAN TOMBOL REFRESH INI -->
+  <button type="button" id="btnRefreshHistory" onclick="refreshHistoryLogs()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-bold text-emerald-400 transition">
+    <span id="iconRefreshHistory">🔄</span> Refresh
+  </button>
                 <button type="button" onclick="openImportModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-bold hover:bg-emerald-500/25 transition">
     <span>📥</span> Import
 </button>
@@ -1165,6 +1169,37 @@ function renderKandangSelector() {
         selector.value = found.id;
         switchKandang(found.id);
     }
+}
+async function refreshHistoryLogs() {
+  const btn = document.getElementById("btnRefreshHistory");
+  const icon = document.getElementById("iconRefreshHistory");
+
+  if (!activeKandang || !activeKandang.id) {
+    showToast("Pilih kandang terlebih dahulu", true);
+    return;
+  }
+
+  if (btn) btn.disabled = true;
+  if (icon) icon.textContent = "⏳";
+
+  try {
+    if (isOfflineDemoMode || !db) {
+      await switchKandang(activeKandang.id);
+      showToast("Data lokal diperbarui");
+      return;
+    }
+
+    await loadKandangList();
+    await switchKandang(activeKandang.id);
+
+    showToast("✅ Riwayat harian berhasil diperbarui");
+  } catch (err) {
+    console.error("Gagal refresh riwayat:", err);
+    showToast("Gagal memuat ulang data. Cek koneksi internet.", true);
+  } finally {
+    if (btn) btn.disabled = false;
+    if (icon) icon.textContent = "🔄";
+  }
 }
 
 function switchKandang(kandangId) {
