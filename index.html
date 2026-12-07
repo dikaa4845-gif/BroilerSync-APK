@@ -214,11 +214,16 @@ input:focus, select:focus { outline: none; border-color: #10b981; box-shadow: 0 
             </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-2.5">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <div class="glass-card rounded-2xl p-3 border border-zinc-800/80 text-center">
-                <div class="text-[10px] text-zinc-400">Total Pakan</div>
+                <div class="text-[10px] text-zinc-400">Pakan Terpakai</div>
                 <div id="kpiTotalPakan" class="text-sm font-extrabold text-white mt-0.5">0 Zak</div>
                 <div id="kpiPakanKg" class="text-[10px] text-zinc-500">0 kg</div>
+            </div>
+            <div class="glass-card rounded-2xl p-3 border border-sky-500/20 text-center">
+                <div class="text-[10px] text-zinc-400">Stok Sisa Gudang</div>
+                <div id="kpiStokPakan" class="text-sm font-extrabold text-sky-400 mt-0.5">0.0 Zak</div>
+                <div id="kpiStokPakanDetail" class="text-[10px] text-zinc-500">Masuk: 0.0 Zak</div>
             </div>
             <div class="glass-card rounded-2xl p-3 border border-zinc-800/80 text-center">
                 <div class="text-[10px] text-zinc-400">Mati + Afkir</div>
@@ -325,13 +330,18 @@ input:focus, select:focus { outline: none; border-color: #10b981; box-shadow: 0 
 
             <div class="grid grid-cols-2 gap-3">
                 <div>
+                    <label class="block text-[11px] font-semibold text-sky-400 mb-1">Pakan Masuk (Zak @50kg)</label>
+                    <input type="number" id="inPakanMasukZak" step="0.01" min="0" placeholder="Contoh: 50" class="w-full px-3 py-2.5 text-sm font-bold text-sky-300">
+                </div>
+                <div>
                     <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Pakan Habis (Zak @50kg)</label>
                     <input type="number" id="inPakanZak" step="0.01" min="0" placeholder="Contoh: 12.5" class="w-full px-3 py-2.5 text-sm font-bold">
                 </div>
-                <div>
-                    <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Bobot Sampling (Gram)</label>
-                    <input type="number" id="inBw" min="0" placeholder="Contoh: 850" class="w-full px-3 py-2.5 text-sm font-bold">
-                </div>
+            </div>
+
+            <div>
+                <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Bobot Sampling (Gram)</label>
+                <input type="number" id="inBw" min="0" placeholder="Contoh: 850" class="w-full px-3 py-2.5 text-sm font-bold">
             </div>
 
             <div class="pt-2 border-t border-zinc-800/80">
@@ -389,7 +399,8 @@ input:focus, select:focus { outline: none; border-color: #10b981; box-shadow: 0 
                             <th class="p-2.5">Hari</th>
                             <th class="p-2.5">Mati</th>
                             <th class="p-2.5">Afkir</th>
-                            <th class="p-2.5">Pakan (Zak)</th>
+                            <th class="p-2.5 text-sky-400">Masuk (Zak)</th>
+                            <th class="p-2.5">Pakai (Zak)</th>
                             <th class="p-2.5">Bobot (gr)</th>
                         </tr>
                     </thead>
@@ -1340,6 +1351,7 @@ async function saveSingleLog() {
     const dateStr = document.getElementById("inDate").value || getDateForDay(day);
     const mati = parseInt(document.getElementById("inMati").value, 10) || 0;
     const afkir = parseInt(document.getElementById("inAfkir").value, 10) || 0;
+    const pakanMasukZak = parseFloat(document.getElementById("inPakanMasukZak").value) || 0;
     const pakanZak = parseFloat(document.getElementById("inPakanZak").value) || 0;
     const bw = parseInt(document.getElementById("inBw").value, 10) || 0;
     const panenEkor = parseInt(document.getElementById("inPanenEkor").value, 10) || 0;
@@ -1364,13 +1376,14 @@ async function saveSingleLog() {
             if (idx !== -1 && !isEditOverwrite) {
                 activeLogs[idx].mati = (activeLogs[idx].mati || 0) + mati;
                 activeLogs[idx].afkir = (activeLogs[idx].afkir || 0) + afkir;
+                activeLogs[idx].pakanMasukZak = Number(((activeLogs[idx].pakanMasukZak || activeLogs[idx].masukZak || 0) + pakanMasukZak).toFixed(2));
                 activeLogs[idx].pakanZak = Number(((activeLogs[idx].pakanZak || 0) + pakanZak).toFixed(2));
                 if (computedBw > 0) activeLogs[idx].bw = computedBw;
                 activeLogs[idx].panenEkor = (activeLogs[idx].panenEkor || 0) + panenEkor;
                 activeLogs[idx].panenKg = Number(((activeLogs[idx].panenKg || 0) + panenKg).toFixed(2));
                 if (note) activeLogs[idx].note = note;
             } else {
-                const newObj = { id: docId, day, date: dateStr, mati, afkir, pakanZak, bw, panenEkor, panenKg, note, updatedBy: currentUser.email };
+                const newObj = { id: docId, day, date: dateStr, mati, afkir, pakanMasukZak, pakanZak, bw, panenEkor, panenKg, note, updatedBy: currentUser.email };
                 if (idx !== -1) activeLogs[idx] = newObj;
                 else activeLogs.push(newObj);
             }
@@ -1383,7 +1396,7 @@ async function saveSingleLog() {
 
             const entryId = `${docId}__${currentUser.uid}_${Date.now()}`;
             await kdRef.collection("entries").doc(entryId).set({
-                day, date: dateStr, mati, afkir, pakanZak, bw, panenEkor, panenKg, note,
+                day, date: dateStr, mati, afkir, pakanMasukZak, pakanZak, bw, panenEkor, panenKg, note,
                 mode: isEditOverwrite ? "edit_overwrite" : "accumulate",
                 createdBy: currentUser.email,
                 createdAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -1391,7 +1404,7 @@ async function saveSingleLog() {
 
             if (isEditOverwrite) {
                 await logRef.set({
-                    day, date: dateStr, mati, afkir, pakanZak, bw, panenEkor, panenKg, note,
+                    day, date: dateStr, mati, afkir, pakanMasukZak, pakanZak, bw, panenEkor, panenKg, note,
                     updatedBy: currentUser.email,
                     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                 }, { merge: true });
@@ -1401,6 +1414,7 @@ async function saveSingleLog() {
                     date: dateStr,
                     mati: firebase.firestore.FieldValue.increment(mati),
                     afkir: firebase.firestore.FieldValue.increment(afkir),
+                    pakanMasukZak: firebase.firestore.FieldValue.increment(pakanMasukZak),
                     pakanZak: firebase.firestore.FieldValue.increment(pakanZak),
                     panenEkor: firebase.firestore.FieldValue.increment(panenEkor),
                     panenKg: firebase.firestore.FieldValue.increment(panenKg),
@@ -1416,6 +1430,7 @@ async function saveSingleLog() {
         delete btn.dataset.editMode;
         document.getElementById("inMati").value = "";
         document.getElementById("inAfkir").value = "";
+        document.getElementById("inPakanMasukZak").value = "";
         document.getElementById("inPakanZak").value = "";
         document.getElementById("inBw").value = "";
         document.getElementById("inPanenEkor").value = "";
@@ -1444,6 +1459,7 @@ function editLogRow(day) {
     updateSingleDayDatePreview();
     document.getElementById("inMati").value = item.mati || 0;
     document.getElementById("inAfkir").value = item.afkir || 0;
+    document.getElementById("inPakanMasukZak").value = item.pakanMasukZak || item.masukZak || 0;
     document.getElementById("inPakanZak").value = item.pakanZak || 0;
     document.getElementById("inBw").value = item.bw || 0;
     document.getElementById("inPanenEkor").value = item.panenEkor || 0;
@@ -1491,7 +1507,8 @@ function generateRapelRows() {
             <td class="p-2 font-bold text-emerald-400 whitespace-nowrap">H-${d}</td>
             <td class="p-1.5"><input type="number" data-day="${d}" data-field="mati" value="${existing.mati || ''}" placeholder="0" class="w-14 px-2 py-1 text-xs"></td>
             <td class="p-1.5"><input type="number" data-day="${d}" data-field="afkir" value="${existing.afkir || ''}" placeholder="0" class="w-14 px-2 py-1 text-xs"></td>
-            <td class="p-1.5"><input type="number" step="0.1" data-day="${d}" data-field="pakanZak" value="${existing.pakanZak || ''}" placeholder="0" class="w-16 px-2 py-1 text-xs"></td>
+            <td class="p-1.5"><input type="number" step="0.01" data-day="${d}" data-field="pakanMasukZak" value="${existing.pakanMasukZak || existing.masukZak || ''}" placeholder="0" class="w-16 px-2 py-1 text-xs text-sky-300"></td>
+            <td class="p-1.5"><input type="number" step="0.01" data-day="${d}" data-field="pakanZak" value="${existing.pakanZak || ''}" placeholder="0" class="w-16 px-2 py-1 text-xs"></td>
             <td class="p-1.5"><input type="number" data-day="${d}" data-field="bw" value="${existing.bw || ''}" placeholder="0" class="w-20 px-2 py-1 text-xs"></td>
         `;
         tbody.appendChild(tr);
@@ -1509,7 +1526,7 @@ async function saveRapelLogs() {
         const val = inp.value.trim();
         if (val !== "") {
             if (!grouped[d]) grouped[d] = { day: d, date: getDateForDay(d) };
-            grouped[d][f] = f === "pakanZak" ? parseFloat(val) : parseInt(val, 10);
+            grouped[d][f] = (f === "pakanZak" || f === "pakanMasukZak") ? parseFloat(val) : parseInt(val, 10);
         }
     });
 
@@ -1559,9 +1576,11 @@ async function saveRapelLogs() {
 function recalculateAndRenderAll() {
     if (!activeKandang) return;
     const popAwal = Number(activeKandang.populasiAwal) || 0;
+    const sortedLogs = [...activeLogs].sort((a, b) => Number(a.day) - Number(b.day));
 
     let totalMati = 0;
     let totalAfkir = 0;
+    let totalPakanMasukZak = 0;
     let totalZak = 0;
     let totalPanenEkor = 0;
     let totalPanenKg = 0;
@@ -1569,13 +1588,15 @@ function recalculateAndRenderAll() {
     let prevBw = 42;
     let prevBwDay = 0;
     let latestAdg = 0;
-    let latestDay = activeLogs.length > 0 ? activeLogs[activeLogs.length - 1].day : 0;
+    let latestDay = sortedLogs.length > 0 ? Number(sortedLogs[sortedLogs.length - 1].day) : 0;
 
     window._dailySeries = [];
 
-    activeLogs.forEach(l => {
+    sortedLogs.forEach(l => {
+        const dayNum = Number(l.day) || 0;
         const m = Number(l.mati || 0);
         const a = Number(l.afkir || 0);
+        const pMasuk = Number(l.pakanMasukZak || l.masukZak || 0);
         const z = Number(l.pakanZak || 0);
         const pEkor = Number(l.panenEkor || 0);
         const pKg = Number(l.panenKg || 0);
@@ -1583,32 +1604,61 @@ function recalculateAndRenderAll() {
 
         totalMati += m;
         totalAfkir += a;
+        totalPakanMasukZak += pMasuk;
         totalZak += z;
         totalPanenEkor += pEkor;
         totalPanenKg += pKg;
 
         let dayAdg = null;
         if (curBw > 0) {
-            const spanDays = Math.max(1, l.day - prevBwDay);
+            const spanDays = Math.max(1, dayNum - prevBwDay);
             dayAdg = Math.round((curBw - prevBw) / spanDays);
             latestAdg = dayAdg;
             prevBw = curBw;
-            prevBwDay = l.day;
+            prevBwDay = dayNum;
             latestBw = curBw;
         }
 
-        const curLive = Math.max(0, popAwal - (totalMati + totalAfkir) - totalPanenEkor);
+        const curTotalDeplesi = totalMati + totalAfkir;
+        const curLive = Math.max(0, popAwal - curTotalDeplesi - totalPanenEkor);
+        const curSisaGudang = Number((totalPakanMasukZak - totalZak).toFixed(2));
         const curCumFeedKg = totalZak * 50;
         const curBiomassKg = ((curLive * (latestBw || 0)) / 1000) + totalPanenKg;
-        const curFcr = (curBiomassKg > 0 && latestBw > 0) ? Number((curCumFeedKg / curBiomassKg).toFixed(2)) : null;
+        const curFcr = (curBiomassKg > 0 && latestBw > 0 && curCumFeedKg > 0)
+            ? Number((curCumFeedKg / curBiomassKg).toFixed(3))
+            : null;
+        const curStdFcr = (dayNum >= 1 && dayNum <= 35 && BROILER_STD[dayNum])
+            ? BROILER_STD[dayNum].fcr
+            : null;
+
+        let curIp = null;
+        if (curFcr && curFcr > 0 && dayNum > 0 && latestBw > 0) {
+            const curDeplesiPct = popAwal > 0 ? (curTotalDeplesi / popAwal) * 100 : 0;
+            const curLivability = Math.max(0, 100 - curDeplesiPct);
+            const curBwKg = latestBw / 1000;
+            curIp = Math.round(((curLivability * curBwKg) / (curFcr * dayNum)) * 100);
+        }
 
         window._dailySeries.push({
-            day: l.day,
+            day: dayNum,
+            date: l.date || "",
             mati: m,
             afkir: a,
+            deplesiHarian: m + a,
+            livePop: curLive,
+            pakanMasuk: pMasuk,
+            pakanPakai: z,
+            sisaGudang: curSisaGudang,
             bw: curBw > 0 ? curBw : null,
+            effectiveBw: latestBw > 0 ? latestBw : null,
             adg: dayAdg,
-            fcr: curFcr
+            fcr: curFcr,
+            stdFcr: curStdFcr,
+            ip: curIp,
+            panenEkor: pEkor,
+            panenKg: pKg,
+            updatedBy: l.updatedBy || "-",
+            note: l.note || ""
         });
     });
 
@@ -1616,6 +1666,7 @@ function recalculateAndRenderAll() {
     const liveBirds = Math.max(0, popAwal - totalDeplesi - totalPanenEkor);
     const deplesiPct = popAwal > 0 ? ((totalDeplesi / popAwal) * 100).toFixed(2) : "0.00";
     const totalPakanKg = totalZak * 50;
+    const sisaStokZak = Number((totalPakanMasukZak - totalZak).toFixed(2));
 
     const liveBiomassKg = (liveBirds * latestBw) / 1000;
     const totalBiomassKg = liveBiomassKg + totalPanenKg;
@@ -1654,6 +1705,20 @@ function recalculateAndRenderAll() {
     document.getElementById("kpiTotalPakan").textContent = `${totalZak.toFixed(1)} Zak`;
     document.getElementById("kpiPakanKg").textContent = `${totalPakanKg.toLocaleString("id-ID")} kg`;
 
+    const stokEl = document.getElementById("kpiStokPakan");
+    const stokDetailEl = document.getElementById("kpiStokPakanDetail");
+    if (stokEl) {
+        stokEl.textContent = `${sisaStokZak.toFixed(1)} Zak`;
+        stokEl.className = "text-sm font-extrabold mt-0.5 " + (
+            sisaStokZak < 0 ? "text-rose-400" :
+            (sisaStokZak <= 15 && totalPakanMasukZak > 0) ? "text-amber-400" :
+            "text-sky-400"
+        );
+    }
+    if (stokDetailEl) {
+        stokDetailEl.textContent = `Masuk: ${totalPakanMasukZak.toFixed(1)} Zak`;
+    }
+
     document.getElementById("kpiTotalMati").textContent = `${totalDeplesi.toLocaleString("id-ID")} Ekor`;
     document.getElementById("kpiMatiDetail").textContent = `M:${totalMati} | A:${totalAfkir}`;
 
@@ -1664,7 +1729,7 @@ function recalculateAndRenderAll() {
         const diffBw = latestBw - stdObj.bw;
         const statusBw = diffBw >= 0 ? `lebih berat +${diffBw} gr di atas standar` : `tertinggal ${Math.abs(diffBw)} gr di bawah standar`;
         document.getElementById("dailyInsightText").innerHTML =
-            `Pada usia <b>${latestDay} hari</b>, bobot rata-rata ayam (<b>${latestBw} gr</b>) tercatat <b>${statusBw}</b> (${stdObj.bw} gr). FCR aktual berada di angka <b>${fcr}</b> dengan sisa populasi hidup <b>${liveBirds.toLocaleString('id-ID')} ekor</b>.`;
+            `Pada usia <b>${latestDay} hari</b>, bobot rata-rata ayam (<b>${latestBw} gr</b>) tercatat <b>${statusBw}</b> (${stdObj.bw} gr). FCR aktual berada di angka <b>${fcr}</b> dengan sisa populasi hidup <b>${liveBirds.toLocaleString('id-ID')} ekor</b> dan sisa stok pakan <b>${sisaStokZak.toFixed(1)} zak</b>.`;
     }
 
     renderGrowthChart();
@@ -1830,33 +1895,38 @@ function renderHistoryList() {
         return;
     }
 
-    // Urutkan dari hari ke-1 untuk menghitung populasi & sisa pakan kumulatif secara akurat
-    const ascLogs = [...activeLogs].sort((a, b) => a.day - b.day);
+    const ascLogs = [...activeLogs].sort((a, b) => Number(a.day) - Number(b.day));
     const popAwal = Number(activeKandang?.populasiAwal) || 0;
     let runningDeplesi = 0;
+    let runningPanen = 0;
     let runningFeedIn = 0;
     let runningFeedUsed = 0;
 
     const computedRows = ascLogs.map((l) => {
+        const dayNum = Number(l.day) || 0;
+        const sItem = (window._dailySeries || []).find(s => Number(s.day) === dayNum);
+
         const mati = Number(l.mati || 0);
         const afkir = Number(l.afkir || 0);
+        const pEkor = Number(l.panenEkor || 0);
         runningDeplesi += (mati + afkir);
-        const livePop = Math.max(0, popAwal - runningDeplesi);
+        runningPanen += pEkor;
+
+        const livePop = sItem ? sItem.livePop : Math.max(0, popAwal - runningDeplesi - runningPanen);
 
         const pakanMasuk = Number(l.pakanMasukZak || l.masukZak || 0);
         const pakanPakai = Number(l.pakanZak || 0);
         runningFeedIn += pakanMasuk;
         runningFeedUsed += pakanPakai;
-        const sisaGudang = Math.max(0, runningFeedIn - runningFeedUsed);
+        const sisaGudang = sItem ? sItem.sisaGudang : Number((runningFeedIn - runningFeedUsed).toFixed(2));
 
-        // Ambil data FCR, Std FCR, IP dari kalkulasi _dailySeries jika tersedia
-        const sItem = (window._dailySeries || []).find(s => s.day === l.day) || {};
-        const fcrAktual = sItem.fcr || l.fcr || null;
-        const stdFcr = sItem.stdFcr || l.stdFcr || null;
-        const ipVal = sItem.ip || l.ip || null;
+        const fcrAktual = sItem?.fcr ?? l.fcr ?? null;
+        const stdFcr = sItem?.stdFcr ?? l.stdFcr ?? ((dayNum >= 1 && dayNum <= 35 && BROILER_STD[dayNum]) ? BROILER_STD[dayNum].fcr : null);
+        const ipVal = sItem?.ip ?? l.ip ?? null;
 
         return {
             ...l,
+            day: dayNum,
             deplesiHarian: mati + afkir,
             livePop,
             pakanMasuk,
@@ -1899,15 +1969,17 @@ function renderHistoryList() {
             ? petugasRaw.replace(" (", "<br><span class='text-[10px] text-zinc-400'>(") + "</span>"
             : petugasRaw;
 
+        const sisaClass = row.sisaGudang < 0 ? "font-bold text-rose-400" : "font-medium text-zinc-200";
+
         return `
             <tr class="hover:bg-zinc-900/60 transition">
                 <td class="py-3 px-3 font-extrabold text-white sticky left-0 bg-[#0d131a] z-10">H-${row.day}</td>
                 <td class="py-3 px-3 text-zinc-300 whitespace-normal leading-tight min-w-[76px]">${row.date || "-"}</td>
                 <td class="py-3 px-3 font-medium text-zinc-200">${row.deplesiHarian}</td>
                 <td class="py-3 px-3 font-medium text-zinc-200">${row.livePop.toLocaleString("id-ID")}</td>
-                <td class="py-3 px-3 text-zinc-300">${row.pakanMasuk > 0 ? "+" + row.pakanMasuk : "-"}</td>
+                <td class="py-3 px-3 font-semibold text-sky-400">${row.pakanMasuk > 0 ? "+" + row.pakanMasuk : "-"}</td>
                 <td class="py-3 px-3 text-zinc-200">${row.pakanPakai}</td>
-                <td class="py-3 px-3 font-medium text-zinc-200">${row.sisaGudang.toFixed(1)} sak</td>
+                <td class="py-3 px-3 ${sisaClass}">${row.sisaGudang.toFixed(1)} sak</td>
                 <td class="py-3 px-3 font-medium text-zinc-200">${row.bw ? row.bw + " g" : "-"}</td>
                 <td class="py-3 px-3">${fcrBadge}</td>
                 <td class="py-3 px-3 text-zinc-300">${row.stdFcr ? Number(row.stdFcr).toFixed(2) : "-"}</td>
@@ -1962,21 +2034,50 @@ function runHarvestSimulation() {
     profitEl.className = "font-extrabold " + (profit >= 0 ? "text-emerald-400" : "text-rose-400");
 }
 
-function exportCsvData() {
-    if (!activeLogs.length) return showToast("Belum ada data untuk diexport", true);
-    let csv = "Hari,Tanggal,Mati,Afkir,Pakan_Zak,Bobot_Gram,Panen_Ekor,Panen_Kg,Catatan\n";
-    activeLogs.forEach(l => {
-        csv += `${l.day},${l.date || ""},${l.mati || 0},${l.afkir || 0},${l.pakanZak || 0},${l.bw || 0},${l.panenEkor || 0},${l.panenKg || 0},"${(l.note || "").replace(/"/g, '""')}"\n`;
+function exportLogsCSV() {
+    if (!activeLogs || !activeLogs.length) return showToast("Belum ada data untuk diexport", true);
+    if (!window._dailySeries || window._dailySeries.length !== activeLogs.length) {
+        recalculateAndRenderAll();
+    }
+
+    const rowsToExport = (window._dailySeries && window._dailySeries.length)
+        ? [...window._dailySeries].sort((a, b) => a.day - b.day)
+        : [...activeLogs].sort((a, b) => Number(a.day) - Number(b.day));
+
+    let csv = "Hari,Tanggal,Mati,Afkir,Mati_Afkir,Populasi,Pakan_Masuk_Zak,Pakan_Pakai_Zak,Sisa_Gudang_Zak,Bobot_Gram,FCR_Aktual,Std_FCR,IP,Panen_Ekor,Panen_Kg,Petugas,Catatan\n";
+    rowsToExport.forEach(s => {
+        const mati = Number(s.mati || 0);
+        const afkir = Number(s.afkir || 0);
+        const deplesi = s.deplesiHarian !== undefined ? s.deplesiHarian : (mati + afkir);
+        const livePop = s.livePop ?? "";
+        const pakanMasuk = Number(s.pakanMasuk ?? s.pakanMasukZak ?? s.masukZak ?? 0);
+        const pakanPakai = Number(s.pakanPakai ?? s.pakanZak ?? 0);
+        const sisaGudang = typeof s.sisaGudang === "number" ? s.sisaGudang.toFixed(2) : "";
+        const bw = s.bw || 0;
+        const fcrVal = s.fcr ? Number(s.fcr).toFixed(3) : "";
+        const stdFcrVal = s.stdFcr ? Number(s.stdFcr).toFixed(2) : "";
+        const ipVal = s.ip || "";
+        const panenEkor = Number(s.panenEkor || 0);
+        const panenKg = Number(s.panenKg || 0);
+        const petugas = String(s.updatedBy || "").replace(/"/g, '""');
+        const catatan = String(s.note || "").replace(/"/g, '""');
+
+        csv += `${s.day},${s.date || ""},${mati},${afkir},${deplesi},${livePop},${pakanMasuk},${pakanPakai},${sisaGudang},${bw},${fcrVal},${stdFcrVal},${ipVal},${panenEkor},${panenKg},"${petugas}","${catatan}"\n`;
     });
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `Recording_${activeKandang.nama.replace(/\s+/g, '_')}.csv`;
+    const safeName = (activeKandang && activeKandang.nama ? activeKandang.nama : "Kandang").replace(/\s+/g, "_");
+    a.download = `Recording_${safeName}_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
     a.click();
+    document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    showToast("File CSV berhasil diunduh!");
+    showToast("File CSV lengkap berhasil diunduh!");
 }
+const exportCsvData = exportLogsCSV;
 
 function exportJsonData() {
     if (!activeLogs.length) return showToast("Belum ada data untuk di-backup", true);
@@ -2628,7 +2729,8 @@ async function applyImportedRows(rawRows, sourceLabel = "File") {
     const normalized = [];
     rawRows.forEach((item) => {
         if (!item || typeof item !== "object") return;
-        const dayVal = parseInt(item.day ?? item.hari ?? item.umur ?? item.age, 10);
+        const rawDayStr = String(item.day ?? item.hari ?? item.umur ?? item.age ?? "").replace(/^h-/i, "").trim();
+        const dayVal = parseInt(rawDayStr, 10);
         if (!dayVal || dayVal < 1) return;
 
         const fallbackDate = (typeof getDateForDay === "function") ? getDateForDay(dayVal) : "";
@@ -2638,8 +2740,8 @@ async function applyImportedRows(rawRows, sourceLabel = "File") {
             date: item.date ?? item.tanggal ?? fallbackDate,
             mati: parseInt(item.mati ?? item.mortality ?? 0, 10) || 0,
             afkir: parseInt(item.afkir ?? item.culling ?? 0, 10) || 0,
-            pakanMasukZak: parseFloat(item.pakanMasukZak ?? item.masukZak ?? item.masuk ?? 0) || 0,
-            pakanZak: parseFloat(item.pakanZak ?? item.pakan_zak ?? item.zak ?? item.pakan ?? item.pakai ?? 0) || 0,
+            pakanMasukZak: parseFloat(item.pakanMasukZak ?? item.pakan_masuk_zak ?? item.pakan_masuk ?? item.masukZak ?? item.masuk ?? 0) || 0,
+            pakanZak: parseFloat(item.pakanZak ?? item.pakan_pakai_zak ?? item.pakan_zak ?? item.zak ?? item.pakan ?? item.pakai ?? 0) || 0,
             bw: parseInt(item.bw ?? item.bobot ?? item.bobotGram ?? item.bobot_gram ?? 0, 10) || 0,
             panenEkor: parseInt(item.panenEkor ?? item.panen_ekor ?? item.panen ?? 0, 10) || 0,
             panenKg: parseFloat(item.panenKg ?? item.panen_kg ?? 0) || 0,
