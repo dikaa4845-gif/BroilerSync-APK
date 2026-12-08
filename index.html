@@ -3859,7 +3859,7 @@ window.addEventListener("DOMContentLoaded", () => {
     setTimeout(attachSuperAdminAndPresenceHooks, 800);
     setTimeout(attachSuperAdminAndPresenceHooks, 2500);
 });// === MULAI LOGIKA LIVE CHAT BROILERKU ===
-const SUPER_ADMIN_EMAIL = "dikaa4845@gmail.com";
+const CHAT_ADMIN_EMAIL = "dikaa4845@gmail.com";
 let unsubscribeChat = null;
 let waktuKirimTerakhir = 0;
 
@@ -3961,7 +3961,7 @@ function renderDaftarChat(daftarPesan, wadahPesan) {
 
   wadahPesan.innerHTML = daftarPesan.map((msg) => {
     const isSaya = userAktif && msg.uid === userAktif.uid;
-    const isAdmin = userAktif && userAktif.email === SUPER_ADMIN_EMAIL;
+    const isAdmin = userAktif && userAktif.email === CHAT_ADMIN_EMAIL;
     const kelasBubble = isSaya ? "bubble-saya" : "bubble-orang-lain";
 
     let jamTampil = "";
