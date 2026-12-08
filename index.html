@@ -136,8 +136,15 @@ input:focus, select:focus { outline: none; border-color: #10b981; box-shadow: 0 
                 <button type="button" onclick="openProfileModal(); closeHeaderMenu()" class="w-full text-left px-4 py-2.5 hover:bg-zinc-800 flex items-center gap-2.5 text-zinc-200 font-semibold">
                     <span>👤</span> <span>Profil Akun</span>
                 </button>
+                <button type="button" onclick="openBugReportModal(); closeHeaderMenu()" class="w-full text-left px-4 py-2.5 hover:bg-zinc-800 flex items-center gap-2.5 text-amber-400 font-semibold">
+                    <span>🐞</span> <span>Lapor Bug / Saran</span>
+                </button>
                 <button type="button" onclick="openAppUpdateModal(); closeHeaderMenu()" class="w-full text-left px-4 py-2.5 hover:bg-zinc-800 flex items-center gap-2.5 text-emerald-400 font-semibold">
                     <span>🔄</span> <span>Update Aplikasi</span>
+                </button>
+                <!-- TOMBOL RAHASIA SUPER ADMIN (KHUSUS dikaa4845@gmail.com) -->
+                <button type="button" onclick="openSuperAdminModal(); closeHeaderMenu()" id="btnSuperAdminHeader" class="hidden w-full text-left px-4 py-2.5 hover:bg-purple-500/10 flex items-center gap-2.5 text-purple-400 font-extrabold">
+                    <span>🛡️</span> <span>Super Admin</span>
                 </button>
                 <div class="border-t border-zinc-800 my-1"></div>
                 <button type="button" onclick="logoutUser()" class="w-full text-left px-4 py-2.5 hover:bg-rose-500/10 flex items-center gap-2.5 text-rose-400 font-bold">
@@ -762,6 +769,46 @@ input:focus, select:focus { outline: none; border-color: #10b981; box-shadow: 0 
     </div>
 </div>
 
+<!-- MODAL F: LAPORAN BUG & KENDALA PENGGUNA -->
+<div id="bugReportModal" class="modal-backdrop">
+    <div class="glass-card w-full max-w-md rounded-3xl p-6 border border-zinc-700 space-y-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <h3 class="text-base font-extrabold text-white">🐞 Lapor Bug / Kendala</h3>
+                <p class="text-[11px] text-zinc-400">Kirim laporan error langsung ke tim pengembang</p>
+            </div>
+            <button type="button" onclick="closeModal('bugReportModal')" class="text-zinc-400 hover:text-white text-lg">✕</button>
+        </div>
+
+        <div class="space-y-3 text-left">
+            <div>
+                <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Kategori Kendala</label>
+                <select id="bugCategoryInput" class="w-full px-3 py-2 text-xs font-bold">
+                    <option value="bug_error">🐞 Bug / Fitur Tidak Berfungsi</option>
+                    <option value="sync_data">☁️ Kendala Sinkronisasi / Data</option>
+                    <option value="ui_tampilan">📱 Tampilan / Layar Terpotong</option>
+                    <option value="saran_fitur">💡 Saran Fitur Baru</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Jelaskan Detail Masalahnya</label>
+                <textarea id="bugDescriptionInput" rows="4" placeholder="Contoh: Saat klik tombol simpan pada hari ke-15, layar tidak merespons..." class="w-full p-3 text-xs bg-zinc-900 border border-zinc-700 rounded-xl text-zinc-200 focus:outline-none focus:border-emerald-500"></textarea>
+            </div>
+
+            <div class="p-2.5 rounded-xl bg-zinc-900/80 border border-zinc-800 text-[10px] text-zinc-400">
+                Info diagnostik otomatis (Versi App, Kandang Aktif &amp; Perangkat) akan dilampirkan agar bug lebih cepat diperbaiki.
+            </div>
+        </div>
+
+        <div class="flex gap-2 pt-1">
+            <button type="button" onclick="submitBugReport()" id="btnSubmitBug" class="flex-1 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-extrabold text-xs transition">
+                🚀 Kirim Laporan
+            </button>
+        </div>
+    </div>
+</div>
+
 <!-- MODAL E: OTA AUTO-UPDATE & RELEASE MANAGER -->
 <div id="appUpdateModal" class="modal-backdrop">
     <div class="glass-card w-full max-w-md rounded-3xl p-6 border border-zinc-700 space-y-4">
@@ -801,6 +848,111 @@ input:focus, select:focus { outline: none; border-color: #10b981; box-shadow: 0 
             <button type="button" onclick="publishNewReleaseToCloud()" class="w-full py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-extrabold">
                 📡 Siarkan Notifikasi Update ke Semua Perangkat
             </button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL G: SUPER ADMIN DASHBOARD (RAHASIA - KHUSUS dikaa4845@gmail.com) -->
+<div id="superAdminModal" class="modal-backdrop">
+    <div class="glass-card w-full max-w-3xl rounded-3xl p-5 sm:p-6 border border-purple-500/40 space-y-4 my-auto max-h-[90vh] flex flex-col">
+        <!-- Header Super Admin -->
+        <div class="flex items-start justify-between gap-3 shrink-0">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-md bg-purple-500/20 border border-purple-500/40 text-purple-300 text-[10px] font-extrabold uppercase tracking-wider">🛡️ Super Admin</span>
+                    <span class="text-[11px] text-zinc-400 truncate" id="saAdminEmailBadge">dikaa4845@gmail.com</span>
+                </div>
+                <h3 class="text-base sm:text-lg font-extrabold text-white mt-1">Pusat Pemantauan Global BroilerKu</h3>
+                <p class="text-[11px] text-zinc-400">Pantau seluruh akun terdaftar, status pengguna aktif/login real-time, dan total kandang lintas pengguna.</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="refreshSuperAdminDashboard(true)" id="btnSaRefresh" class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 text-xs font-bold transition active:scale-95">
+                    🔄 Refresh
+                </button>
+                <button type="button" onclick="closeModal('superAdminModal')" class="w-8 h-8 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center text-sm font-bold">✕</button>
+            </div>
+        </div>
+
+        <!-- Ringkasan Statistik Global (3 Kartu Utama) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 shrink-0">
+            <div class="p-3.5 rounded-2xl bg-zinc-900/90 border border-zinc-800">
+                <div class="text-[11px] font-bold text-zinc-400 flex items-center justify-between">
+                    <span>Total Akun Mendaftar</span>
+                    <span>👥</span>
+                </div>
+                <div id="saTotalUsers" class="text-2xl font-extrabold text-white mt-1">0</div>
+                <div id="saUsersBreakdown" class="text-[10px] text-zinc-400 mt-0.5">0 Owner • 0 ABK</div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-emerald-950/30 border border-emerald-500/30">
+                <div class="text-[11px] font-bold text-emerald-300 flex items-center justify-between">
+                    <span>Sedang Aktif / Login</span>
+                    <span class="inline-flex items-center gap-1 text-[10px] text-emerald-400"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> LIVE</span>
+                </div>
+                <div id="saOnlineUsers" class="text-2xl font-extrabold text-emerald-400 mt-1">0</div>
+                <div id="saOnlineSubtext" class="text-[10px] text-emerald-300/70 mt-0.5">Aktif dalam 3 menit terakhir</div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-purple-950/30 border border-purple-500/30">
+                <div class="text-[11px] font-bold text-purple-300 flex items-center justify-between">
+                    <span>Total Semua Kandang</span>
+                    <span>🏠</span>
+                </div>
+                <div id="saTotalKandangs" class="text-2xl font-extrabold text-purple-300 mt-1">0</div>
+                <div id="saKandangsBreakdown" class="text-[10px] text-purple-200/70 mt-0.5">0 Aktif • 0 Ekor Total</div>
+            </div>
+        </div>
+
+        <!-- Peringatan Izin Firestore Rules (Jika Belum Diizinkan Lintas Akun) -->
+        <div id="saPermissionNotice" class="hidden p-3.5 rounded-2xl bg-amber-950/40 border border-amber-500/40 text-xs text-amber-200 space-y-1.5 shrink-0">
+            <div class="font-extrabold text-amber-300">⚠️ Akses Baca Lintas Pengguna Dibatasi Firestore Rules</div>
+            <p class="text-[11px] text-amber-200/90 leading-relaxed">Agar Super Admin dapat membaca seluruh dokumen koleksi <b>users</b> dan <b>kandangs</b>, tambahkan izin baca untuk <code>request.auth.token.email == 'dikaa4845@gmail.com'</code> pada Firestore Rules di Firebase Console.</p>
+        </div>
+
+        <!-- Sub-Tab Navigasi Super Admin -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-zinc-900 border border-zinc-800 shrink-0">
+            <button type="button" onclick="switchSuperAdminTab('users')" id="saTabBtn-users" class="py-2 px-3 rounded-xl text-xs font-extrabold bg-purple-500 text-zinc-950 transition">
+                👥 Daftar Akun & Status Login
+            </button>
+            <button type="button" onclick="switchSuperAdminTab('kandangs')" id="saTabBtn-kandangs" class="py-2 px-3 rounded-xl text-xs font-bold text-zinc-400 hover:text-zinc-200 transition">
+                🏠 Semua Kandang Pengguna
+            </button>
+        </div>
+
+        <!-- PANEL 1: DAFTAR AKUN & STATUS AKTIF -->
+        <div id="saPanel-users" class="flex-1 overflow-y-auto space-y-2.5 pr-1 min-h-[220px]">
+            <div class="flex flex-col sm:flex-row gap-2 sticky top-0 bg-[#121215]/95 backdrop-blur-md pb-2 z-10">
+                <input type="text" id="saUserSearchInput" oninput="renderSuperAdminUsersList()" placeholder="Cari email atau nama akun..." class="flex-1 px-3 py-2 text-xs">
+                <div class="flex gap-1 shrink-0">
+                    <button type="button" onclick="setSaUserFilter('all')" id="saFilterUser-all" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-purple-500 text-zinc-950">Semua</button>
+                    <button type="button" onclick="setSaUserFilter('online')" id="saFilterUser-online" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-800 text-zinc-300">🟢 Online</button>
+                    <button type="button" onclick="setSaUserFilter('owner')" id="saFilterUser-owner" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-800 text-zinc-300">Owner</button>
+                    <button type="button" onclick="setSaUserFilter('abk')" id="saFilterUser-abk" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-800 text-zinc-300">ABK</button>
+                </div>
+            </div>
+            <div id="saUsersListContainer" class="space-y-2">
+                <div class="text-center text-xs text-zinc-500 py-8">Memuat data pengguna...</div>
+            </div>
+        </div>
+
+        <!-- PANEL 2: DAFTAR SEMUA KANDANG PENGGUNA -->
+        <div id="saPanel-kandangs" class="hidden flex-1 overflow-y-auto space-y-2.5 pr-1 min-h-[220px]">
+            <div class="flex flex-col sm:flex-row gap-2 sticky top-0 bg-[#121215]/95 backdrop-blur-md pb-2 z-10">
+                <input type="text" id="saKandangSearchInput" oninput="renderSuperAdminKandangsList()" placeholder="Cari nama kandang, pemilik, atau strain..." class="flex-1 px-3 py-2 text-xs">
+                <div class="flex gap-1 shrink-0">
+                    <button type="button" onclick="setSaKandangFilter('all')" id="saFilterKd-all" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-purple-500 text-zinc-950">Semua</button>
+                    <button type="button" onclick="setSaKandangFilter('aktif')" id="saFilterKd-aktif" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-800 text-zinc-300">Aktif</button>
+                    <button type="button" onclick="setSaKandangFilter('selesai')" id="saFilterKd-selesai" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-800 text-zinc-300">Selesai</button>
+                </div>
+            </div>
+            <div id="saKandangsListContainer" class="space-y-2">
+                <div class="text-center text-xs text-zinc-500 py-8">Memuat data kandang...</div>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-between text-[10px] text-zinc-500 pt-2 border-t border-zinc-800 shrink-0">
+            <span id="saLastUpdatedText">Terakhir diperbarui: -</span>
+            <span>Akses Eksklusif Super Admin</span>
         </div>
     </div>
 </div>
@@ -2982,6 +3134,67 @@ async function applyImportedRows(rawRows, sourceLabel = "File") {
 }
 
 /* ==========================================================================
+   8B. SISTEM PELAPORAN BUG PENGGUNA
+   ========================================================================== */
+function openBugReportModal() {
+    document.getElementById("bugCategoryInput").value = "bug_error";
+    document.getElementById("bugDescriptionInput").value = "";
+    openModal("bugReportModal");
+}
+
+async function submitBugReport() {
+    const category = document.getElementById("bugCategoryInput").value;
+    const description = (document.getElementById("bugDescriptionInput").value || "").trim();
+
+    if (description.length < 5) {
+        return showToast("Mohon tuliskan detail kendala minimal 5 karakter.", true);
+    }
+
+    const btn = document.getElementById("btnSubmitBug");
+    const origText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Mengirim Laporan...";
+
+    const reportPayload = {
+        category: category,
+        description: description,
+        appVersion: typeof APP_VERSION !== "undefined" ? APP_VERSION : "unknown",
+        userEmail: (currentUser && currentUser.email) || "anonim",
+        userName: (currentUserProfile && currentUserProfile.name) || "-",
+        userRole: (currentUserProfile && currentUserProfile.role) || "-",
+        activeKandangId: (activeKandang && activeKandang.id) || "-",
+        activeKandangName: (activeKandang && activeKandang.nama) || "-",
+        userAgent: navigator.userAgent,
+        screenSize: `${window.innerWidth}x${window.innerHeight}`,
+        createdAt: new Date().toISOString()
+    };
+
+    try {
+        if (!isOfflineDemoMode && db) {
+            await db.collection("bug_reports").add({
+                ...reportPayload,
+                serverTimestamp: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            closeModal("bugReportModal");
+            showToast("✅ Laporan bug berhasil dikirim ke developer!");
+        } else {
+            // Fallback simpan lokal jika sedang offline
+            const savedBugs = JSON.parse(localStorage.getItem("broilerku_offline_bugs") || "[]");
+            savedBugs.push(reportPayload);
+            localStorage.setItem("broilerku_offline_bugs", JSON.stringify(savedBugs));
+            closeModal("bugReportModal");
+            showToast("📦 Offline: Laporan disimpan di perangkat.");
+        }
+    } catch (err) {
+        console.error("Gagal kirim bug report:", err);
+        showToast("Gagal mengirim laporan: " + err.message, true);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+    }
+}
+
+/* ==========================================================================
    9. NAVIGASI TAB & RECOVERY UI
    ========================================================================== */
 function switchTab(tabName) {
@@ -3173,6 +3386,479 @@ function safeBoot() {
 
 renderMascotLogos();
 window.addEventListener("DOMContentLoaded", safeBoot);
+
+/* ==========================================================================
+   10. SUPER ADMIN DASHBOARD & PRESENCE MONITOR (KHUSUS dikaa4845@gmail.com)
+   ========================================================================== */
+const SUPER_ADMIN_EMAIL = "dikaa4845@gmail.com";
+const SA_ONLINE_THRESHOLD_MS = 3 * 60 * 1000; // 3 menit toleransi heartbeat
+
+let saAllUsersCache = [];
+let saAllKandangsCache = [];
+let saUsersUnsubscribe = null;
+let saKandangsUnsubscribe = null;
+let saPresenceHeartbeatTimer = null;
+let saUserFilterMode = "all";
+let saKandangFilterMode = "all";
+let saAuthWatcherAttached = false;
+
+function isSuperAdminUser(userObj = currentUser) {
+    const email = (userObj && userObj.email) ? String(userObj.email).trim().toLowerCase() : "";
+    return email === SUPER_ADMIN_EMAIL;
+}
+
+function syncSuperAdminMenuVisibility(userObj = currentUser) {
+    const btn = document.getElementById("btnSuperAdminHeader");
+    const allowed = isSuperAdminUser(userObj);
+    if (btn) {
+        btn.classList.toggle("hidden", !allowed);
+    }
+    if (!allowed) {
+        closeModal("superAdminModal");
+        stopSuperAdminRealtimeListeners();
+    }
+}
+
+function parseFirestoreTimestampMs(ts) {
+    if (!ts) return 0;
+    if (typeof ts.toMillis === "function") return ts.toMillis();
+    if (typeof ts.seconds === "number") return ts.seconds * 1000;
+    const parsed = Date.parse(ts);
+    return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+function isUserCurrentlyOnline(userDoc) {
+    if (!userDoc || userDoc.isOnline !== true) return false;
+    const lastSeenMs = parseFirestoreTimestampMs(userDoc.lastSeen);
+    if (!lastSeenMs) return false;
+    return (Date.now() - lastSeenMs) <= SA_ONLINE_THRESHOLD_MS;
+}
+
+function formatRelativeTimeId(ms) {
+    if (!ms) return "Belum tercatat";
+    const diffSec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+    if (diffSec < 60) return "Baru saja";
+    const diffMin = Math.floor(diffSec / 60);
+    if (diffMin < 60) return `${diffMin} menit lalu`;
+    const diffHour = Math.floor(diffMin / 60);
+    if (diffHour < 24) return `${diffHour} jam lalu`;
+    const diffDay = Math.floor(diffHour / 24);
+    if (diffDay < 30) return `${diffDay} hari lalu`;
+    return new Date(ms).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+}
+
+function escapeSaHtml(str) {
+    return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+async function markUserPresenceState(onlineState, isInitialLogin = false) {
+    if (isOfflineDemoMode || !db || !currentUser || !currentUser.uid) return;
+    try {
+        const payload = {
+            uid: currentUser.uid,
+            email: (currentUser.email || "").trim().toLowerCase(),
+            isOnline: Boolean(onlineState),
+            lastSeen: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        if (isInitialLogin) {
+            payload.lastLoginAt = firebase.firestore.FieldValue.serverTimestamp();
+        }
+        await db.collection("users").doc(currentUser.uid).set(payload, { merge: true });
+    } catch (err) {
+        console.warn("Presence sync note:", err.message);
+    }
+}
+
+function startUserPresenceHeartbeat() {
+    stopUserPresenceHeartbeat();
+    if (isOfflineDemoMode || !db || !currentUser) return;
+
+    markUserPresenceState(true, true);
+
+    saPresenceHeartbeatTimer = setInterval(() => {
+        if (currentUser && document.visibilityState === "visible") {
+            markUserPresenceState(true, false);
+        }
+    }, 60 * 1000);
+}
+
+function stopUserPresenceHeartbeat() {
+    if (saPresenceHeartbeatTimer) {
+        clearInterval(saPresenceHeartbeatTimer);
+        saPresenceHeartbeatTimer = null;
+    }
+}
+
+function openSuperAdminModal() {
+    if (!isSuperAdminUser()) {
+        syncSuperAdminMenuVisibility();
+        return showToast("Akses ditolak: Menu ini hanya untuk Super Admin.", true);
+    }
+    const emailBadge = document.getElementById("saAdminEmailBadge");
+    if (emailBadge && currentUser && currentUser.email) {
+        emailBadge.textContent = currentUser.email;
+    }
+    openModal("superAdminModal");
+    startSuperAdminRealtimeListeners();
+    refreshSuperAdminDashboard(false);
+}
+
+function stopSuperAdminRealtimeListeners() {
+    if (saUsersUnsubscribe) {
+        saUsersUnsubscribe();
+        saUsersUnsubscribe = null;
+    }
+    if (saKandangsUnsubscribe) {
+        saKandangsUnsubscribe();
+        saKandangsUnsubscribe = null;
+    }
+}
+
+function startSuperAdminRealtimeListeners() {
+    if (!isSuperAdminUser() || isOfflineDemoMode || !db) return;
+    stopSuperAdminRealtimeListeners();
+
+    const permBox = document.getElementById("saPermissionNotice");
+    if (permBox) permBox.classList.add("hidden");
+
+    saUsersUnsubscribe = db.collection("users").onSnapshot((snap) => {
+        saAllUsersCache = [];
+        snap.forEach((doc) => {
+            saAllUsersCache.push({ id: doc.id, ...doc.data() });
+        });
+        updateSuperAdminSummaryAndViews();
+    }, (err) => {
+        console.error("Super Admin users listener error:", err);
+        if (permBox) permBox.classList.remove("hidden");
+    });
+
+    saKandangsUnsubscribe = db.collection("kandangs").onSnapshot((snap) => {
+        saAllKandangsCache = [];
+        snap.forEach((doc) => {
+            saAllKandangsCache.push({ id: doc.id, ...doc.data() });
+        });
+        updateSuperAdminSummaryAndViews();
+    }, (err) => {
+        console.error("Super Admin kandangs listener error:", err);
+        if (permBox) permBox.classList.remove("hidden");
+    });
+}
+
+async function refreshSuperAdminDashboard(showNotification = false) {
+    if (!isSuperAdminUser()) return;
+
+    const btn = document.getElementById("btnSaRefresh");
+    if (btn) btn.disabled = true;
+
+    try {
+        if (isOfflineDemoMode || !db) {
+            saAllUsersCache = currentUserProfile ? [currentUserProfile] : [];
+            saAllKandangsCache = Array.isArray(kandangList) ? [...kandangList] : [];
+            updateSuperAdminSummaryAndViews();
+            if (showNotification) showToast("Data Super Admin (Mode Lokal) diperbarui");
+            return;
+        }
+
+        const [usersSnap, kandangsSnap] = await Promise.all([
+            db.collection("users").get(),
+            db.collection("kandangs").get()
+        ]);
+
+        saAllUsersCache = [];
+        usersSnap.forEach((doc) => saAllUsersCache.push({ id: doc.id, ...doc.data() }));
+
+        saAllKandangsCache = [];
+        kandangsSnap.forEach((doc) => saAllKandangsCache.push({ id: doc.id, ...doc.data() }));
+
+        const permBox = document.getElementById("saPermissionNotice");
+        if (permBox) permBox.classList.add("hidden");
+
+        updateSuperAdminSummaryAndViews();
+        if (showNotification) showToast("✅ Data Super Admin berhasil diperbarui");
+    } catch (err) {
+        console.error("Gagal memuat Super Admin Dashboard:", err);
+        const permBox = document.getElementById("saPermissionNotice");
+        if (permBox) permBox.classList.remove("hidden");
+        if (showNotification) showToast("Gagal memuat data global: " + err.message, true);
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+}
+
+function updateSuperAdminSummaryAndViews() {
+    const totalUsers = saAllUsersCache.length;
+    let ownerCount = 0;
+    let abkCount = 0;
+    let onlineCount = 0;
+
+    saAllUsersCache.forEach((u) => {
+        const r = String(u.role || "owner").toLowerCase();
+        if (r === "abk") abkCount++;
+        else ownerCount++;
+        if (isUserCurrentlyOnline(u)) onlineCount++;
+    });
+
+    const totalKandangs = saAllKandangsCache.length;
+    let aktifKandangCount = 0;
+    let totalPopulasiSemua = 0;
+
+    saAllKandangsCache.forEach((k) => {
+        if (String(k.status || "aktif").toLowerCase() === "aktif") aktifKandangCount++;
+        totalPopulasiSemua += (parseInt(k.populasiAwal, 10) || 0);
+    });
+
+    const elTotalUsers = document.getElementById("saTotalUsers");
+    const elUsersBreak = document.getElementById("saUsersBreakdown");
+    const elOnlineUsers = document.getElementById("saOnlineUsers");
+    const elTotalKd = document.getElementById("saTotalKandangs");
+    const elKdBreak = document.getElementById("saKandangsBreakdown");
+    const elUpdated = document.getElementById("saLastUpdatedText");
+
+    if (elTotalUsers) elTotalUsers.textContent = totalUsers.toLocaleString("id-ID");
+    if (elUsersBreak) elUsersBreak.textContent = `${ownerCount} Owner • ${abkCount} ABK`;
+    if (elOnlineUsers) elOnlineUsers.textContent = onlineCount.toLocaleString("id-ID");
+    if (elTotalKd) elTotalKd.textContent = totalKandangs.toLocaleString("id-ID");
+    if (elKdBreak) elKdBreak.textContent = `${aktifKandangCount} Aktif • ${totalPopulasiSemua.toLocaleString("id-ID")} Ekor`;
+    if (elUpdated) {
+        elUpdated.textContent = "Terakhir diperbarui: " + new Date().toLocaleTimeString("id-ID", {
+            hour: "2-digit", minute: "2-digit", second: "2-digit"
+        });
+    }
+
+    renderSuperAdminUsersList();
+    renderSuperAdminKandangsList();
+}
+
+function switchSuperAdminTab(tabKey) {
+    ["users", "kandangs"].forEach((k) => {
+        const panel = document.getElementById(`saPanel-${k}`);
+        const btn = document.getElementById(`saTabBtn-${k}`);
+        if (panel) panel.classList.toggle("hidden", k !== tabKey);
+        if (btn) {
+            if (k === tabKey) {
+                btn.className = "py-2 px-3 rounded-xl text-xs font-extrabold bg-purple-500 text-zinc-950 transition";
+            } else {
+                btn.className = "py-2 px-3 rounded-xl text-xs font-bold text-zinc-400 hover:text-zinc-200 transition";
+            }
+        }
+    });
+}
+
+function setSaUserFilter(mode) {
+    saUserFilterMode = mode;
+    ["all", "online", "owner", "abk"].forEach((m) => {
+        const b = document.getElementById(`saFilterUser-${m}`);
+        if (!b) return;
+        b.className = (m === mode)
+            ? "px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-purple-500 text-zinc-950"
+            : "px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-800 text-zinc-300";
+    });
+    renderSuperAdminUsersList();
+}
+
+function setSaKandangFilter(mode) {
+    saKandangFilterMode = mode;
+    ["all", "aktif", "selesai"].forEach((m) => {
+        const b = document.getElementById(`saFilterKd-${m}`);
+        if (!b) return;
+        b.className = (m === mode)
+            ? "px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-purple-500 text-zinc-950"
+            : "px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-800 text-zinc-300";
+    });
+    renderSuperAdminKandangsList();
+}
+
+function renderSuperAdminUsersList() {
+    const container = document.getElementById("saUsersListContainer");
+    if (!container) return;
+
+    const query = (document.getElementById("saUserSearchInput")?.value || "").trim().toLowerCase();
+
+    const filtered = saAllUsersCache
+        .map((u) => ({
+            ...u,
+            _online: isUserCurrentlyOnline(u),
+            _lastSeenMs: parseFirestoreTimestampMs(u.lastSeen) || parseFirestoreTimestampMs(u.lastLoginAt) || parseFirestoreTimestampMs(u.createdAt)
+        }))
+        .filter((u) => {
+            const role = String(u.role || "owner").toLowerCase();
+            if (saUserFilterMode === "online" && !u._online) return false;
+            if (saUserFilterMode === "owner" && role !== "owner") return false;
+            if (saUserFilterMode === "abk" && role !== "abk") return false;
+            if (query) {
+                const hay = `${u.name || ""} ${u.email || ""} ${u.uid || u.id || ""}`.toLowerCase();
+                if (!hay.includes(query)) return false;
+            }
+            return true;
+        })
+        .sort((a, b) => {
+            if (a._online !== b._online) return a._online ? -1 : 1;
+            return b._lastSeenMs - a._lastSeenMs;
+        });
+
+    if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-center text-xs text-zinc-500 py-8">Tidak ada akun yang cocok dengan filter.</div>`;
+        return;
+    }
+
+    container.innerHTML = filtered.map((u) => {
+        const emailLower = String(u.email || "-").toLowerCase();
+        const role = String(u.role || "owner").toLowerCase();
+        const isRootAdmin = emailLower === SUPER_ADMIN_EMAIL;
+
+        // Hitung jumlah kandang milik / diikuti user ini
+        const ownedKd = saAllKandangsCache.filter((k) => k.ownerId === (u.uid || u.id)).length;
+        const abkKd = saAllKandangsCache.filter((k) => Array.isArray(k.abkEmails) && k.abkEmails.includes(emailLower)).length;
+        const kdCountLabel = role === "abk"
+            ? `${abkKd} Kandang Tugas`
+            : `${ownedKd} Kandang Milik${abkKd > 0 ? ` (+${abkKd} ABK)` : ""}`;
+
+        const roleBadgeHtml = isRootAdmin
+            ? `<span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/40 text-[9px] font-extrabold">SUPER ADMIN</span>`
+            : role === "abk"
+                ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[9px] font-bold">ABK</span>`
+                : `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[9px] font-bold">OWNER</span>`;
+
+        const statusBadgeHtml = u._online
+            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-extrabold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Sedang Aktif</span>`
+            : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-800 border border-zinc-700 text-zinc-400 text-[10px] font-semibold">⚪ ${escapeSaHtml(formatRelativeTimeId(u._lastSeenMs))}</span>`;
+
+        const createdMs = parseFirestoreTimestampMs(u.createdAt);
+        const createdText = createdMs
+            ? new Date(createdMs).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })
+            : "-";
+
+        return `
+            <div class="p-3 rounded-2xl bg-zinc-900/90 border ${u._online ? "border-emerald-500/30" : "border-zinc-800"} flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-xs font-extrabold text-white truncate">${escapeSaHtml(u.name || emailLower.split("@")[0])}</span>
+                        ${roleBadgeHtml}
+                    </div>
+                    <div class="text-[11px] text-zinc-400 truncate mt-0.5">${escapeSaHtml(emailLower)}</div>
+                    <div class="text-[10px] text-zinc-500 mt-1 flex items-center gap-2 flex-wrap">
+                        <span>🏠 ${escapeSaHtml(kdCountLabel)}</span>
+                        <span>•</span>
+                        <span>📅 Daftar: ${escapeSaHtml(createdText)}</span>
+                    </div>
+                </div>
+                <div class="shrink-0 self-start sm:self-center">
+                    ${statusBadgeHtml}
+                </div>
+            </div>
+        `;
+    }).join("");
+}
+
+function renderSuperAdminKandangsList() {
+    const container = document.getElementById("saKandangsListContainer");
+    if (!container) return;
+
+    const query = (document.getElementById("saKandangSearchInput")?.value || "").trim().toLowerCase();
+    const userById = new Map();
+    saAllUsersCache.forEach((u) => {
+        userById.set(u.uid || u.id, u);
+        userById.set(u.id, u);
+    });
+
+    const filtered = saAllKandangsCache
+        .map((k) => {
+            const ownerObj = userById.get(k.ownerId);
+            const ownerLabel = ownerObj
+                ? `${ownerObj.name || ""} (${ownerObj.email || k.ownerId})`
+                : (k.ownerId || "Tidak diketahui");
+            return { ...k, _ownerLabel: ownerLabel };
+        })
+        .filter((k) => {
+            const st = String(k.status || "aktif").toLowerCase();
+            if (saKandangFilterMode === "aktif" && st !== "aktif") return false;
+            if (saKandangFilterMode === "selesai" && st !== "selesai") return false;
+            if (query) {
+                const hay = `${k.nama || ""} ${k._ownerLabel} ${k.strain || ""}`.toLowerCase();
+                if (!hay.includes(query)) return false;
+            }
+            return true;
+        });
+
+    if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-center text-xs text-zinc-500 py-8">Tidak ada data kandang yang ditemukan.</div>`;
+        return;
+    }
+
+    container.innerHTML = filtered.map((k) => {
+        const isAktif = String(k.status || "aktif").toLowerCase() === "aktif";
+        const abkCount = Array.isArray(k.abkEmails) ? k.abkEmails.length : 0;
+        return `
+            <div class="p-3 rounded-2xl bg-zinc-900/90 border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-xs font-extrabold text-white">${escapeSaHtml(k.nama || "Tanpa Nama")}</span>
+                        <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase ${isAktif ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" : "bg-zinc-800 text-zinc-400 border border-zinc-700"}">${isAktif ? "AKTIF" : "SELESAI"}</span>
+                    </div>
+                    <div class="text-[11px] text-zinc-400 truncate mt-0.5">👑 Pemilik: <span class="text-zinc-200 font-semibold">${escapeSaHtml(k._ownerLabel)}</span></div>
+                    <div class="text-[10px] text-zinc-500 mt-1 flex items-center gap-2 flex-wrap">
+                        <span>🐔 Populasi: <b class="text-zinc-300">${Number(k.populasiAwal || 0).toLocaleString("id-ID")} ekor</b></span>
+                        <span>•</span>
+                        <span>🧬 Strain: ${escapeSaHtml(k.strain || "-")}</span>
+                        <span>•</span>
+                        <span>📅 Chick-In: ${escapeSaHtml(k.chickIn || "-")}</span>
+                        <span>•</span>
+                        <span>👷 ABK: ${abkCount} orang</span>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join("");
+}
+
+function attachSuperAdminAndPresenceHooks() {
+    if (saAuthWatcherAttached) return;
+    if (typeof auth !== "undefined" && auth && typeof auth.onAuthStateChanged === "function") {
+        saAuthWatcherAttached = true;
+        auth.onAuthStateChanged((user) => {
+            syncSuperAdminMenuVisibility(user);
+            if (user) {
+                startUserPresenceHeartbeat();
+            } else {
+                stopUserPresenceHeartbeat();
+            }
+        });
+    }
+}
+
+// Wrap logoutUser secara aman tanpa mengubah fungsi aslinya agar status online langsung off saat keluar
+if (typeof logoutUser === "function" && !logoutUser._saWrapped) {
+    const _origLogoutUser = logoutUser;
+    logoutUser = async function (...args) {
+        stopUserPresenceHeartbeat();
+        stopSuperAdminRealtimeListeners();
+        await markUserPresenceState(false, false);
+        syncSuperAdminMenuVisibility(null);
+        return _origLogoutUser.apply(this, args);
+    };
+    logoutUser._saWrapped = true;
+}
+
+window.addEventListener("beforeunload", () => {
+    if (currentUser && !isOfflineDemoMode && db) {
+        try {
+            db.collection("users").doc(currentUser.uid).set({
+                isOnline: false,
+                lastSeen: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true });
+        } catch (_) {}
+    }
+});
+
+window.addEventListener("DOMContentLoaded", () => {
+    attachSuperAdminAndPresenceHooks();
+    setTimeout(attachSuperAdminAndPresenceHooks, 800);
+    setTimeout(attachSuperAdminAndPresenceHooks, 2500);
+});
 </script>
 </body>
 </html>
