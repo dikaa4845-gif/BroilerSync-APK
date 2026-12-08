@@ -3858,7 +3858,322 @@ window.addEventListener("DOMContentLoaded", () => {
     attachSuperAdminAndPresenceHooks();
     setTimeout(attachSuperAdminAndPresenceHooks, 800);
     setTimeout(attachSuperAdminAndPresenceHooks, 2500);
-});
-</script>
+});// === MULAI LOGIKA LIVE CHAT BROILERKU ===
+const SUPER_ADMIN_EMAIL = "dikaa4845@gmail.com";
+let unsubscribeChat = null;
+let waktuKirimTerakhir = 0;
+
+function amankanTeksChat(teks) {
+  const div = document.createElement("div");
+  div.textContent = teks;
+  return div.innerHTML;
+}
+
+function initLiveChatBroilerKu() {
+  const btnBukaChat = document.getElementById("btn-buka-chat");
+  const btnTutupChat = document.getElementById("btn-tutup-chat");
+  const modalChat = document.getElementById("modal-live-chat");
+  const wadahPesan = document.getElementById("wadah-pesan-chat");
+  const formChat = document.getElementById("form-kirim-chat");
+  const inputChat = document.getElementById("input-teks-chat");
+
+  if (!btnBukaChat || btnBukaChat._chatReady) return;
+  btnBukaChat._chatReady = true;
+
+  btnBukaChat.addEventListener("click", () => {
+    const userAktif = (typeof auth !== "undefined" && auth.currentUser) || (typeof currentUser !== "undefined" && currentUser);
+    if (!userAktif || (typeof isOfflineDemoMode !== "undefined" && isOfflineDemoMode)) {
+      alert("Silakan login dengan akun online terlebih dahulu untuk masuk ke forum sharing.");
+      return;
+    }
+    modalChat.style.display = "flex";
+    mulaiDengarkanChat(wadahPesan);
+  });
+
+  btnTutupChat.addEventListener("click", () => {
+    modalChat.style.display = "none";
+    if (unsubscribeChat) {
+      unsubscribeChat();
+      unsubscribeChat = null;
+    }
+  });
+
+  formChat.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const userAktif = (typeof auth !== "undefined" && auth.currentUser) || (typeof currentUser !== "undefined" && currentUser);
+    if (!userAktif) return;
+
+    const teks = inputChat.value.trim();
+    if (!teks) return;
+
+    const sekarang = Date.now();
+    if (sekarang - waktuKirimTerakhir < 3000) {
+      alert("Tunggu 3 detik sebelum mengirim pesan berikutnya.");
+      return;
+    }
+
+    inputChat.value = "";
+    waktuKirimTerakhir = sekarang;
+
+    const namaPengirim = userAktif.displayName || localStorage.getItem("userName") || (userAktif.email ? userAktif.email.split("@")[0] : "Peternak");
+    const rolePengirim = localStorage.getItem("userRole") || "Peternak";
+
+    try {
+      await db.collection("public_chat").add({
+        uid: userAktif.uid,
+        nama: namaPengirim,
+        role: rolePengirim,
+        teks: teks,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    } catch (err) {
+      console.error("Gagal mengirim pesan:", err);
+      alert("Pesan gagal terkirim. Pastikan Rules Firestore sudah di-Publish.");
+    }
+  });
+}
+
+function mulaiDengarkanChat(wadahPesan) {
+  if (unsubscribeChat) unsubscribeChat();
+
+  unsubscribeChat = db.collection("public_chat")
+    .orderBy("createdAt", "desc")
+    .limit(40)
+    .onSnapshot((snapshot) => {
+      const daftarPesan = [];
+      snapshot.forEach((docSnap) => {
+        daftarPesan.push({ id: docSnap.id, ...docSnap.data() });
+      });
+      daftarPesan.reverse();
+      renderDaftarChat(daftarPesan, wadahPesan);
+    }, (err) => {
+      console.error("Gagal memuat chat:", err);
+      wadahPesan.innerHTML = `<p style="text-align:center; color:#dc2626; font-size:13px;">Gagal memuat obrolan. Periksa koneksi internet.</p>`;
+    });
+}
+
+function renderDaftarChat(daftarPesan, wadahPesan) {
+  const userAktif = (typeof auth !== "undefined" && auth.currentUser) || (typeof currentUser !== "undefined" && currentUser);
+  if (daftarPesan.length === 0) {
+    wadahPesan.innerHTML = `<p style="text-align:center; color:#6b7280; font-size:13px;">Belum ada obrolan. Mulai diskusi pertama!</p>`;
+    return;
+  }
+
+  wadahPesan.innerHTML = daftarPesan.map((msg) => {
+    const isSaya = userAktif && msg.uid === userAktif.uid;
+    const isAdmin = userAktif && userAktif.email === SUPER_ADMIN_EMAIL;
+    const kelasBubble = isSaya ? "bubble-saya" : "bubble-orang-lain";
+
+    let jamTampil = "";
+    if (msg.createdAt && msg.createdAt.toDate) {
+      const tgl = msg.createdAt.toDate();
+      jamTampil = tgl.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    const tombolHapus = (isSaya || isAdmin)
+      ? `<button class="btn-hapus-pesan" onclick="hapusPesanForum('${msg.id}')">Hapus</button>`
+      : "";
+
+    return `
+      <div class="bubble-chat ${kelasBubble}">
+        <div class="chat-meta">
+          <span>${amankanTeksChat(msg.nama || "Peternak")}</span>
+          <span class="badge-role">${amankanTeksChat(msg.role || "User")}</span>
+          ${tombolHapus}
+        </div>
+        <div>${amankanTeksChat(msg.teks)}</div>
+        <div class="chat-waktu">${jamTampil}</div>
+      </div>
+    `;
+  }).join("");
+
+  wadahPesan.scrollTop = wadahPesan.scrollHeight;
+}
+
+window.hapusPesanForum = async function(docId) {
+  if (!confirm("Hapus pesan ini?")) return;
+  try {
+    await db.collection("public_chat").doc(docId).delete();
+  } catch (err) {
+    alert("Anda tidak memiliki izin menghapus pesan ini.");
+  }
+};
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initLiveChatBroilerKu);
+} else {
+  initLiveChatBroilerKu();
+}
+// === SELESAI LOGIKA LIVE CHAT ===
+
+</script><!-- === MULAI TAMPILAN LIVE CHAT BROILERKU === -->
+<style>
+  #btn-buka-chat {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background-color: #16a34a;
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 12px 18px;
+    font-size: 14px;
+    font-weight: bold;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    cursor: pointer;
+    z-index: 9998;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #modal-live-chat {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 9999;
+    justify-content: center;
+    align-items: flex-end;
+  }
+  .chat-box-container {
+    background: #f0f2f5;
+    width: 100%;
+    max-width: 480px;
+    height: 82vh;
+    border-radius: 16px 16px 0 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.2);
+  }
+  .chat-header {
+    background: #15803d;
+    color: white;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .chat-header h3 { margin: 0; font-size: 16px; }
+  .chat-header small { font-size: 11px; opacity: 0.9; }
+  #btn-tutup-chat {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: white;
+    font-size: 18px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  #wadah-pesan-chat {
+    flex: 1;
+    padding: 12px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .bubble-chat {
+    max-width: 80%;
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    line-height: 1.4;
+    position: relative;
+    word-wrap: break-word;
+  }
+  .bubble-orang-lain {
+    background: #ffffff;
+    color: #1f2937;
+    align-self: flex-start;
+    border-bottom-left-radius: 2px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  }
+  .bubble-saya {
+    background: #dcfce7;
+    color: #14532d;
+    align-self: flex-end;
+    border-bottom-right-radius: 2px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  }
+  .chat-meta {
+    font-size: 11px;
+    font-weight: bold;
+    margin-bottom: 3px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .badge-role {
+    background: #e5e7eb;
+    color: #374151;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+  }
+  .chat-waktu {
+    font-size: 10px;
+    color: #6b7280;
+    text-align: right;
+    margin-top: 4px;
+  }
+  .btn-hapus-pesan {
+    background: none;
+    border: none;
+    color: #dc2626;
+    font-size: 10px;
+    cursor: pointer;
+    margin-left: 6px;
+  }
+  #form-kirim-chat {
+    display: flex;
+    padding: 10px;
+    background: #ffffff;
+    border-top: 1px solid #e5e7eb;
+    gap: 8px;
+  }
+  #input-teks-chat {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 20px;
+    font-size: 14px;
+    outline: none;
+    color: #111827;
+  }
+  #btn-kirim-chat {
+    background: #16a34a;
+    color: white;
+    border: none;
+    border-radius: 20px;
+    padding: 0 18px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+</style>
+
+<button id="btn-buka-chat" type="button">💬 Sharing Kandang</button>
+
+<div id="modal-live-chat">
+  <div class="chat-box-container">
+    <div class="chat-header">
+      <div>
+        <h3>Forum Sharing BroilerKu</h3>
+        <small>Diskusi sesama Pemilik Kandang & ABK</small>
+      </div>
+      <button id="btn-tutup-chat" type="button">&times;</button>
+    </div>
+    <div id="wadah-pesan-chat">
+      <p style="text-align:center; color:#6b7280; font-size:13px;">Memuat obrolan...</p>
+    </div>
+    <form id="form-kirim-chat">
+      <input type="text" id="input-teks-chat" placeholder="Tulis pertanyaan atau info kandang..." maxlength="400" required autocomplete="off" />
+      <button type="submit" id="btn-kirim-chat">Kirim</button>
+    </form>
+  </div>
+</div>
+<!-- === SELESAI TAMPILAN LIVE CHAT === -->
+
 </body>
 </html>
