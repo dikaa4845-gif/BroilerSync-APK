@@ -4105,23 +4105,151 @@ if (document.readyState === "loading") {
     align-items: center;
     gap: 6px;
   }
+<!-- === MULAI TAMPILAN LIVE CHAT BROILERKU === -->
+<style>
+  /* Tombol Tab Keluar-Masuk di Pinggir Kanan (Aman di atas menu bawah) */
+  #btn-buka-chat {
+    position: fixed;
+    bottom: 84px;
+    right: 0;
+    background: linear-gradient(135deg, #16a34a, #15803d);
+    color: #ffffff;
+    border: 1px solid #22c55e;
+    border-right: none;
+    border-radius: 22px 0 0 22px;
+    padding: 9px 12px 9px 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    box-shadow: -3px 4px 12px rgba(0, 0, 0, 0.45);
+    cursor: pointer;
+    z-index: 9998;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
+  }
+  #btn-buka-chat.tab-sembunyi {
+    transform: translateX(110%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Overlay & Jendela Live Chat (Tema Gelap Senada BroilerKu) */
+  #modal-live-chat {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(2px);
+    z-index: 9999;
+    justify-content: center;
+    align-items: flex-end;
+  }
+  .chat-box-container {
+    background: #121417;
+    border-top: 1px solid #27272a;
+    width: 100%;
+    max-width: 480px;
+    height: 85vh;
+    border-radius: 18px 18px 0 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.5);
+  }
+  .chat-header {
+    background: #181b20;
+    border-bottom: 1px solid #27272a;
+    color: #ffffff;
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .chat-header-kiri {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .chat-header h3 {
+    margin: 0;
+    font-size: 15px;
+    color: #f4f4f5;
+  }
+  .chat-header small {
+    font-size: 11px;
+    color: #9ca3af;
+  }
+  #btn-tutup-chat {
+    background: #27272a;
+    border: 1px solid #3f3f46;
+    color: #f4f4f5;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  #wadah-pesan-chat {
+    flex: 1;
+    padding: 12px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #0f1114;
+  }
+  .bubble-chat {
+    max-width: 82%;
+    padding: 9px 12px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    line-height: 1.4;
+    position: relative;
+    word-wrap: break-word;
+  }
+  .bubble-orang-lain {
+    background: #1e2229;
+    color: #f3f4f6;
+    border: 1px solid #2d333d;
+    align-self: flex-start;
+    border-bottom-left-radius: 2px;
+  }
+  .bubble-saya {
+    background: #14532d;
+    color: #ecfdf5;
+    border: 1px solid #16a34a;
+    align-self: flex-end;
+    border-bottom-right-radius: 2px;
+  }
+  .chat-meta {
+    font-size: 11px;
+    font-weight: bold;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #86efac;
+  }
   .badge-role {
-    background: #e5e7eb;
-    color: #374151;
+    background: rgba(255, 255, 255, 0.12);
+    color: #e5e7eb;
     padding: 1px 6px;
     border-radius: 4px;
     font-size: 10px;
   }
   .chat-waktu {
     font-size: 10px;
-    color: #6b7280;
+    color: #9ca3af;
     text-align: right;
     margin-top: 4px;
   }
   .btn-hapus-pesan {
     background: none;
     border: none;
-    color: #dc2626;
+    color: #f87171;
     font-size: 10px;
     cursor: pointer;
     margin-left: 6px;
@@ -4129,22 +4257,23 @@ if (document.readyState === "loading") {
   #form-kirim-chat {
     display: flex;
     padding: 10px;
-    background: #ffffff;
-    border-top: 1px solid #e5e7eb;
+    background: #181b20;
+    border-top: 1px solid #27272a;
     gap: 8px;
   }
   #input-teks-chat {
     flex: 1;
     padding: 10px 14px;
-    border: 1px solid #d1d5db;
+    background: #0f1114;
+    border: 1px solid #3f3f46;
     border-radius: 20px;
     font-size: 14px;
     outline: none;
-    color: #111827;
+    color: #ffffff;
   }
   #btn-kirim-chat {
     background: #16a34a;
-    color: white;
+    color: #ffffff;
     border: none;
     border-radius: 20px;
     padding: 0 18px;
@@ -4153,19 +4282,23 @@ if (document.readyState === "loading") {
   }
 </style>
 
-<button id="btn-buka-chat" type="button">💬 Sharing Kandang</button>
+<!-- Tombol Tab Ramping di Tepi Kanan -->
+<button id="btn-buka-chat" type="button" title="Buka Forum Sharing">💬 Chat</button>
 
+<!-- Jendela Pop-up Live Chat -->
 <div id="modal-live-chat">
   <div class="chat-box-container">
     <div class="chat-header">
-      <div>
-        <h3>Forum Sharing BroilerKu</h3>
-        <small>Diskusi sesama Pemilik Kandang & ABK</small>
+      <div class="chat-header-kiri">
+        <button id="btn-tutup-chat" type="button">← Kembali</button>
+        <div>
+          <h3>Forum Sharing BroilerKu</h3>
+          <small>Diskusi Pemilik Kandang & ABK</small>
+        </div>
       </div>
-      <button id="btn-tutup-chat" type="button">&times;</button>
     </div>
     <div id="wadah-pesan-chat">
-      <p style="text-align:center; color:#6b7280; font-size:13px;">Memuat obrolan...</p>
+      <p style="text-align:center; color:#9ca3af; font-size:13px;">Memuat obrolan...</p>
     </div>
     <form id="form-kirim-chat">
       <input type="text" id="input-teks-chat" placeholder="Tulis pertanyaan atau info kandang..." maxlength="400" required autocomplete="off" />
@@ -4173,7 +4306,30 @@ if (document.readyState === "loading") {
     </form>
   </div>
 </div>
-<!-- === SELESAI TAMPILAN LIVE CHAT === -->
 
+<script>
+  // Efek tombol keluar-masuk otomatis saat modal chat dibuka/ditutup
+  (function() {
+    const modal = document.getElementById("modal-live-chat");
+    const btnBuka = document.getElementById("btn-buka-chat");
+    const btnTutup = document.getElementById("btn-tutup-chat");
+    if (!modal || !btnBuka) return;
+
+    const pantauModal = new MutationObserver(() => {
+      if (modal.style.display === "flex") {
+        btnBuka.classList.add("tab-sembunyi");
+      } else {
+        btnBuka.classList.remove("tab-sembunyi");
+      }
+    });
+    pantauModal.observe(modal, { attributes: true, attributeFilter: ["style"] });
+
+    // Ketuk area gelap di atas kotak chat untuk langsung kembali ke dasbor
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal && btnTutup) btnTutup.click();
+    });
+  })();
+</script>
+<!-- === SELESAI TAMPILAN LIVE CHAT === -->
 </body>
 </html>
