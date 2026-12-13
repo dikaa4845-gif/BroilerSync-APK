@@ -4755,28 +4755,46 @@ if (document.readyState === "loading") {
     updateTampilanDanCekPengingat(false);
   });
 
-  // Ekspor ke Kalender HP (.ics) agar alarm berbunyi walau aplikasi ditutup
+    // Kirim Jadwal Sampling ke Aplikasi Kalender HP (Kompatibel dengan APK & Browser)
   document.getElementById("btn-export-ics-sampling").addEventListener("click", () => {
     const cfg = loadConfig();
     const { jadwal } = generateDaftarHari(cfg);
-    const [hh, mm] = (cfg.jam || "07:00").split(":");
-    let ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//BroilerKu//Jadwal Sampling//ID\r\n";
-    jadwal.filter((j) => !j.isPast).forEach((j) => {
-      const dt = `${j.tglStr.replace(/-/g, "")}T${hh}${mm}00`;
-      ics += "BEGIN:VEVENT\r\n";
-      ics += `DTSTART:${dt}\r\n`;
-      ics += `SUMMARY:Sampling Ayam H-${j.umur} (${cfg.strain})\r\n`;
-      ics += `DESCRIPTION:Timbang sampling minimal ${j.minEkor} ekor dari 3 titik kandang (${j.fase}).\r\n`;
-      ics += "BEGIN:VALARM\r\nTRIGGER:-PT0M\r\nACTION:DISPLAY\r\nDESCRIPTION:Waktunya Sampling Kandang!\r\nEND:VALARM\r\n";
-      ics += "END:VEVENT\r\n";
-    });
-    ics += "END:VCALENDAR";
+    const targetJadwal = jadwal.find((j) => !j.isPast && !j.isDone) || jadwal[jadwal.length - 1];
 
-    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = `Jadwal_Sampling_${cfg.strain}.ics`;
-    link.click();
+    if (!targetJadwal) {
+      alert("Tidak ada jadwal sampling aktif. Pastikan tanggal Chick-In sudah diisi.");
+      return;
+    }
+
+    const [hh, mm] = (cfg.jam || "07:00").split(":");
+    const jamMulai = `${String(hh || "07").padStart(2, "0")}${String(mm || "00").padStart(2, "0")}00`;
+    const jamSelesaiNum = (parseInt(hh || "7", 10) + 1) % 24;
+    const jamSelesai = `${String(jamSelesaiNum).padStart(2, "0")}${String(mm || "00").padStart(2, "0")}00`;
+
+    const tglCompact = targetJadwal.tglStr.replace(/-/g, "");
+    const datesParam = `${tglCompact}T${jamMulai}/${tglCompact}T${jamSelesai}`;
+
+    const daftarBerikutnya = jadwal
+      .filter((j) => !j.isPast && !j.isDone)
+      .slice(0, 6)
+      .map((j) => `- H-${j.umur} (${formatTanggalIndo(j.tgl)})`)
+      .join("\n");
+
+    const judulEvent = `Sampling Ayam H-${targetJadwal.umur} (${cfg.strain})`;
+    const detailEvent =
+      `Waktunya timbang sampling minimal ${targetJadwal.minEkor} ekor dari 3 titik kandang (${targetJadwal.fase}).\n\n` +
+      `Jadwal Sampling Berikutnya:\n${daftarBerikutnya}`;
+
+    const gcalUrl =
+      "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+      `&text=${encodeURIComponent(judulEvent)}` +
+      `&dates=${encodeURIComponent(datesParam)}` +
+      `&details=${encodeURIComponent(detailEvent)}`;
+
+    const win = window.open(gcalUrl, "_blank");
+    if (!win) {
+      window.location.href = gcalUrl;
+    }
   });
 
   // Tombol aksi pada Banner Pengingat
@@ -5389,5 +5407,177 @@ if (document.readyState === "loading") {
 })();
 </script>
 <!-- === SELESAI FITUR AUTO-DETEKSI SUARA & VIDEO AYAM BROILERKU === -->
+    <!-- === MULAI PENATAAN TOMBOL GABUNGAN (QUICK TOOLS) BROILERKU === -->
+<style>
+  /* Wadah Utama Satu Titik di Kanan Bawah */
+  #bk-quick-wrapper {
+    position: fixed;
+    bottom: 84px;
+    right: 0;
+    z-index: 9990;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  /* Daftar 3 Tombol Saat Dibuka */
+  #bk-quick-list {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    transition: opacity 0.22s ease, transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-origin: bottom right;
+  }
+  #bk-quick-wrapper:not(.open) #bk-quick-list {
+    opacity: 0;
+    transform: translateX(115%) scale(0.92);
+    pointer-events: none;
+    height: 0;
+    overflow: hidden;
+  }
+  #bk-quick-wrapper.open #bk-quick-list {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    pointer-events: auto;
+    height: auto;
+    margin-bottom: 2px;
+  }
+
+  /* Seragamkan Ukuran & Posisi Ketiga Tombol Lama */
+  #bk-quick-list #btn-buka-deteksi,
+  #bk-quick-list #btn-buka-sampling,
+  #bk-quick-list #btn-buka-chat {
+    position: static !important;
+    bottom: auto !important;
+    right: auto !important;
+    transform: none !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    min-width: 132px;
+    justify-content: flex-start;
+    padding: 9px 14px !important;
+    border-radius: 20px 0 0 20px !important;
+    font-size: 12.5px !important;
+    box-shadow: -3px 4px 12px rgba(0, 0, 0, 0.5) !important;
+  }
+
+  /* Tombol Utama Pemicu (Saat Tertutup) */
+  #btn-bk-quick-toggle {
+    position: relative;
+    background: linear-gradient(135deg, #181b20, #27272a);
+    color: #f4f4f5;
+    border: 1px solid #3f3f46;
+    border-right: none;
+    border-radius: 22px 0 0 22px;
+    padding: 9px 13px 9px 14px;
+    font-size: 12.5px;
+    font-weight: 800;
+    box-shadow: -3px 4px 14px rgba(0, 0, 0, 0.55);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+  #bk-quick-wrapper.open #btn-bk-quick-toggle {
+    background: #27272a;
+    border-color: #52525b;
+    color: #e4e4e7;
+  }
+
+  /* Indikator Berkedip Jika Hari Ini Jadwal Sampling */
+  #btn-bk-quick-toggle.ada-notif-sampling {
+    background: linear-gradient(135deg, #b45309, #92400e);
+    border-color: #f59e0b;
+    color: #fef3c7;
+  }
+  .bk-quick-dot {
+    display: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fbbf24;
+    box-shadow: 0 0 8px #fbbf24;
+  }
+  #btn-bk-quick-toggle.ada-notif-sampling .bk-quick-dot {
+    display: inline-block;
+  }
+</style>
+
+<div id="bk-quick-wrapper">
+  <div id="bk-quick-list"></div>
+  <button id="btn-bk-quick-toggle" type="button" title="Menu Alat Cepat">
+    <span class="bk-quick-dot"></span>
+    <span id="bk-quick-label">⚡ Fitur</span>
+  </button>
+</div>
+
+<script>
+(function() {
+  const wrapper = document.getElementById("bk-quick-wrapper");
+  const listBox = document.getElementById("bk-quick-list");
+  const toggleBtn = document.getElementById("btn-bk-quick-toggle");
+  const labelSpan = document.getElementById("bk-quick-label");
+
+  const btnDeteksi = document.getElementById("btn-buka-deteksi");
+  const btnSampling = document.getElementById("btn-buka-sampling");
+  const btnChat = document.getElementById("btn-buka-chat");
+
+  if (!wrapper || !listBox || !toggleBtn) return;
+
+  // Pindahkan ketiga tombol ke dalam wadah menu cepat secara berurutan
+  [btnDeteksi, btnSampling, btnChat].forEach((btn) => {
+    if (btn) {
+      listBox.appendChild(btn);
+      btn.addEventListener("click", () => {
+        tutupMenuCepat();
+      });
+    }
+  });
+
+  function bukaMenuCepat() {
+    wrapper.classList.add("open");
+    labelSpan.textContent = "✕ Tutup";
+  }
+
+  function tutupMenuCepat() {
+    wrapper.classList.remove("open");
+    labelSpan.textContent = "⚡ Fitur";
+  }
+
+  toggleBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (wrapper.classList.contains("open")) {
+      tutupMenuCepat();
+    } else {
+      bukaMenuCepat();
+    }
+  });
+
+  // Tutup otomatis jika mengetuk area luar tombol
+  document.addEventListener("click", (e) => {
+    if (wrapper.classList.contains("open") && !wrapper.contains(e.target)) {
+      tutupMenuCepat();
+    }
+  });
+
+  // Teruskan tanda peringatan hari sampling ke tombol utama saat tertutup
+  if (btnSampling) {
+    const sinkronNotifSampling = () => {
+      if (btnSampling.classList.contains("hari-sampling-aktif")) {
+        toggleBtn.classList.add("ada-notif-sampling");
+      } else {
+        toggleBtn.classList.remove("ada-notif-sampling");
+      }
+    };
+    sinkronNotifSampling();
+    const obs = new MutationObserver(sinkronNotifSampling);
+    obs.observe(btnSampling, { attributes: true, attributeFilter: ["class"] });
+  }
+})();
+</script>
+<!-- === SELESAI PENATAAN TOMBOL GABUNGAN (QUICK TOOLS) === -->
 </body>
 </html>
