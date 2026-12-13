@@ -3,71 +3,444 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BroilerKu — Auto-Deteksi Kondisi Ayam</title>
+  <title>BroilerKu — Manajemen Kandang, Panen & Deteksi Ayam</title>
   <style>
+    :root {
+      --bg-main: #0f1114;
+      --bg-card: #181b20;
+      --bg-input: #111317;
+      --border-color: #27272a;
+      --text-main: #f4f4f5;
+      --text-muted: #9ca3af;
+      --green: #16a34a;
+      --green-light: #4ade80;
+      --blue: #2563eb;
+      --amber: #f59e0b;
+      --purple: #9333ea;
+      --red: #ef4444;
+    }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
+
     body {
       margin: 0;
       padding: 0;
-      background: #0f1114;
-      color: #f4f4f5;
+      background: var(--bg-main);
+      color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       display: flex;
       justify-content: center;
       min-height: 100vh;
     }
-    .app-shell {
+
+    .app-container {
       width: 100%;
       max-width: 480px;
       background: #121417;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      position: relative;
       border-left: 1px solid #1f2329;
       border-right: 1px solid #1f2329;
     }
-    .dk-header {
+
+    /* ================= HALAMAN LOGIN ================= */
+    #screen-login {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 24px 20px;
+      background: radial-gradient(circle at top, #1b2432 0%, #0f1114 65%);
+    }
+    .login-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 22px 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+    .brand-logo {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin: 0 auto 12px;
+      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.35);
+    }
+    .form-group {
+      margin-bottom: 12px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    .form-control {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid #3f3f46;
+      color: #ffffff;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .form-control:focus {
+      border-color: #22c55e;
+    }
+    .btn-full {
+      width: 100%;
+      padding: 12px;
+      border-radius: 11px;
+      border: none;
+      font-weight: 800;
+      font-size: 13.5px;
+      cursor: pointer;
+      color: #ffffff;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+    }
+    .btn-secondary {
+      width: 100%;
+      padding: 10px;
+      border-radius: 11px;
+      border: 1px solid #3f3f46;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+      color: #e4e4e7;
+      background: #22262e;
+      margin-top: 8px;
+    }
+
+    /* ================= HEADER & NAVIGASI UTAMA ================= */
+    #screen-main {
+      display: none;
+      flex-direction: column;
+      min-height: 100vh;
+      padding-bottom: 72px;
+    }
+    .top-header {
       background: #181b20;
-      border-bottom: 1px solid #27272a;
-      padding: 13px 14px;
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
     }
-    .btn-back {
+    .badge-umur {
+      background: rgba(22, 163, 74, 0.18);
+      border: 1px solid #22c55e;
+      color: #86efac;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .page-section {
+      display: none;
+      padding: 14px;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .page-section.active {
+      display: flex;
+    }
+
+    /* Kartu & Grid Metrik */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 13px;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #f4f4f5;
+      margin: 0 0 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+    .kpi-box {
+      background: #121418;
+      border: 1px solid #262a33;
+      border-radius: 11px;
+      padding: 10px 11px;
+    }
+    .kpi-box small {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+    .kpi-box strong {
+      font-size: 16px;
+      color: #ffffff;
+    }
+    .kpi-sub {
+      font-size: 10.5px;
+      margin-top: 2px;
+      color: #4ade80;
+    }
+
+    /* Bottom Navigation Bar (5 Menu) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      height: 62px;
+      background: #16191e;
+      border-top: 1px solid #27272a;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 40;
+    }
+    .nav-item {
+      background: none;
+      border: none;
+      color: #9ca3af;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+    .nav-item span.icon {
+      font-size: 17px;
+    }
+    .nav-item.active {
+      color: #4ade80;
+      background: rgba(22, 163, 74, 0.08);
+    }
+
+    /* Tabel & Badge Panen */
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+    table.data-table th, table.data-table td {
+      padding: 8px 6px;
+      border-bottom: 1px solid #27272a;
+      text-align: left;
+      white-space: nowrap;
+    }
+    table.data-table th {
+      color: #9ca3af;
+      font-weight: 700;
+      background: #121417;
+    }
+    .badge-jenis-panen {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+    .badge-penjarangan {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+    .badge-panen-raya {
+      background: rgba(22, 163, 74, 0.18);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+    }
+
+    /* ================= TOMBOL GABUNGAN QUICK TOOLS (⚡ FITUR) ================= */
+    #bk-quick-wrapper {
+      position: fixed;
+      bottom: 76px;
+      right: 0;
+      z-index: 9990;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    #bk-quick-list {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      transition: opacity 0.22s ease, transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-origin: bottom right;
+    }
+    #bk-quick-wrapper:not(.open) #bk-quick-list {
+      opacity: 0;
+      transform: translateX(115%) scale(0.92);
+      pointer-events: none;
+      height: 0;
+      overflow: hidden;
+    }
+    #bk-quick-wrapper.open #bk-quick-list {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      pointer-events: auto;
+      height: auto;
+      margin-bottom: 2px;
+    }
+    .quick-action-btn {
+      min-width: 136px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 20px 0 0 20px;
+      border-right: none;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: -3px 4px 12px rgba(0, 0, 0, 0.5);
+    }
+    #btn-buka-deteksi {
+      background: linear-gradient(135deg, #9333ea, #6b21a8);
+      border: 1px solid #c084fc;
+      border-right: none;
+    }
+    #btn-buka-sampling {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border: 1px solid #60a5fa;
+      border-right: none;
+    }
+    #btn-buka-sampling.hari-sampling-aktif {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      border-color: #fbbf24;
+    }
+    #btn-buka-chat {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      border: 1px solid #4ade80;
+      border-right: none;
+    }
+    #btn-bk-quick-toggle {
+      background: linear-gradient(135deg, #181b20, #27272a);
+      color: #f4f4f5;
+      border: 1px solid #3f3f46;
+      border-right: none;
+      border-radius: 22px 0 0 22px;
+      padding: 9px 13px 9px 14px;
+      font-size: 12.5px;
+      font-weight: 800;
+      box-shadow: -3px 4px 14px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    #btn-bk-quick-toggle.ada-notif-sampling {
+      background: linear-gradient(135deg, #b45309, #92400e);
+      border-color: #f59e0b;
+      color: #fef3c7;
+    }
+    .bk-quick-dot {
+      display: none;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fbbf24;
+      box-shadow: 0 0 8px #fbbf24;
+    }
+    #btn-bk-quick-toggle.ada-notif-sampling .bk-quick-dot {
+      display: inline-block;
+    }
+
+    /* ================= MODAL UMUM (DETEKSI, SAMPLING, CHAT) ================= */
+    .dk-modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(2px);
+      z-index: 10005;
+      justify-content: center;
+      align-items: flex-end;
+    }
+    .dk-box {
+      background: #121417;
+      border-top: 1px solid #27272a;
+      width: 100%;
+      max-width: 480px;
+      max-height: 91vh;
+      border-radius: 18px 18px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      color: #f4f4f5;
+    }
+    .dk-header {
+      background: #181b20;
+      border-bottom: 1px solid #27272a;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-modal-back {
       background: #27272a;
       border: 1px solid #3f3f46;
       color: #f4f4f5;
       font-size: 12px;
       font-weight: 700;
-      padding: 7px 12px;
+      padding: 6px 12px;
       border-radius: 10px;
       cursor: pointer;
-      text-decoration: none;
     }
+    .dk-body {
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Style Khusus Deteksi Suara & Video */
     .dk-age-bar {
       background: #15181e;
       border-bottom: 1px solid #27272a;
-      padding: 9px 14px;
+      padding: 8px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 12px;
+      font-size: 11.5px;
     }
     .dk-age-bar select {
       background: #0f1114;
       border: 1px solid #3f3f46;
       color: #f4f4f5;
-      padding: 6px 10px;
+      padding: 5px 8px;
       border-radius: 8px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       outline: none;
     }
@@ -76,12 +449,9 @@
       grid-template-columns: 1fr 1fr 1fr;
       background: #0f1114;
       border-bottom: 1px solid #27272a;
-      position: sticky;
-      top: 56px;
-      z-index: 19;
     }
     .dk-tab-btn {
-      padding: 12px 4px;
+      padding: 10px 4px;
       background: none;
       border: none;
       border-bottom: 2.5px solid transparent;
@@ -94,19 +464,6 @@
       color: #ffffff;
       border-bottom-color: #a855f7;
       background: #181b20;
-    }
-    .dk-body {
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      flex: 1;
-    }
-    .dk-card {
-      background: #181b20;
-      border: 1px solid #27272a;
-      border-radius: 12px;
-      padding: 12px;
     }
     .dk-checklist {
       display: grid;
@@ -121,14 +478,14 @@
       font-size: 11.5px;
       color: #d1d5db;
       background: #0f1114;
-      padding: 8px;
+      padding: 7px 8px;
       border-radius: 8px;
       border: 1px solid #27272a;
       cursor: pointer;
     }
     .dk-btn-primary {
       width: 100%;
-      padding: 12px;
+      padding: 11px;
       border-radius: 11px;
       border: none;
       font-weight: 800;
@@ -146,7 +503,7 @@
     .dk-btn-save-log {
       margin-top: 10px;
       width: 100%;
-      padding: 10px;
+      padding: 9px;
       border-radius: 9px;
       border: 1px solid rgba(255, 255, 255, 0.25);
       background: rgba(0, 0, 0, 0.35);
@@ -154,10 +511,6 @@
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
-    }
-    .dk-btn-save-log:disabled {
-      opacity: 0.65;
-      cursor: default;
     }
     .dk-result-box {
       display: none;
@@ -189,7 +542,7 @@
     }
     .dk-metric-pill {
       background: rgba(0, 0, 0, 0.35);
-      padding: 7px 4px;
+      padding: 6px;
       border-radius: 8px;
       text-align: center;
     }
@@ -213,268 +566,1132 @@
     .dk-log-aman { border-left-color: #22c55e; }
     .dk-log-waspada { border-left-color: #f59e0b; }
     .dk-log-bahaya { border-left-color: #ef4444; }
+
+    /* Banner Pengingat Sampling */
+    #banner-pengingat-sampling {
+      display: none;
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 460px;
+      background: linear-gradient(135deg, #1e1b18, #292118);
+      border: 1.5px solid #f59e0b;
+      border-radius: 16px;
+      padding: 14px;
+      color: #fef3c7;
+      z-index: 10010;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
+    }
+
+    /* Chat Forum */
+    #wadah-pesan-chat {
+      flex: 1;
+      min-height: 280px;
+      max-height: 55vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 12px;
+      background: #0f1114;
+    }
+    .bubble-chat {
+      max-width: 82%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.4;
+      background: #1e2229;
+      border: 1px solid #2d333d;
+      align-self: flex-start;
+    }
+    .bubble-saya {
+      background: #14532d;
+      border-color: #16a34a;
+      align-self: flex-end;
+    }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Header -->
-    <div class="dk-header">
-      <div style="display:flex; align-items:center; gap:10px;">
-        <a href="index.html" class="btn-back" onclick="if(history.length>1){history.back();return false;}">← Dasbor</a>
+  <div class="app-container">
+
+    <!-- ==================== 1. HALAMAN LOGIN & PENGATURAN KANDANG ==================== -->
+    <div id="screen-login">
+      <div class="login-card">
+        <div class="brand-logo">🐔</div>
+        <h2 style="text-align:center; margin:0 0 4px; font-size:19px;">BroilerKu</h2>
+        <p style="text-align:center; margin:0 0 18px; font-size:12px; color:var(--text-muted);">
+          Sistem Manajemen Kandang Close House, Panen & Deteksi Kesehatan Ayam
+        </p>
+
+        <div class="form-group">
+          <label>Nama Kandang / Farm</label>
+          <input type="text" id="login-farm" class="form-control" value="BarnoFarm" placeholder="Contoh: BarnoFarm" />
+        </div>
+
+        <div class="form-group">
+          <label>Peran Pengguna</label>
+          <select id="login-role" class="form-control">
+            <option value="Owner">Owner / Pemilik Kandang (Akses Penuh)</option>
+            <option value="ABK">ABK / Anak Kandang (Input Harian & Cek Ayam)</option>
+          </select>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label>Tanggal Chick-In</label>
+            <input type="date" id="login-chickin" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>Populasi Awal (Ekor)</label>
+            <input type="number" id="login-populasi" class="form-control" value="12500" />
+          </div>
+        </div>
+
+        <button type="button" id="btn-masuk-app" class="btn-full">Masuk ke Dasbor Kandang →</button>
+
+        <details style="margin-top:14px; font-size:11.5px; color:var(--text-muted);">
+          <summary style="cursor:pointer; font-weight:700;">⚙️ Konfigurasi Firebase Cloud (Opsional)</summary>
+          <div style="margin-top:8px;">
+            <textarea id="firebase-config-json" rows="4" class="form-control" style="font-size:11px; font-family:monospace;" placeholder='Tempel objek JSON firebaseConfig Anda di sini jika ingin sinkronisasi cloud...'></textarea>
+            <button type="button" id="btn-simpan-fb" class="btn-secondary">Simpan Konfigurasi Cloud</button>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- ==================== 2. LAYAR UTAMA APLIKASI ==================== -->
+    <div id="screen-main">
+      <!-- Header Atas -->
+      <div class="top-header">
         <div>
-          <h3 style="margin:0; font-size:15px;">🩺 Auto-Deteksi Ayam</h3>
-          <small style="font-size:11px; color:#9ca3af;">BroilerKu Health & Climate Scanner</small>
+          <div style="font-weight:800; font-size:15px;" id="hdr-farm-name">BarnoFarm</div>
+          <div style="font-size:11px; color:var(--text-muted);" id="hdr-role-info">Owner • Siklus Aktif</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="badge-umur" id="hdr-umur-badge">Umur H-0</span>
+          <button type="button" id="btn-keluar-akun" style="background:#27272a; border:1px solid #3f3f46; color:#e4e4e7; font-size:11px; font-weight:700; padding:5px 9px; border-radius:8px; cursor:pointer;">Akun</button>
         </div>
       </div>
+
+      <!-- TAB 1: DASBOR & GRAFIK PERFORMA -->
+      <div id="page-dasbor" class="page-section active">
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <small>Ayam Hidup di Kandang</small>
+            <strong id="kpi-hidup">12.500</strong>
+            <div class="kpi-sub" id="kpi-deplesi">Deplesi: 0 ekor (0%)</div>
+          </div>
+          <div class="kpi-box">
+            <small>Bobot Rata-Rata (BW)</small>
+            <strong id="kpi-bobot">42 gr</strong>
+            <div class="kpi-sub" id="kpi-std-bobot">Standar: 42 gr</div>
+          </div>
+          <div class="kpi-box">
+            <small>FCR Aktual</small>
+            <strong id="kpi-fcr">0.00</strong>
+            <div class="kpi-sub" id="kpi-adg">ADG: 0 gr/hari</div>
+          </div>
+          <div class="kpi-box">
+            <small>Index Performance (IP)</small>
+            <strong id="kpi-ip">0</strong>
+            <div class="kpi-sub" id="kpi-stok-pakan">Sisa Pakan: 0 Zak</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>📈 Kurva Pertumbuhan vs Standar</span>
+            <span style="font-size:10.5px; color:var(--text-muted);">Aktual (Hijau) vs Std (Biru)</span>
+          </div>
+          <canvas id="chart-pertumbuhan" width="400" height="170" style="width:100%; height:170px; background:#0f1114; border-radius:10px; border:1px solid #27272a;"></canvas>
+        </div>
+
+        <div class="card" id="box-analisis-performa" style="border-left:4px solid #22c55e;">
+          <div class="card-title" style="margin-bottom:4px;">💡 Analisis Performa Kandang</div>
+          <div id="teks-analisis-performa" style="font-size:12px; color:#d1d5db; line-height:1.45;">
+            Silakan input data harian atau lakukan sampling pertama untuk melihat analisis FCR, ADG, dan selisih bobot terhadap standar.
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: INPUT HARIAN -->
+      <div id="page-input" class="page-section">
+        <div class="card">
+          <div class="card-title">📝 Catat Laporan Harian Kandang</div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="form-group">
+              <label>Umur Ayam (Hari ke-)</label>
+              <input type="number" id="inp-umur" class="form-control" min="0" max="60" value="1" />
+            </div>
+            <div class="form-group">
+              <label>Mati / Afkir Hari Ini (Ekor)</label>
+              <input type="number" id="inp-mati" class="form-control" min="0" value="0" />
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="form-group">
+              <label>Pakan Terpakai (Zak 50kg)</label>
+              <input type="number" id="inp-pakan-zak" class="form-control" step="0.1" min="0" value="0" />
+            </div>
+            <div class="form-group">
+              <label>Bobot Sampling (Gram/Ekor)</label>
+              <input type="number" id="inp-bobot" class="form-control" min="0" placeholder="Kosongkan jika tdk timbang" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Catatan Kondisi Kandang / Sekam / Kipas</label>
+            <input type="text" id="inp-catatan" class="form-control" placeholder="Contoh: Sekam kering, kipas timer 5 menit..." />
+          </div>
+
+          <button type="button" id="btn-simpan-harian" class="btn-full">💾 Simpan Laporan Harian</button>
+        </div>
+      </div>
+
+      <!-- TAB 3: GUDANG PAKAN -->
+      <div id="page-gudang" class="page-section">
+        <div class="card">
+          <div class="card-title">🌾 Stok Pakan Gudang</div>
+          <div class="kpi-grid" style="margin-bottom:12px;">
+            <div class="kpi-box">
+              <small>Total Pakan Masuk</small>
+              <strong id="gd-masuk">0 Zak</strong>
+            </div>
+            <div class="kpi-box">
+              <small>Sisa Stok Gudang</small>
+              <strong id="gd-sisa" style="color:#4ade80;">0 Zak</strong>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Tambah Pakan Masuk (Zak @50kg)</label>
+            <input type="number" id="gd-tambah-zak" class="form-control" min="1" placeholder="Contoh: 100" />
+          </div>
+          <div class="form-group">
+            <label>Jenis Pakan (Pre-Starter / Starter / Finisher)</label>
+            <input type="text" id="gd-jenis-pakan" class="form-control" placeholder="Contoh: BR-1 Starter" />
+          </div>
+          <button type="button" id="btn-tambah-stok" class="btn-full" style="background:linear-gradient(135deg,#2563eb,#1d4ed8);">
+            + Tambah Stok Gudang
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 4: PANEN & PENJARANGAN (EKOR & BB) -->
+      <div id="page-panen" class="page-section">
+        <!-- Ringkasan Panen & Penjarangan -->
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <small>Total Ekor Terpanen</small>
+            <strong id="pn-kpi-ekor" style="color:#4ade80;">0 ekor</strong>
+            <div class="kpi-sub" id="pn-kpi-sisa">Sisa kandang: 12.500 ekor</div>
+          </div>
+          <div class="kpi-box">
+            <small>Rata-Rata BB Panen</small>
+            <strong id="pn-kpi-bb">0 gr</strong>
+            <div class="kpi-sub" id="pn-kpi-tonase">Total Tonase: 0,0 kg</div>
+          </div>
+        </div>
+
+        <!-- Form Input Panen / Penjarangan -->
+        <div class="card">
+          <div class="card-title">🚚 Catat Panen / Penjarangan</div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="form-group">
+              <label>Jenis Pengambilan</label>
+              <select id="pn-jenis" class="form-control">
+                <option value="Penjarangan">Penjarangan</option>
+                <option value="Panen Raya">Panen Raya (Akhir)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Umur Ayam (Hari ke-)</label>
+              <input type="number" id="pn-umur" class="form-control" min="1" max="60" value="25" />
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="form-group">
+              <label>Jumlah Ekor</label>
+              <input type="number" id="pn-ekor" class="form-control" min="1" placeholder="Contoh: 1500" />
+            </div>
+            <div class="form-group">
+              <label>BB Rata-Rata (Gram)</label>
+              <input type="number" id="pn-bb" class="form-control" min="1" placeholder="Contoh: 1850" />
+            </div>
+          </div>
+
+          <div id="pn-preview-tonase" style="background:#111317; border:1px solid #27272a; border-radius:9px; padding:8px 10px; font-size:11.5px; color:#9ca3af; margin-bottom:10px;">
+            Estimasi Tonase: <b style="color:#f4f4f5;">0,0 kg</b> (<span style="color:#4ade80;">0,00 kg/ekor</span>)
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="form-group">
+              <label>Tanggal</label>
+              <input type="date" id="pn-tanggal" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label>Keterangan / Bakul (Opsional)</label>
+              <input type="text" id="pn-catatan" class="form-control" placeholder="Contoh: Lantai bawah" />
+            </div>
+          </div>
+
+          <button type="button" id="btn-simpan-panen" class="btn-full" style="background:linear-gradient(135deg,#d97706,#b45309);">
+            💾 Simpan Riwayat Panen / Penjarangan
+          </button>
+        </div>
+
+        <!-- Tabel Riwayat Panen & Penjarangan -->
+        <div class="card">
+          <div class="card-title">
+            <span>📋 Riwayat Panen & Penjarangan</span>
+            <span style="font-size:10.5px; color:var(--text-muted);" id="pn-count-label">0 catatan</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Umur / Tgl</th>
+                  <th>Jenis</th>
+                  <th>Ekor</th>
+                  <th>BB</th>
+                  <th>Total Kg</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="tbody-panen"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: RIWAYAT DATA HARIAN -->
+      <div id="page-riwayat" class="page-section">
+        <div class="card">
+          <div class="card-title">
+            <span>📜 Riwayat Catatan Harian</span>
+            <button type="button" id="btn-reset-siklus" style="background:none; border:none; color:#f87171; font-size:11px; font-weight:700; cursor:pointer;">Reset Siklus</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Umur</th>
+                  <th>Mati</th>
+                  <th>Pakan</th>
+                  <th>Bobot</th>
+                  <th>Catatan</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-riwayat"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigasi Bawah (5 Tab) -->
+      <nav class="bottom-nav">
+        <button type="button" class="nav-item active" data-page="dasbor">
+          <span class="icon">📊</span><span>Dasbor</span>
+        </button>
+        <button type="button" class="nav-item" data-page="input">
+          <span class="icon">📝</span><span>Input</span>
+        </button>
+        <button type="button" class="nav-item" data-page="gudang">
+          <span class="icon">🌾</span><span>Gudang</span>
+        </button>
+        <button type="button" class="nav-item" data-page="panen">
+          <span class="icon">🚚</span><span>Panen</span>
+        </button>
+        <button type="button" class="nav-item" data-page="riwayat">
+          <span class="icon">📜</span><span>Riwayat</span>
+        </button>
+      </nav>
     </div>
 
-    <!-- Bar Kalibrasi Umur Ayam -->
-    <div class="dk-age-bar">
-      <span style="color:#d1d5db; font-weight:600;">🎯 Fase Umur:</span>
-      <select id="dk-fase-umur">
-        <option value="starter">Starter (H-0 – H-14)</option>
-        <option value="grower">Grower (H-15 – H-24)</option>
-        <option value="finisher" selected>Finisher (H-25 ke atas)</option>
-      </select>
-    </div>
-
-    <!-- Navigasi 3 Tab -->
-    <div class="dk-tabs">
-      <button type="button" class="dk-tab-btn active" data-dktab="suara">🎙️ Suara Napas</button>
-      <button type="button" class="dk-tab-btn" data-dktab="video">🎥 Video Suhu</button>
-      <button type="button" class="dk-tab-btn" data-dktab="riwayat">📊 Riwayat (<span id="dk-badge-count">0</span>)</button>
-    </div>
-
-    <!-- PANEL 1: DETEKSI SUARA PERNAPASAN -->
-    <div class="dk-body" id="dk-panel-suara">
-      <div class="dk-card">
-        <div style="font-size:12px; color:#d1d5db; line-height:1.45;">
-          <b>Cara Pakai:</b> Rekam suara ayam <b>10–15 detik</b> memakai aplikasi <b>Perekam Suara HP</b> (malam hari / saat jeda kipas mati, ±40 cm di atas ayam), lalu pilih filenya di bawah.
-        </div>
-        <audio id="dk-audio-preview" controls style="display:none; width:100%; height:38px; margin-top:10px; border-radius:8px;"></audio>
-        <canvas id="dk-audio-canvas" width="400" height="90" style="width:100%; height:90px; background:#0f1114; border-radius:8px; margin-top:10px; border:1px solid #27272a;"></canvas>
-        <div id="dk-audio-status" style="font-size:11.5px; color:#a855f7; font-weight:700; margin-top:6px; text-align:center;">
-          Siap memindai spektrum vokal ayam
-        </div>
+    <!-- ==================== 3. TOMBOL GABUNGAN QUICK TOOLS (⚡ FITUR) ==================== -->
+    <div id="bk-quick-wrapper" style="display:none;">
+      <div id="bk-quick-list">
+        <button id="btn-buka-deteksi" class="quick-action-btn" type="button">🩺 Cek Ayam</button>
+        <button id="btn-buka-sampling" class="quick-action-btn" type="button">⚖️ Sampling</button>
+        <button id="btn-buka-chat" class="quick-action-btn" type="button">💬 Chat</button>
       </div>
-
-      <div class="dk-card">
-        <div style="font-size:11.5px; font-weight:700; color:#e5e7eb;">Gejala Pendamping yang Terlihat (Opsional):</div>
-        <div class="dk-checklist">
-          <label class="dk-check-item"><input type="checkbox" class="dk-gejala" value="bengkak"> Muka/mata bengkak</label>
-          <label class="dk-check-item"><input type="checkbox" class="dk-gejala" value="lendir"> Lendir hidung bau</label>
-          <label class="dk-check-item"><input type="checkbox" class="dk-gejala" value="kotoran"> Kotoran hijau/kapur</label>
-          <label class="dk-check-item"><input type="checkbox" class="dk-gejala" value="sekam"> Sekam lembap/amonia</label>
-        </div>
-      </div>
-
-      <label for="dk-input-audio" class="dk-btn-primary">
-        📂 Pilih & Analisis File Rekaman Suara HP
-      </label>
-      <input type="file" id="dk-input-audio" accept="audio/*" style="display:none;" />
-
-      <div id="dk-hasil-suara" class="dk-result-box"></div>
-    </div>
-
-    <!-- PANEL 2: DETEKSI KENYAMANAN SUHU VIA VIDEO -->
-    <div class="dk-body" id="dk-panel-video" style="display:none;">
-      <div class="dk-card">
-        <div style="font-size:12px; color:#d1d5db; line-height:1.45;">
-          Rekam video penyebaran ayam di lantai kandang selama <b>8–12 detik</b> (kamera melebar mencakup area tengah hingga pinggir).
-        </div>
-
-        <div style="display:flex; gap:8px; margin-top:10px;">
-          <label for="dk-input-video" style="flex:1; text-align:center; background:linear-gradient(135deg, #2563eb, #1d4ed8); color:#fff; padding:11px 10px; border-radius:11px; font-weight:800; font-size:12.5px; cursor:pointer;">
-            🎥 Rekam / Pilih Video Ayam
-          </label>
-          <input type="file" id="dk-input-video" accept="video/*" capture="environment" style="display:none;" />
-        </div>
-
-        <video id="dk-video-preview" controls muted playsinline style="display:none; width:100%; max-height:190px; border-radius:10px; margin-top:10px; background:#000;"></video>
-        <canvas id="dk-video-canvas" width="160" height="90" style="display:none;"></canvas>
-        <div id="dk-video-status" style="font-size:11.5px; color:#60a5fa; font-weight:700; margin-top:8px; text-align:center;">
-          Belum ada video dipilih
-        </div>
-      </div>
-
-      <div class="dk-card">
-        <div style="font-size:11.5px; font-weight:700; color:#e5e7eb;">Konfirmasi Visual Cepat (Opsional):</div>
-        <div class="dk-checklist">
-          <label class="dk-check-item"><input type="checkbox" class="dk-vis-cue" value="panting"> Megap-megap cepat</label>
-          <label class="dk-check-item"><input type="checkbox" class="dk-vis-cue" value="sayap"> Sayap terkulai/lebar</label>
-          <label class="dk-check-item"><input type="checkbox" class="dk-vis-cue" value="menumpuk"> Menumpuk berlapis</label>
-          <label class="dk-check-item"><input type="checkbox" class="dk-vis-cue" value="bulu_mengembang"> Bulu mengembang/lesu</label>
-        </div>
-      </div>
-
-      <button type="button" id="btn-analisis-video" class="dk-btn-primary" style="background:linear-gradient(135deg, #16a34a, #15803d);" disabled>
-        🔍 Analisis Kondisi Suhu dari Video
+      <button id="btn-bk-quick-toggle" type="button" title="Menu Alat Cepat">
+        <span class="bk-quick-dot"></span>
+        <span id="bk-quick-label">⚡ Fitur</span>
       </button>
-
-      <div id="dk-hasil-video" class="dk-result-box"></div>
     </div>
 
-    <!-- PANEL 3: RIWAYAT & GRAFIK TREN PEMULIHAN -->
-    <div class="dk-body" id="dk-panel-riwayat" style="display:none;">
-      <div class="dk-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <strong style="font-size:12.5px; color:#f3f4f6;">📈 Tren Pemulihan Pernapasan</strong>
-          <span style="font-size:10.5px; color:#9ca3af;">Ngorok (%) & Cekrek</span>
+    <!-- BANNER PENGINGAT HARI SAMPLING -->
+    <div id="banner-pengingat-sampling">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+        <div>
+          <span style="background:#f59e0b; color:#111; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:999px;" id="banner-smp-umur">HARI INI JADWAL SAMPLING</span>
+          <div style="font-weight:800; font-size:14px; margin-top:4px; color:#fff;" id="banner-smp-judul">Waktunya Timbang Sampling Kandang!</div>
         </div>
-        <canvas id="dk-trend-canvas" width="400" height="125" style="width:100%; height:125px; background:#0f1114; border-radius:8px; border:1px solid #27272a;"></canvas>
-        <div style="display:flex; justify-content:center; gap:14px; font-size:10.5px; margin-top:6px; color:#d1d5db;">
-          <span><b style="color:#a855f7;">●</b> Indeks Ngorok (%)</span>
-          <span><b style="color:#f59e0b;">●</b> Lonjakan Cekrek (/10d)</span>
-        </div>
+        <button type="button" id="btn-tutup-banner-smp" style="background:none; border:none; color:#fcd34d; font-size:18px; cursor:pointer;">&times;</button>
       </div>
-
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-size:12px; font-weight:700; color:#e5e7eb;">Catatan Pemeriksaan Tersimpan:</span>
-        <button type="button" id="btn-hapus-semua-log" style="background:none; border:none; color:#f87171; font-size:11px; font-weight:700; cursor:pointer;">Hapus Semua</button>
+      <div style="font-size:12px; color:#fde68a; margin-top:4px;" id="banner-smp-detail"></div>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button type="button" id="btn-selesai-sampling-hari-ini" style="flex:1; background:#16a34a; color:#fff; border:none; border-radius:9px; padding:8px; font-size:12px; font-weight:700; cursor:pointer;">✅ Sudah Sampling</button>
+        <button type="button" id="btn-tunda-sampling" style="flex:1; background:#374151; color:#fff; border:none; border-radius:9px; padding:8px; font-size:12px; font-weight:700; cursor:pointer;">⏰ Nanti (1 Jam)</button>
       </div>
-
-      <div id="dk-daftar-riwayat"></div>
     </div>
+
+    <!-- ==================== 4. MODAL AUTO-DETEKSI SUARA & VIDEO AYAM ==================== -->
+    <div id="modal-deteksi-ayam" class="dk-modal-overlay">
+      <div class="dk-box">
+        <div class="dk-header">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <button id="btn-tutup-deteksi" type="button" class="btn-modal-back">← Kembali</button>
+            <div>
+              <h3 style="margin:0; font-size:15px;">Auto-Deteksi Kondisi Ayam</h3>
+              <small style="font-size:11px; color:#9ca3af;">Kalibrasi Umur & Pemantauan Tren Harian</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="dk-age-bar">
+          <span style="color:#d1d5db; font-weight:600;">🎯 Kalibrasi Fase Umur:</span>
+          <select id="dk-fase-umur">
+            <option value="starter">Starter (H-0 – H-14)</option>
+            <option value="grower">Grower (H-15 – H-24)</option>
+            <option value="finisher" selected>Finisher (H-25 ke atas)</option>
+          </select>
+        </div>
+
+        <div class="dk-tabs">
+          <button type="button" class="dk-tab-btn active" data-dktab="suara">🎙️ Suara Napas</button>
+          <button type="button" class="dk-tab-btn" data-dktab="video">🎥 Video Suhu</button>
+          <button type="button" class="dk-tab-btn" data-dktab="riwayat">📊 Riwayat (<span id="dk-badge-count">0</span>)</button>
+        </div>
+
+        <!-- PANEL SUARA -->
+        <div class="dk-body" id="dk-panel-suara">
+          <div class="card">
+            <div style="font-size:12px; color:#d1d5db; line-height:1.45;">
+              <b>Cara Pakai:</b> Rekam suara ayam <b>10–15 detik</b> memakai aplikasi <b>Perekam Suara HP</b> (malam hari / saat jeda kipas mati, ±40 cm di atas ayam), lalu pilih filenya di bawah.
+            </div>
+            <audio id="dk-audio-preview" controls style="display:none; width:100%; height:36px; margin-top:10px; border-radius:8px;"></audio>
+            <canvas id="dk-audio-canvas" width="400" height="85" style="width:100%; height:85px; background:#0f1114; border-radius:8px; margin-top:10px; border:1px solid #27272a;"></canvas>
+            <div id="dk-audio-status" style="font-size:11.5px; color:#a855f7; font-weight:700; margin-top:6px; text-align:center;">
+              Siap memindai spektrum vokal ayam
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="font-size:11.5px; font-weight:700; color:#e5e7eb;">Gejala Pendamping yang Terlihat (Opsional):</div>
+            <div class="dk-checklist">
+              <label class="dk-check-item"><input type="checkbox" class="dk-gejala" value="bengkak"> Muka/mata bengkak</label>
+              <label class="dk-check-item"><input type="checkbox" class="dk-gejala" value="lendir"> Lendir hidung bau</label>
+              <label class="dk-check-item"><input type="checkbox" class="dk-gejala" value="kotoran"> Kotoran hijau/kapur</label>
+              <label class="dk-check-item"><input type="checkbox" class="dk-gejala" value="sekam"> Sekam lembap/amonia</label>
+            </div>
+          </div>
+
+          <label for="dk-input-audio" class="dk-btn-primary">
+            📂 Pilih & Analisis File Rekaman Suara HP
+          </label>
+          <input type="file" id="dk-input-audio" accept="audio/*" style="display:none;" />
+
+          <div id="dk-hasil-suara" class="dk-result-box"></div>
+        </div>
+
+        <!-- PANEL VIDEO -->
+        <div class="dk-body" id="dk-panel-video" style="display:none;">
+          <div class="card">
+            <div style="font-size:12px; color:#d1d5db; line-height:1.45;">
+              Rekam video penyebaran ayam di lantai kandang selama <b>8–12 detik</b> (kamera melebar mencakup area tengah hingga pinggir).
+            </div>
+
+            <div style="display:flex; gap:8px; margin-top:10px;">
+              <label for="dk-input-video" style="flex:1; text-align:center; background:linear-gradient(135deg, #2563eb, #1d4ed8); color:#fff; padding:11px 10px; border-radius:11px; font-weight:800; font-size:12.5px; cursor:pointer;">
+                🎥 Rekam / Pilih Video Ayam
+              </label>
+              <input type="file" id="dk-input-video" accept="video/*" capture="environment" style="display:none;" />
+            </div>
+
+            <video id="dk-video-preview" controls muted playsinline style="display:none; width:100%; max-height:180px; border-radius:10px; margin-top:10px; background:#000;"></video>
+            <canvas id="dk-video-canvas" width="160" height="90" style="display:none;"></canvas>
+            <div id="dk-video-status" style="font-size:11.5px; color:#60a5fa; font-weight:700; margin-top:8px; text-align:center;">
+              Belum ada video dipilih
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="font-size:11.5px; font-weight:700; color:#e5e7eb;">Konfirmasi Visual Cepat (Opsional):</div>
+            <div class="dk-checklist">
+              <label class="dk-check-item"><input type="checkbox" class="dk-vis-cue" value="panting"> Megap-megap cepat</label>
+              <label class="dk-check-item"><input type="checkbox" class="dk-vis-cue" value="sayap"> Sayap terkulai/lebar</label>
+              <label class="dk-check-item"><input type="checkbox" class="dk-vis-cue" value="menumpuk"> Menumpuk berlapis</label>
+              <label class="dk-check-item"><input type="checkbox" class="dk-vis-cue" value="bulu_mengembang"> Bulu mengembang/lesu</label>
+            </div>
+          </div>
+
+          <button type="button" id="btn-analisis-video" class="dk-btn-primary" style="background:linear-gradient(135deg, #16a34a, #15803d);" disabled>
+            🔍 Analisis Kondisi Suhu dari Video
+          </button>
+
+          <div id="dk-hasil-video" class="dk-result-box"></div>
+        </div>
+
+        <!-- PANEL RIWAYAT CEK AYAM -->
+        <div class="dk-body" id="dk-panel-riwayat" style="display:none;">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <strong style="font-size:12.5px; color:#f3f4f6;">📈 Tren Pemulihan Pernapasan</strong>
+              <span style="font-size:10.5px; color:#9ca3af;">Ngorok (%) & Cekrek</span>
+            </div>
+            <canvas id="dk-trend-canvas" width="400" height="120" style="width:100%; height:120px; background:#0f1114; border-radius:8px; border:1px solid #27272a;"></canvas>
+            <div style="display:flex; justify-content:center; gap:14px; font-size:10.5px; margin-top:6px; color:#d1d5db;">
+              <span><b style="color:#a855f7;">●</b> Indeks Ngorok (%)</span>
+              <span><b style="color:#f59e0b;">●</b> Lonjakan Cekrek (/10d)</span>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:12px; font-weight:700; color:#e5e7eb;">Catatan Pemeriksaan Tersimpan:</span>
+            <button type="button" id="btn-hapus-semua-log" style="background:none; border:none; color:#f87171; font-size:11px; font-weight:700; cursor:pointer;">Hapus Semua</button>
+          </div>
+
+          <div id="dk-daftar-riwayat"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 5. MODAL JADWAL & NOTIFIKASI SAMPLING ==================== -->
+    <div id="modal-jadwal-sampling" class="dk-modal-overlay">
+      <div class="dk-box">
+        <div class="dk-header">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <button id="btn-tutup-sampling" type="button" class="btn-modal-back">← Kembali</button>
+            <div>
+              <h3 style="margin:0; font-size:15px;">Jadwal & Pengingat Sampling</h3>
+              <small style="font-size:11px; color:#9ca3af;">Otomatis sesuai usia & karakter ayam</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="dk-body">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="form-group" style="margin:0;">
+              <label>Strain Ayam</label>
+              <select id="smp-strain" class="form-control">
+                <option value="Cobb">Cobb 500</option>
+                <option value="Ross">Ross 308</option>
+                <option value="Lohmann">Lohmann</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label>Jam Pengingat</label>
+              <input type="time" id="smp-jam" class="form-control" value="07:00" />
+            </div>
+          </div>
+
+          <div class="form-group" style="margin:0;">
+            <label>Karakter / Kondisi Ayam di Kandang</label>
+            <select id="smp-karakter" class="form-control">
+              <option value="normal">Normal / Standar (Mingguan → Tiap 3 Hari Finisher)</option>
+              <option value="underweight">Kejar Bobot / Underweight (Rapat Tiap 2 Hari)</option>
+              <option value="sensitif">Sensitif / Pemulihan Stres (Tiap 4 Hari, Jam Sejuk)</option>
+              <option value="panen_bertahap">Persiapan Panen / Penjarangan (Tiap 2 Hari H-23+)</option>
+            </select>
+          </div>
+
+          <div style="display:flex; gap:8px;">
+            <button type="button" id="btn-simpan-notif-sampling" style="flex:1; background:#16a34a; color:#fff; border:none; border-radius:10px; padding:10px; font-weight:700; font-size:12px; cursor:pointer;">
+              🔔 Tes Alarm & Simpan
+            </button>
+            <button type="button" id="btn-export-gcal" style="flex:1; background:#2563eb; color:#fff; border:none; border-radius:10px; padding:10px; font-weight:700; font-size:12px; cursor:pointer;">
+              📅 Kalender HP
+            </button>
+          </div>
+
+          <div id="smp-daftar-jadwal"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 6. MODAL FORUM LIVE CHAT ==================== -->
+    <div id="modal-live-chat" class="dk-modal-overlay">
+      <div class="dk-box">
+        <div class="dk-header">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <button id="btn-tutup-chat" type="button" class="btn-modal-back">← Kembali</button>
+            <div>
+              <h3 style="margin:0; font-size:15px;">Forum Sharing BroilerKu</h3>
+              <small style="font-size:11px; color:#9ca3af;">Diskusi Pemilik Kandang & ABK</small>
+            </div>
+          </div>
+        </div>
+        <div id="wadah-pesan-chat"></div>
+        <form id="form-kirim-chat" style="display:flex; padding:10px; background:#181b20; border-top:1px solid #27272a; gap:8px;">
+          <input type="text" id="input-teks-chat" class="form-control" style="border-radius:20px;" placeholder="Tulis info kandang atau pertanyaan..." required />
+          <button type="submit" style="background:#16a34a; color:#fff; border:none; border-radius:20px; padding:0 16px; font-weight:700; cursor:pointer;">Kirim</button>
+        </form>
+      </div>
+    </div>
+
   </div>
 
   <script>
   (function() {
-    const LOG_STORAGE_KEY = "broilerku_health_check_logs_v1";
-    const selectFase = document.getElementById("dk-fase-umur");
+    // ==========================================================
+    // 1. STATE & PENYIMPANAN DATA UTAMA BROILERKU
+    // ==========================================================
+    const STATE_KEY = "broilerku_app_state_v2";
+    const LOG_HEALTH_KEY = "broilerku_health_check_logs_v1";
 
-    function getUmurAktualAyam() {
-      try {
-        const smpCfg = JSON.parse(localStorage.getItem("broilerku_sampling_schedule_v1") || "null");
-        const chickIn = smpCfg && smpCfg.chickIn ? smpCfg.chickIn : "";
-        if (chickIn) {
-          const [y, m, d] = chickIn.split("-").map(Number);
-          const start = new Date(y, m - 1, d, 0, 0, 0, 0);
-          const now = new Date();
-          const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-          const umur = Math.floor((today - start) / 86400000);
-          if (umur >= 0 && umur <= 60) return umur;
+    const STD_BOBOT = {
+      0: 42, 7: 185, 14: 465, 21: 925, 28: 1510, 35: 2150, 40: 2620
+    };
+
+    function getStdBobotByAge(umur) {
+      const keys = Object.keys(STD_BOBOT).map(Number).sort((a, b) => a - b);
+      if (umur <= 0) return 42;
+      for (let i = 0; i < keys.length - 1; i++) {
+        if (umur >= keys[i] && umur <= keys[i + 1]) {
+          const ratio = (umur - keys[i]) / (keys[i + 1] - keys[i]);
+          return Math.round(STD_BOBOT[keys[i]] + ratio * (STD_BOBOT[keys[i + 1]] - STD_BOBOT[keys[i]]));
         }
-      } catch (_) {}
-      return null;
+      }
+      return Math.round(2620 + (umur - 40) * 85);
     }
 
-    function sinkronFaseUmurOtomatis() {
-      const umur = getUmurAktualAyam();
-      if (umur === null) return;
-      if (umur <= 14) selectFase.value = "starter";
-      else if (umur <= 24) selectFase.value = "grower";
+    function getTodayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function getDefaultChickIn() {
+      const d = new Date();
+      d.setDate(d.getDate() - 14);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function loadState() {
+      try {
+        const s = JSON.parse(localStorage.getItem(STATE_KEY) || "null");
+        if (s && s.farmName) {
+          if (!Array.isArray(s.harian)) s.harian = [];
+          if (!Array.isArray(s.panenList)) s.panenList = [];
+          if (!Array.isArray(s.doneSamplingDates)) s.doneSamplingDates = [];
+          if (!Array.isArray(s.chatMessages)) s.chatMessages = [];
+          return s;
+        }
+      } catch (_) {}
+      return {
+        loggedIn: false,
+        farmName: "BarnoFarm",
+        role: "Owner",
+        chickIn: getDefaultChickIn(),
+        populasiAwal: 12500,
+        strain: "Cobb",
+        karakterSampling: "normal",
+        jamSampling: "07:00",
+        doneSamplingDates: [],
+        snoozeUntil: 0,
+        stokMasukZak: 0,
+        harian: [],
+        panenList: [],
+        chatMessages: [
+          { sender: "Admin BroilerKu", role: "System", text: "Selamat datang di Forum Sharing BroilerKu! Silakan berbagi perkembangan bobot, FCR, atau kondisi sekam kandang.", isMe: false }
+        ]
+      };
+    }
+
+    function saveState(st) {
+      localStorage.setItem(STATE_KEY, JSON.stringify(st));
+    }
+
+    let appState = loadState();
+
+    function hitungUmurSekarang() {
+      const [y, m, d] = (appState.chickIn || getDefaultChickIn()).split("-").map(Number);
+      const start = new Date(y, m - 1, d, 0, 0, 0, 0);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+      return Math.max(0, Math.floor((today - start) / 86400000));
+    }
+
+    // ==========================================================
+    // 2. LOGIKA LOGIN & NAVIGASI DASBOR
+    // ==========================================================
+    const screenLogin = document.getElementById("screen-login");
+    const screenMain = document.getElementById("screen-main");
+    const quickWrapper = document.getElementById("bk-quick-wrapper");
+
+    document.getElementById("login-farm").value = appState.farmName;
+    document.getElementById("login-role").value = appState.role;
+    document.getElementById("login-chickin").value = appState.chickIn;
+    document.getElementById("login-populasi").value = appState.populasiAwal;
+    document.getElementById("pn-tanggal").value = getTodayISO();
+
+    function bukaAplikasiUtama() {
+      screenLogin.style.display = "none";
+      screenMain.style.display = "flex";
+      quickWrapper.style.display = "flex";
+      renderSemuaDasbor();
+      cekPengingatSampling();
+    }
+
+    if (appState.loggedIn) {
+      bukaAplikasiUtama();
+    }
+
+    document.getElementById("btn-masuk-app").addEventListener("click", () => {
+      appState.farmName = document.getElementById("login-farm").value.trim() || "BarnoFarm";
+      appState.role = document.getElementById("login-role").value;
+      appState.chickIn = document.getElementById("login-chickin").value || getDefaultChickIn();
+      appState.populasiAwal = Number(document.getElementById("login-populasi").value) || 12500;
+      appState.loggedIn = true;
+      saveState(appState);
+      bukaAplikasiUtama();
+    });
+
+    document.getElementById("btn-keluar-akun").addEventListener("click", () => {
+      appState.loggedIn = false;
+      saveState(appState);
+      screenMain.style.display = "none";
+      quickWrapper.style.display = "none";
+      screenLogin.style.display = "flex";
+    });
+
+    document.getElementById("btn-simpan-fb").addEventListener("click", () => {
+      const val = document.getElementById("firebase-config-json").value.trim();
+      if (!val) {
+        alert("Tempel konfigurasi JSON Firebase terlebih dahulu.");
+        return;
+      }
+      localStorage.setItem("broilerku_fb_config", val);
+      alert("Konfigurasi Firebase disimpan! Silakan masuk ke dasbor.");
+    });
+
+    // Navigasi Menu Bawah
+    document.querySelectorAll(".nav-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.getAttribute("data-page");
+        document.querySelectorAll(".page-section").forEach((sec) => sec.classList.remove("active"));
+        document.getElementById(`page-${target}`).classList.add("active");
+        renderSemuaDasbor();
+      });
+    });
+
+    // Simpan Input Harian
+    document.getElementById("btn-simpan-harian").addEventListener("click", () => {
+      const umur = Number(document.getElementById("inp-umur").value);
+      const mati = Number(document.getElementById("inp-mati").value) || 0;
+      const pakanZak = Number(document.getElementById("inp-pakan-zak").value) || 0;
+      const bobot = Number(document.getElementById("inp-bobot").value) || 0;
+      const catatan = document.getElementById("inp-catatan").value.trim();
+
+      const idxAda = appState.harian.findIndex((h) => h.umur === umur);
+      const rec = { umur, mati, pakanZak, bobot, catatan };
+      if (idxAda >= 0) appState.harian[idxAda] = rec;
+      else appState.harian.push(rec);
+
+      appState.harian.sort((a, b) => a.umur - b.umur);
+      saveState(appState);
+      alert(`Laporan umur H-${umur} berhasil disimpan!`);
+      document.querySelector('.nav-item[data-page="dasbor"]').click();
+    });
+
+    // Tambah Stok Gudang
+    document.getElementById("btn-tambah-stok").addEventListener("click", () => {
+      const zak = Number(document.getElementById("gd-tambah-zak").value) || 0;
+      if (zak <= 0) return;
+      appState.stokMasukZak = (Number(appState.stokMasukZak) || 0) + zak;
+      saveState(appState);
+      document.getElementById("gd-tambah-zak").value = "";
+      renderSemuaDasbor();
+      alert(`Berhasil menambahkan ${zak} zak ke gudang.`);
+    });
+
+    // ==========================================================
+    // 2B. LOGIKA PANEN & PENJARANGAN (EKOR & BB)
+    // ==========================================================
+    const inpPnEkor = document.getElementById("pn-ekor");
+    const inpPnBb = document.getElementById("pn-bb");
+    const previewPnTonase = document.getElementById("pn-preview-tonase");
+
+    function updatePreviewTonasePanen() {
+      const ekor = Number(inpPnEkor.value) || 0;
+      const bbGr = Number(inpPnBb.value) || 0;
+      const totalKg = (ekor * bbGr) / 1000;
+      const bbKg = bbGr / 1000;
+      previewPnTonase.innerHTML = `Estimasi Tonase: <b style="color:#f4f4f5;">${totalKg.toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kg</b> (<span style="color:#4ade80;">${bbKg.toFixed(2)} kg/ekor</span>)`;
+    }
+    inpPnEkor.addEventListener("input", updatePreviewTonasePanen);
+    inpPnBb.addEventListener("input", updatePreviewTonasePanen);
+
+    document.getElementById("btn-simpan-panen").addEventListener("click", () => {
+      const jenis = document.getElementById("pn-jenis").value;
+      const umur = Number(document.getElementById("pn-umur").value) || hitungUmurSekarang();
+      const ekor = Number(inpPnEkor.value) || 0;
+      const bbGram = Number(inpPnBb.value) || 0;
+      const tanggal = document.getElementById("pn-tanggal").value || getTodayISO();
+      const catatan = document.getElementById("pn-catatan").value.trim();
+
+      if (ekor <= 0 || bbGram <= 0) {
+        alert("Mohon isi Jumlah Ekor dan BB Rata-Rata (Gram) terlebih dahulu.");
+        return;
+      }
+
+      const totalKg = Number(((ekor * bbGram) / 1000).toFixed(2));
+      appState.panenList.unshift({
+        id: Date.now(),
+        jenis,
+        umur,
+        tanggal,
+        ekor,
+        bbGram,
+        totalKg,
+        catatan
+      });
+      saveState(appState);
+
+      inpPnEkor.value = "";
+      inpPnBb.value = "";
+      document.getElementById("pn-catatan").value = "";
+      updatePreviewTonasePanen();
+      renderSemuaDasbor();
+      alert(`Data ${jenis} (${ekor.toLocaleString("id-ID")} ekor • BB ${bbGram} gr) berhasil disimpan!`);
+    });
+
+    document.getElementById("btn-reset-siklus").addEventListener("click", () => {
+      if (!confirm("Reset semua catatan harian, stok pakan, dan riwayat panen siklus ini?")) return;
+      appState.harian = [];
+      appState.panenList = [];
+      appState.stokMasukZak = 0;
+      saveState(appState);
+      renderSemuaDasbor();
+    });
+
+    function renderSemuaDasbor() {
+      const umurSekarang = hitungUmurSekarang();
+      document.getElementById("hdr-farm-name").textContent = appState.farmName;
+      document.getElementById("hdr-role-info").textContent = `${appState.role} • Populasi Awal ${appState.populasiAwal.toLocaleString("id-ID")} ekor`;
+      document.getElementById("hdr-umur-badge").textContent = `Umur H-${umurSekarang}`;
+      document.getElementById("inp-umur").value = umurSekarang;
+      document.getElementById("pn-umur").value = umurSekarang;
+
+      let totalMati = 0;
+      let totalPakanZak = 0;
+      let bobotTerakhir = 42;
+      let umurBobotTerakhir = 0;
+
+      appState.harian.forEach((h) => {
+        totalMati += Number(h.mati) || 0;
+        totalPakanZak += Number(h.pakanZak) || 0;
+        if (Number(h.bobot) > 0) {
+          bobotTerakhir = Number(h.bobot);
+          umurBobotTerakhir = h.umur;
+        }
+      });
+
+      // Hitung total panen & penjarangan
+      let totalEkorPanen = 0;
+      let totalTonasePanenKg = 0;
+      (appState.panenList || []).forEach((p) => {
+        const e = Number(p.ekor) || 0;
+        const b = Number(p.bbGram) || 0;
+        totalEkorPanen += e;
+        totalTonasePanenKg += (e * b) / 1000;
+      });
+
+      const ayamHidup = Math.max(0, appState.populasiAwal - totalMati - totalEkorPanen);
+      const deplesiPct = ((totalMati / Math.max(1, appState.populasiAwal)) * 100).toFixed(2);
+      const totalPakanKg = totalPakanZak * 50;
+
+      // Biomassa gabungan (ayam sisa di kandang + ayam sudah dipanen/penjarangan) agar FCR tetap presisi
+      const totalTonaseHidupKg = (ayamHidup * bobotTerakhir) / 1000;
+      const totalBiomassaKg = totalTonaseHidupKg + totalTonasePanenKg;
+      const fcr = totalBiomassaKg > 0 && totalPakanKg > 0 ? (totalPakanKg / totalBiomassaKg).toFixed(2) : "0.00";
+
+      const totalEkorHidupDanPanen = ayamHidup + totalEkorPanen;
+      const rataBbGabunganGr = totalEkorHidupDanPanen > 0
+        ? (totalBiomassaKg * 1000) / totalEkorHidupDanPanen
+        : bobotTerakhir;
+
+      const umurEvaluasi = Math.max(umurBobotTerakhir, ...(appState.panenList || []).map((p) => Number(p.umur) || 0));
+      const adg = umurEvaluasi > 0 ? Math.round((rataBbGabunganGr - 42) / umurEvaluasi) : 0;
+      const dayaHidup = 100 - Number(deplesiPct);
+      const ip = (Number(fcr) > 0 && umurEvaluasi > 0)
+        ? Math.round(((dayaHidup * (rataBbGabunganGr / 1000)) / (Number(fcr) * umurEvaluasi)) * 100)
+        : 0;
+
+      const sisaZak = Math.max(0, (Number(appState.stokMasukZak) || 0) - totalPakanZak);
+      const stdBobot = getStdBobotByAge(umurBobotTerakhir || umurSekarang);
+
+      document.getElementById("kpi-hidup").textContent = ayamHidup.toLocaleString("id-ID");
+      document.getElementById("kpi-deplesi").textContent = totalEkorPanen > 0
+        ? `Mati: ${totalMati} (${deplesiPct}%) • Panen: ${totalEkorPanen.toLocaleString("id-ID")}`
+        : `Deplesi: ${totalMati} ekor (${deplesiPct}%)`;
+      document.getElementById("kpi-bobot").textContent = `${bobotTerakhir} gr`;
+      document.getElementById("kpi-std-bobot").textContent = `Standar H-${umurBobotTerakhir || umurSekarang}: ${stdBobot} gr`;
+      document.getElementById("kpi-fcr").textContent = fcr;
+      document.getElementById("kpi-adg").textContent = `ADG: ${adg} gr/hari`;
+      document.getElementById("kpi-ip").textContent = ip;
+      document.getElementById("kpi-stok-pakan").textContent = `Sisa Pakan: ${sisaZak.toFixed(1)} Zak`;
+
+      document.getElementById("gd-masuk").textContent = `${appState.stokMasukZak || 0} Zak`;
+      document.getElementById("gd-sisa").textContent = `${sisaZak.toFixed(1)} Zak`;
+
+      // Update KPI & Tabel Tab Panen & Penjarangan
+      const rataBbPanenGr = totalEkorPanen > 0 ? Math.round((totalTonasePanenKg * 1000) / totalEkorPanen) : 0;
+      document.getElementById("pn-kpi-ekor").textContent = `${totalEkorPanen.toLocaleString("id-ID")} ekor`;
+      document.getElementById("pn-kpi-sisa").textContent = `Sisa kandang: ${ayamHidup.toLocaleString("id-ID")} ekor`;
+      document.getElementById("pn-kpi-bb").textContent = totalEkorPanen > 0
+        ? `${rataBbPanenGr.toLocaleString("id-ID")} gr (${(rataBbPanenGr / 1000).toFixed(2)} kg)`
+        : "0 gr";
+      document.getElementById("pn-kpi-tonase").textContent = `Total Tonase: ${totalTonasePanenKg.toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kg`;
+      document.getElementById("pn-count-label").textContent = `${(appState.panenList || []).length} catatan`;
+
+      const tbodyPanen = document.getElementById("tbody-panen");
+      if (!appState.panenList || appState.panenList.length === 0) {
+        tbodyPanen.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#9ca3af; padding:14px;">Belum ada riwayat panen atau penjarangan.</td></tr>`;
+      } else {
+        tbodyPanen.innerHTML = appState.panenList.map((p) => {
+          const isPanenRaya = p.jenis === "Panen Raya";
+          const tglShort = p.tanggal ? p.tanggal.split("-").reverse().slice(0, 2).join("/") : "";
+          const tonase = ((Number(p.ekor) * Number(p.bbGram)) / 1000).toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+          return `
+            <tr>
+              <td><b>H-${p.umur}</b><br><small style="color:#9ca3af;">${tglShort}</small></td>
+              <td>
+                <span class="badge-jenis-panen ${isPanenRaya ? "badge-panen-raya" : "badge-penjarangan"}">${p.jenis}</span>
+                ${p.catatan ? `<br><small style="color:#9ca3af;">${p.catatan}</small>` : ""}
+              </td>
+              <td><b>${Number(p.ekor).toLocaleString("id-ID")}</b></td>
+              <td><b>${Number(p.bbGram).toLocaleString("id-ID")} gr</b><br><small style="color:#9ca3af;">${(Number(p.bbGram) / 1000).toFixed(2)} kg</small></td>
+              <td>${tonase} kg</td>
+              <td><button type="button" class="btn-hapus-panen" data-pnid="${p.id}" style="background:none; border:none; color:#f87171; font-size:13px; font-weight:700; cursor:pointer;">✕</button></td>
+            </tr>
+          `;
+        }).join("");
+
+        tbodyPanen.querySelectorAll(".btn-hapus-panen").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (!confirm("Hapus catatan panen/penjarangan ini?")) return;
+            const id = Number(btn.getAttribute("data-pnid"));
+            appState.panenList = appState.panenList.filter((item) => item.id !== id);
+            saveState(appState);
+            renderSemuaDasbor();
+          });
+        });
+      }
+
+      // Analisis Otomatis
+      const selisihGr = bobotTerakhir - stdBobot;
+      if (umurBobotTerakhir > 0 || totalEkorPanen > 0) {
+        const infoPanenTxt = totalEkorPanen > 0
+          ? ` Total terpanen/penjarangan <b>${totalEkorPanen.toLocaleString("id-ID")} ekor</b> (rata-rata BB <b>${rataBbPanenGr} gr</b>, total <b>${totalTonasePanenKg.toFixed(1)} kg</b>).`
+          : "";
+        document.getElementById("teks-analisis-performa").innerHTML =
+          `Pada umur <b>H-${umurBobotTerakhir || umurSekarang}</b>, bobot sampling terakhir <b>${bobotTerakhir} gr</b> (` +
+          `<span style="color:${selisihGr >= 0 ? "#4ade80" : "#fbbf24"}; font-weight:700;">${selisihGr >= 0 ? "+" : ""}${selisihGr} gr</span> dari standar ${stdBobot} gr). ` +
+          `FCR kumulatif <b>${fcr}</b> dengan sisa pakan <b>${sisaZak.toFixed(1)} zak</b>.${infoPanenTxt}`;
+      }
+
+      // Render Tabel Riwayat Harian
+      const tbody = document.getElementById("tbody-riwayat");
+      if (appState.harian.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#9ca3af; padding:14px;">Belum ada data harian dicatat.</td></tr>`;
+      } else {
+        tbody.innerHTML = [...appState.harian].reverse().map((h) => `
+          <tr>
+            <td><b>H-${h.umur}</b></td>
+            <td>${h.mati} ekor</td>
+            <td>${h.pakanZak} zak</td>
+            <td>${h.bobot > 0 ? h.bobot + " gr" : "-"}</td>
+            <td>${h.catatan || "-"}</td>
+          </tr>
+        `).join("");
+      }
+
+      gambarGrafikPertumbuhan(umurSekarang);
+    }
+
+    function gambarGrafikPertumbuhan(umurSekarang) {
+      const canvas = document.getElementById("chart-pertumbuhan");
+      const ctx = canvas.getContext("2d");
+      const maxUmur = Math.max(28, umurSekarang + 3);
+      const maxGr = getStdBobotByAge(maxUmur) + 200;
+
+      ctx.fillStyle = "#0f1114";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const padL = 36, padR = 14, padT = 16, padB = 24;
+      const plotW = canvas.width - padL - padR;
+      const plotH = canvas.height - padT - padB;
+
+      ctx.strokeStyle = "#1f242d";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (plotH / 4) * i;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(canvas.width - padR, y); ctx.stroke();
+        ctx.fillStyle = "#6b7280";
+        ctx.font = "9px sans-serif";
+        ctx.fillText(Math.round(maxGr - (maxGr / 4) * i) + "g", 2, y + 3);
+      }
+
+      ctx.strokeStyle = "#3b82f6";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let u = 0; u <= maxUmur; u += 2) {
+        const x = padL + (u / maxUmur) * plotW;
+        const y = padT + plotH - (getStdBobotByAge(u) / maxGr) * plotH;
+        if (u === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      const titikAktual = [{ umur: 0, bobot: 42 }, ...appState.harian.filter((h) => h.bobot > 0)];
+      ctx.strokeStyle = "#22c55e";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      titikAktual.forEach((pt, idx) => {
+        const x = padL + (pt.umur / maxUmur) * plotW;
+        const y = padT + plotH - (pt.bobot / maxGr) * plotH;
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      titikAktual.forEach((pt) => {
+        const x = padL + (pt.umur / maxUmur) * plotW;
+        const y = padT + plotH - (pt.bobot / maxGr) * plotH;
+        ctx.fillStyle = "#4ade80";
+        ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+
+    // ==========================================================
+    // 3. KONTROL TOMBOL GABUNGAN QUICK TOOLS (⚡ FITUR)
+    // ==========================================================
+    const toggleQuickBtn = document.getElementById("btn-bk-quick-toggle");
+    const quickLabel = document.getElementById("bk-quick-label");
+
+    function tutupMenuCepat() {
+      quickWrapper.classList.remove("open");
+      quickLabel.textContent = "⚡ Fitur";
+    }
+
+    toggleQuickBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (quickWrapper.classList.contains("open")) {
+        tutupMenuCepat();
+      } else {
+        quickWrapper.classList.add("open");
+        quickLabel.textContent = "✕ Tutup";
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      if (quickWrapper.classList.contains("open") && !quickWrapper.contains(e.target)) {
+        tutupMenuCepat();
+      }
+    });
+
+    // ==========================================================
+    // 4. AUTO-DETEKSI SUARA & VIDEO AYAM + RIWAYAT TREN
+    // ==========================================================
+    const modalDeteksi = document.getElementById("modal-deteksi-ayam");
+    const selectFase = document.getElementById("dk-fase-umur");
+
+    function sinkronFaseUmur() {
+      const u = hitungUmurSekarang();
+      if (u <= 14) selectFase.value = "starter";
+      else if (u <= 24) selectFase.value = "grower";
       else selectFase.value = "finisher";
     }
 
-    function loadLogs() {
-      try {
-        return JSON.parse(localStorage.getItem(LOG_STORAGE_KEY) || "[]");
-      } catch (_) {
-        return [];
-      }
+    function loadHealthLogs() {
+      try { return JSON.parse(localStorage.getItem(LOG_HEALTH_KEY) || "[]"); }
+      catch (_) { return []; }
     }
 
-    function saveLogs(logs) {
-      localStorage.setItem(LOG_STORAGE_KEY, JSON.stringify(logs.slice(0, 50)));
-      updateBadgeCount();
+    function saveHealthLogs(logs) {
+      localStorage.setItem(LOG_HEALTH_KEY, JSON.stringify(logs.slice(0, 50)));
+      document.getElementById("dk-badge-count").textContent = logs.length;
     }
 
-    function updateBadgeCount() {
-      const badge = document.getElementById("dk-badge-count");
-      if (badge) badge.textContent = loadLogs().length;
-    }
-
-    function tambahLogPemeriksaan(entry) {
-      const logs = loadLogs();
-      const umur = getUmurAktualAyam();
+    function tambahLogKesehatan(entry) {
+      const logs = loadHealthLogs();
       const now = new Date();
-      const waktuStr = now.toLocaleDateString("id-ID", { day: "numeric", month: "short" }) +
+      const waktu = now.toLocaleDateString("id-ID", { day: "numeric", month: "short" }) +
         " " + now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-
-      const newItem = {
+      logs.unshift({
         id: Date.now(),
-        waktu: waktuStr,
-        umurLabel: umur !== null ? `H-${umur}` : selectFase.options[selectFase.selectedIndex].text.split(" ")[0],
+        waktu,
+        umurLabel: `H-${hitungUmurSekarang()}`,
         ...entry
-      };
-      logs.unshift(newItem);
-      saveLogs(logs);
+      });
+      saveHealthLogs(logs);
     }
 
-    // Navigasi Tab
+    document.getElementById("btn-buka-deteksi").addEventListener("click", (e) => {
+      e.stopPropagation();
+      tutupMenuCepat();
+      sinkronFaseUmur();
+      document.getElementById("dk-badge-count").textContent = loadHealthLogs().length;
+      modalDeteksi.style.display = "flex";
+    });
+    document.getElementById("btn-tutup-deteksi").addEventListener("click", () => { modalDeteksi.style.display = "none"; });
+    modalDeteksi.addEventListener("click", (e) => { if (e.target === modalDeteksi) modalDeteksi.style.display = "none"; });
+
     document.querySelectorAll(".dk-tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".dk-tab-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        const target = btn.getAttribute("data-dktab");
-        document.getElementById("dk-panel-suara").style.display = target === "suara" ? "flex" : "none";
-        document.getElementById("dk-panel-video").style.display = target === "video" ? "flex" : "none";
-        document.getElementById("dk-panel-riwayat").style.display = target === "riwayat" ? "flex" : "none";
-        if (target === "riwayat") renderRiwayatDanGrafik();
+        const tab = btn.getAttribute("data-dktab");
+        document.getElementById("dk-panel-suara").style.display = tab === "suara" ? "flex" : "none";
+        document.getElementById("dk-panel-video").style.display = tab === "video" ? "flex" : "none";
+        document.getElementById("dk-panel-riwayat").style.display = tab === "riwayat" ? "flex" : "none";
+        if (tab === "riwayat") renderRiwayatKesehatan();
       });
     });
 
-    // ==========================================================
-    // BAGIAN A: ANALISIS FILE REKAMAN SUARA HP (KALIBRASI UMUR)
-    // ==========================================================
-    const inputAudio = document.getElementById("dk-input-audio");
-    const audioPrev = document.getElementById("dk-audio-preview");
-    const audioStatus = document.getElementById("dk-audio-status");
-    const audioCanvas = document.getElementById("dk-audio-canvas");
-    const audioCtx2d = audioCanvas.getContext("2d");
-
-    function getParameterUmurSuara() {
-      const fase = selectFase.value;
-      if (fase === "starter") {
-        return { lowHz: 1000, midHz: 2200, highHz: 4200, spikeMult: 1.65, spikeFloor: 55, ralesMult: 1.35, ralesFloor: 58 };
-      } else if (fase === "grower") {
-        return { lowHz: 700, midHz: 1600, highHz: 3600, spikeMult: 1.50, spikeFloor: 48, ralesMult: 1.28, ralesFloor: 52 };
-      }
-      return { lowHz: 500, midHz: 1250, highHz: 3200, spikeMult: 1.42, spikeFloor: 42, ralesMult: 1.22, ralesFloor: 46 };
-    }
-
-    function hitungSpektrumFFT(samples, offset, fftSize) {
+    function hitungFFT(samples, offset, fftSize) {
       const real = new Float32Array(fftSize);
       const imag = new Float32Array(fftSize);
-
       for (let i = 0; i < fftSize; i++) {
         const s = (offset + i < samples.length) ? samples[offset + i] : 0;
         const hann = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (fftSize - 1)));
         real[i] = s * hann;
       }
-
       let j = 0;
       for (let i = 0; i < fftSize; i++) {
-        if (i < j) {
-          const tr = real[i]; real[i] = real[j]; real[j] = tr;
-        }
+        if (i < j) { const tr = real[i]; real[i] = real[j]; real[j] = tr; }
         let m = fftSize >> 1;
         while (m >= 1 && j >= m) { j -= m; m >>= 1; }
         j += m;
       }
-
       for (let len = 2; len <= fftSize; len <<= 1) {
         const half = len >> 1;
         const ang = (-2 * Math.PI) / len;
-        const wLenR = Math.cos(ang);
-        const wLenI = Math.sin(ang);
+        const wLenR = Math.cos(ang), wLenI = Math.sin(ang);
         for (let i = 0; i < fftSize; i += len) {
           let wR = 1, wI = 0;
           for (let k = 0; k < half; k++) {
             const uR = real[i + k], uI = imag[i + k];
             const vR = real[i + k + half] * wR - imag[i + k + half] * wI;
             const vI = real[i + k + half] * wI + imag[i + k + half] * wR;
-            real[i + k] = uR + vR;
-            imag[i + k] = uI + vI;
-            real[i + k + half] = uR - vR;
-            imag[i + k + half] = uI - vI;
+            real[i + k] = uR + vR; imag[i + k] = uI + vI;
+            real[i + k + half] = uR - vR; imag[i + k + half] = uI - vI;
             const nextWR = wR * wLenR - wI * wLenI;
-            wI = wR * wLenI + wI * wLenR;
-            wR = nextWR;
+            wI = wR * wLenI + wI * wLenR; wR = nextWR;
           }
         }
       }
-
       const halfBins = fftSize >> 1;
       const magBytes = new Uint8Array(halfBins);
       for (let k = 0; k < halfBins; k++) {
@@ -485,338 +1702,248 @@
       return magBytes;
     }
 
-    inputAudio.addEventListener("change", async (e) => {
+    document.getElementById("dk-input-audio").addEventListener("change", async (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
+      const audioPrev = document.getElementById("dk-audio-preview");
+      const audioStatus = document.getElementById("dk-audio-status");
+      const audioCanvas = document.getElementById("dk-audio-canvas");
+      const ctx2d = audioCanvas.getContext("2d");
 
-      const url = URL.createObjectURL(file);
-      audioPrev.src = url;
+      audioPrev.src = URL.createObjectURL(file);
       audioPrev.style.display = "block";
       document.getElementById("dk-hasil-suara").style.display = "none";
-      audioStatus.textContent = `Memproses rekaman "${file.name}"...`;
+      audioStatus.textContent = `Memproses "${file.name}"...`;
 
       try {
-        const arrayBuf = await file.arrayBuffer();
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        const actx = new AudioContextClass();
-        const audioBuffer = await new Promise((resolve, reject) => {
-          const res = actx.decodeAudioData(arrayBuf, resolve, reject);
-          if (res && typeof res.then === "function") res.then(resolve).catch(reject);
+        const buf = await file.arrayBuffer();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const actx = new AudioCtx();
+        const audioBuffer = await new Promise((res, rej) => {
+          const r = actx.decodeAudioData(buf, res, rej);
+          if (r && r.then) r.then(res).catch(rej);
         });
         await actx.close();
 
-        const sampleRate = audioBuffer.sampleRate || 44100;
-        const channelData = audioBuffer.getChannelData(0);
-        const maxSamples = Math.min(channelData.length, sampleRate * 30);
-        const durasiDetik = Math.max(1, maxSamples / sampleRate);
+        const sr = audioBuffer.sampleRate || 44100;
+        const ch = audioBuffer.getChannelData(0);
+        const maxS = Math.min(ch.length, sr * 30);
+        const dur = Math.max(1, maxS / sr);
 
-        const param = getParameterUmurSuara();
+        const fase = selectFase.value;
+        const param = fase === "starter"
+          ? { lowHz: 1000, midHz: 2200, highHz: 4200, spikeMult: 1.65, spikeFloor: 55, ralesMult: 1.35, ralesFloor: 58 }
+          : fase === "grower"
+            ? { lowHz: 700, midHz: 1600, highHz: 3600, spikeMult: 1.50, spikeFloor: 48, ralesMult: 1.28, ralesFloor: 52 }
+            : { lowHz: 500, midHz: 1250, highHz: 3200, spikeMult: 1.42, spikeFloor: 42, ralesMult: 1.22, ralesFloor: 46 };
+
         const fftSize = 2048;
-        const stepSamples = Math.floor(sampleRate * 0.1);
-        const binHz = sampleRate / fftSize;
-
+        const step = Math.floor(sr * 0.1);
+        const binHz = sr / fftSize;
         const binLow = Math.floor(param.lowHz / binHz);
         const binMid = Math.floor(param.midHz / binHz);
         const binHigh = Math.min((fftSize >> 1) - 1, Math.floor(param.highHz / binHz));
 
-        let baseline = 30;
-        let spikeCount = 0;
-        let ralesFrames = 0;
-        let totalFrames = 0;
-        let lastSpikeFrame = -10;
-        const peakSpectrum = new Uint8Array(Math.max(1, binHigh - binLow + 1));
+        let baseline = 30, spikeCount = 0, ralesFrames = 0, totalFrames = 0, lastSpike = -10;
+        const peak = new Uint8Array(Math.max(1, binHigh - binLow + 1));
 
-        for (let pos = 0; pos + fftSize < maxSamples; pos += stepSamples) {
-          const freqData = hitungSpektrumFFT(channelData, pos, fftSize);
+        for (let pos = 0; pos + fftSize < maxS; pos += step) {
+          const spec = hitungFFT(ch, pos, fftSize);
           totalFrames++;
-
-          let sumNgorok = 0, countNgorok = 0;
-          let sumCekrek = 0, countCekrek = 0;
-
-          for (let i = binLow; i <= binMid; i++) {
-            sumNgorok += freqData[i];
-            countNgorok++;
-            if (freqData[i] > peakSpectrum[i - binLow]) peakSpectrum[i - binLow] = freqData[i];
-          }
-          for (let i = binMid + 1; i <= binHigh; i++) {
-            sumCekrek += freqData[i];
-            countCekrek++;
-            if (freqData[i] > peakSpectrum[i - binLow]) peakSpectrum[i - binLow] = freqData[i];
-          }
-
-          const avgNgorok = sumNgorok / Math.max(1, countNgorok);
-          const avgCekrek = sumCekrek / Math.max(1, countCekrek);
-          const totalVokal = (avgNgorok + avgCekrek) / 2;
-
-          if (totalFrames === 1) baseline = Math.max(20, totalVokal);
-          else baseline = baseline * 0.9 + totalVokal * 0.1;
-
-          if (avgCekrek > baseline * param.spikeMult && avgCekrek > param.spikeFloor && (totalFrames - lastSpikeFrame >= 4)) {
-            spikeCount++;
-            lastSpikeFrame = totalFrames;
-          }
-
-          if (avgNgorok > baseline * param.ralesMult && avgNgorok > param.ralesFloor) {
-            ralesFrames++;
-          }
+          let sN = 0, cN = 0, sC = 0, cC = 0;
+          for (let i = binLow; i <= binMid; i++) { sN += spec[i]; cN++; if (spec[i] > peak[i - binLow]) peak[i - binLow] = spec[i]; }
+          for (let i = binMid + 1; i <= binHigh; i++) { sC += spec[i]; cC++; if (spec[i] > peak[i - binLow]) peak[i - binLow] = spec[i]; }
+          const avgN = sN / Math.max(1, cN);
+          const avgC = sC / Math.max(1, cC);
+          const tot = (avgN + avgC) / 2;
+          baseline = totalFrames === 1 ? Math.max(20, tot) : baseline * 0.9 + tot * 0.1;
+          if (avgC > baseline * param.spikeMult && avgC > param.spikeFloor && (totalFrames - lastSpike >= 4)) { spikeCount++; lastSpike = totalFrames; }
+          if (avgN > baseline * param.ralesMult && avgN > param.ralesFloor) ralesFrames++;
         }
 
-        audioCtx2d.fillStyle = "#0f1114";
-        audioCtx2d.fillRect(0, 0, audioCanvas.width, audioCanvas.height);
-        const barWidth = audioCanvas.width / Math.max(1, peakSpectrum.length);
-        for (let i = 0; i < peakSpectrum.length; i++) {
-          const val = peakSpectrum[i];
-          const h = (val / 255) * audioCanvas.height;
-          audioCtx2d.fillStyle = val > baseline * param.spikeMult ? "#f59e0b" : "#a855f7";
-          audioCtx2d.fillRect(i * barWidth, audioCanvas.height - h, Math.max(1.5, barWidth - 1), h);
+        ctx2d.fillStyle = "#0f1114";
+        ctx2d.fillRect(0, 0, audioCanvas.width, audioCanvas.height);
+        const bw = audioCanvas.width / peak.length;
+        for (let i = 0; i < peak.length; i++) {
+          const h = (peak[i] / 255) * audioCanvas.height;
+          ctx2d.fillStyle = peak[i] > baseline * param.spikeMult ? "#f59e0b" : "#a855f7";
+          ctx2d.fillRect(i * bw, audioCanvas.height - h, Math.max(1.5, bw - 1), h);
         }
 
-        const spikePer10Detik = Math.round((spikeCount / durasiDetik) * 10);
-        audioStatus.textContent = `Selesai memindai ${durasiDetik.toFixed(1)} detik (Kalibrasi ${selectFase.value.toUpperCase()}).`;
-        tampilkanHasilSuara(spikePer10Detik, ralesFrames, totalFrames);
+        const cekrek10d = Math.round((spikeCount / dur) * 10);
+        const ngorokPct = Math.round((ralesFrames / Math.max(1, totalFrames)) * 100);
+        const gejala = Array.from(document.querySelectorAll(".dk-gejala:checked")).map((c) => c.value);
+
+        let level = "aman", cls = "dk-res-aman", judul = "✅ PERNAPASAN TERPANTAU NORMAL";
+        let dugaan = "Tidak terdeteksi lonjakan bersin (cekrek) maupun suara ngorok yang signifikan.";
+        let saran = "Pertahankan sekam kering dan sirkulasi udara stabil.";
+
+        if (gejala.includes("bengkak") || gejala.includes("lendir") || (cekrek10d >= 4 && ngorokPct >= 25)) {
+          level = "bahaya"; cls = "dk-res-bahaya"; judul = "🚨 INDIKASI KUAT CRD KOMPLEKS / SNOT";
+          dugaan = "Kombinasi gangguan suara napas tinggi atau pembengkakan muka/lendir mengarah kuat ke Snot & CRD.";
+          saran = "Pisahkan ayam parah, keruk sekam basah sumber amonia, berikan antibiotik spektrum luas serta multivitamin + pelindung hati.";
+        } else if (cekrek10d >= 3 || ngorokPct >= 18 || gejala.includes("sekam")) {
+          level = "waspada"; cls = "dk-res-waspada"; judul = "⚠️ WASPADA IRITASI NAPAS / CEKREK AWAL";
+          dugaan = "Terdeteksi bunyi bersin/cekrek ringan atau ngorok halus akibat iritasi amonia atau perubahan suhu malam.";
+          saran = "Cek kelembapan sekam di bawah nipple, atur jeda timer kipas malam, dan berikan vitamin C / elektrolit.";
+        }
+
+        audioStatus.textContent = `Selesai memindai ${dur.toFixed(1)} detik (${fase.toUpperCase()}).`;
+        const box = document.getElementById("dk-hasil-suara");
+        box.className = `dk-result-box ${cls}`;
+        box.style.display = "block";
+        box.innerHTML = `
+          <div style="font-weight:800; font-size:13.5px; margin-bottom:4px;">${judul}</div>
+          <div class="dk-metric-grid">
+            <div class="dk-metric-pill"><small>Lonjakan Cekrek</small><strong>${cekrek10d}x / 10d</strong></div>
+            <div class="dk-metric-pill"><small>Indeks Ngorok</small><strong>${ngorokPct}%</strong></div>
+            <div class="dk-metric-pill"><small>Gejala Fisik</small><strong>${gejala.length} Dipilih</strong></div>
+          </div>
+          <div style="margin-bottom:6px;"><b>Analisis:</b> ${dugaan}</div>
+          <div><b>Tindakan:</b> ${saran}</div>
+          <button type="button" id="btn-save-suara" class="dk-btn-save-log">💾 Simpan Hasil ke Riwayat Pemantauan</button>
+        `;
+        document.getElementById("btn-save-suara").addEventListener("click", function() {
+          tambahLogKesehatan({
+            tipe: "Suara",
+            level,
+            judul,
+            ringkasan: `Cekrek: ${cekrek10d}x/10d • Ngorok: ${ngorokPct}%`,
+            cekrek: cekrek10d,
+            ngorok: ngorokPct
+          });
+          this.textContent = "✅ Tersimpan di Tab Riwayat";
+          this.disabled = true;
+        });
       } catch (err) {
-        audioStatus.textContent = "Format audio tidak terbaca. Gunakan file .m4a, .mp3, atau .wav dari perekam HP.";
+        audioStatus.textContent = "Format audio tidak terbaca. Gunakan rekaman .m4a, .mp3, atau .wav.";
       }
     });
 
-    function tampilkanHasilSuara(spikeCount, ralesFrames, totalFrames) {
-      const ralesPct = Math.round((ralesFrames / Math.max(1, totalFrames)) * 100);
-      const gejala = Array.from(document.querySelectorAll(".dk-gejala:checked")).map((c) => c.value);
+    // Analisis Video Kenyamanan Suhu
+    const inputVid = document.getElementById("dk-input-video");
+    const vidPrev = document.getElementById("dk-video-preview");
+    const btnAnalisisVid = document.getElementById("btn-analisis-video");
+    const vidStatus = document.getElementById("dk-video-status");
 
-      let level = "aman";
-      let statusKelas = "dk-res-aman";
-      let judul = "✅ PERNAPASAN TERPANTAU NORMAL";
-      let dugaan = "Tidak terdeteksi lonjakan bersin (cekrek) maupun suara ngorok yang signifikan pada rekaman.";
-      let saran = "Pertahankan kebersihan sekam dan sirkulasi udara. Ulangi pemantauan rutin pada malam hari.";
-
-      if (gejala.includes("bengkak") || gejala.includes("lendir") || (spikeCount >= 4 && ralesPct >= 25)) {
-        level = "bahaya";
-        statusKelas = "dk-res-bahaya";
-        judul = "🚨 INDIKASI KUAT CRD KOMPLEKS / SNOT (CORYZA)";
-        dugaan = gejala.includes("bengkak") || gejala.includes("lendir")
-          ? "Kombinasi gangguan suara napas disertai pembengkakan muka/lendir mengarah kuat ke Snot (Coryza) yang sering diikuti CRD."
-          : "Frekuensi cekrek/bersin tinggi disertai getaran ngorok menetap di saluran napas atas.";
-        saran = "1) Segera pisahkan ayam yang parah. 2) Bersihkan sekam basah/gumpal sumber amonia. 3) Berikan terapi antibiotik spektrum luas (golongan Enrofloxacin / Doxycycline+Tylosin sesuai anjuran PPL/medis) serta multivitamin + pelindung hati.";
-      } else if (spikeCount >= 3 || ralesPct >= 18 || gejala.includes("sekam")) {
-        level = "waspada";
-        statusKelas = "dk-res-waspada";
-        judul = "⚠️ WASPADA IRITASI NAPAS / CEKREK AWAL";
-        dugaan = "Terdeteksi bunyi klik/bersin ringan atau ngorok halus yang sering dipicu gas amonia sekam atau perubahan suhu malam.";
-        saran = "1) Cek kelembapan sekam di bawah jalur nipple dan keruk bagian yang basah. 2) Evaluasi jeda timer kipas malam agar gas amonia terbuang tanpa membuat ayam kedinginan. 3) Berikan vitamin C/elektrolit dan pantau ulang 12 jam lagi.";
-      }
-
-      const box = document.getElementById("dk-hasil-suara");
-      box.className = `dk-result-box ${statusKelas}`;
-      box.style.display = "block";
-      box.innerHTML = `
-        <div style="font-weight:800; font-size:13.5px; margin-bottom:4px;">${judul}</div>
-        <div class="dk-metric-grid">
-          <div class="dk-metric-pill"><small>Lonjakan Cekrek</small><strong>${spikeCount}x / 10d</strong></div>
-          <div class="dk-metric-pill"><small>Indeks Ngorok</small><strong>${ralesPct}%</strong></div>
-          <div class="dk-metric-pill"><small>Gejala Fisik</small><strong>${gejala.length} Dipilih</strong></div>
-        </div>
-        <div style="margin-bottom:6px;"><b>Analisis:</b> ${dugaan}</div>
-        <div><b>Tindakan Kandang:</b> ${saran}</div>
-        <button type="button" id="btn-simpan-log-suara" class="dk-btn-save-log">💾 Simpan Hasil ke Riwayat Pemantauan</button>
-      `;
-
-      document.getElementById("btn-simpan-log-suara").addEventListener("click", function() {
-        tambahLogPemeriksaan({
-          tipe: "Suara",
-          level,
-          judul,
-          ringkasan: `Cekrek: ${spikeCount}x/10d • Ngorok: ${ralesPct}%` + (gejala.length ? ` • Gejala: ${gejala.join(", ")}` : ""),
-          cekrek: spikeCount,
-          ngorok: ralesPct
-        });
-        this.textContent = "✅ Tersimpan di Tab Riwayat";
-        this.disabled = true;
-      });
-    }
-
-    // ==========================================================
-    // BAGIAN B: ANALISIS VIDEO KENYAMANAN SUHU (COMPUTER VISION)
-    // ==========================================================
-    const inputVideo = document.getElementById("dk-input-video");
-    const videoPrev = document.getElementById("dk-video-preview");
-    const videoCanvas = document.getElementById("dk-video-canvas");
-    const vCtx = videoCanvas.getContext("2d", { willReadFrequently: true });
-    const btnAnalisisVideo = document.getElementById("btn-analisis-video");
-    const videoStatus = document.getElementById("dk-video-status");
-
-    inputVideo.addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const url = URL.createObjectURL(file);
-      videoPrev.src = url;
-      videoPrev.style.display = "block";
-      btnAnalisisVideo.disabled = false;
-      videoStatus.textContent = `Video siap dianalisis (${file.name})`;
+    inputVid.addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      vidPrev.src = URL.createObjectURL(f);
+      vidPrev.style.display = "block";
+      btnAnalisisVid.disabled = false;
+      vidStatus.textContent = `Video siap dianalisis (${f.name})`;
       document.getElementById("dk-hasil-video").style.display = "none";
     });
 
-    btnAnalisisVideo.addEventListener("click", async () => {
-      if (!videoPrev.src) return;
-      btnAnalisisVideo.disabled = true;
-      videoStatus.textContent = "Memindai penyebaran & gerakan ayam per frame...";
+    btnAnalisisVid.addEventListener("click", async () => {
+      if (!vidPrev.src) return;
+      btnAnalisisVid.disabled = true;
+      vidStatus.textContent = "Memindai penyebaran & kerumunan ayam...";
+      const vCanvas = document.getElementById("dk-video-canvas");
+      const vCtx = vCanvas.getContext("2d", { willReadFrequently: true });
 
       try {
-        await new Promise((resolve) => {
-          if (videoPrev.readyState >= 1) resolve();
-          else videoPrev.onloadedmetadata = () => resolve();
-        });
+        await new Promise((res) => { if (vidPrev.readyState >= 1) res(); else vidPrev.onloadedmetadata = () => res(); });
+        const dur = Math.min(12, Math.max(2, vidPrev.duration || 6));
+        const w = vCanvas.width, h = vCanvas.height;
+        let prevGray = null, sumSpread = 0, sumCluster = 0, sumMotion = 0, valid = 0;
 
-        const durasi = Math.min(12, Math.max(2, videoPrev.duration || 6));
-        const jumlahSample = 12;
-        const w = videoCanvas.width;
-        const h = videoCanvas.height;
-
-        let prevGray = null;
-        let totalSpreadPct = 0;
-        let totalMaxClusterPct = 0;
-        let totalMotionScore = 0;
-        let validFrames = 0;
-
-        for (let s = 0; s < jumlahSample; s++) {
-          const waktuSeek = (durasi / jumlahSample) * s;
+        for (let s = 0; s < 10; s++) {
+          const t = (dur / 10) * s;
           await new Promise((res) => {
-            if (Math.abs(videoPrev.currentTime - waktuSeek) < 0.05) {
-              res();
-              return;
-            }
-            videoPrev.currentTime = waktuSeek;
-            videoPrev.onseeked = () => res();
-            setTimeout(res, 450);
+            if (Math.abs(vidPrev.currentTime - t) < 0.05) return res();
+            vidPrev.currentTime = t;
+            vidPrev.onseeked = () => res();
+            setTimeout(res, 400);
           });
-
-          vCtx.drawImage(videoPrev, 0, 0, w, h);
+          vCtx.drawImage(vidPrev, 0, 0, w, h);
           const img = vCtx.getImageData(0, 0, w, h).data;
           const gray = new Uint8Array(w * h);
-
-          let sumLuma = 0;
+          let sumL = 0;
           for (let i = 0, p = 0; i < img.length; i += 4, p++) {
-            const luma = (img[i] * 0.299 + img[i + 1] * 0.587 + img[i + 2] * 0.114);
-            gray[p] = luma;
-            sumLuma += luma;
+            gray[p] = img[i] * 0.299 + img[i + 1] * 0.587 + img[i + 2] * 0.114;
+            sumL += gray[p];
           }
-          const meanLuma = sumLuma / (w * h);
-          const chickenThresh = Math.max(125, meanLuma * 1.15);
-
-          const zoneChicken = new Array(16).fill(0);
-          const zoneTotal = new Array(16).fill(0);
-          let totalChickenPx = 0;
-          let diffMotionPx = 0;
-
+          const thresh = Math.max(125, (sumL / (w * h)) * 1.15);
+          const zCh = new Array(16).fill(0), zTot = new Array(16).fill(0);
+          let totCh = 0, diffM = 0;
           for (let y = 0; y < h; y++) {
             const zy = Math.min(3, Math.floor((y / h) * 4));
             for (let x = 0; x < w; x++) {
               const zx = Math.min(3, Math.floor((x / w) * 4));
-              const zIdx = zy * 4 + zx;
-              const p = y * w + x;
-              const i = p * 4;
-
-              zoneTotal[zIdx]++;
-              const r = img[i], g = img[i + 1], b = img[i + 2];
-              const sat = Math.max(r, g, b) - Math.min(r, g, b);
-              const isChicken = gray[p] > chickenThresh && sat < 65;
-
-              if (isChicken) {
-                zoneChicken[zIdx]++;
-                totalChickenPx++;
-              }
-              if (prevGray && Math.abs(gray[p] - prevGray[p]) > 22) {
-                diffMotionPx++;
-              }
+              const idx = zy * 4 + zx, p = y * w + x, i = p * 4;
+              zTot[idx]++;
+              const sat = Math.max(img[i], img[i + 1], img[i + 2]) - Math.min(img[i], img[i + 1], img[i + 2]);
+              if (gray[p] > thresh && sat < 65) { zCh[idx]++; totCh++; }
+              if (prevGray && Math.abs(gray[p] - prevGray[p]) > 22) diffM++;
             }
           }
-
-          if (totalChickenPx > 20) {
-            let zonaTerisi = 0;
-            const rasioZona = zoneChicken.map((c, idx) => c / Math.max(1, zoneTotal[idx]));
-            rasioZona.forEach((r) => { if (r > 0.04) zonaTerisi++; });
-
-            const sortedShare = zoneChicken.map((c) => c / totalChickenPx).sort((a, b) => b - a);
-            const maxDuaZona = (sortedShare[0] || 0) + (sortedShare[1] || 0);
-
-            totalSpreadPct += (zonaTerisi / 16) * 100;
-            totalMaxClusterPct += maxDuaZona * 100;
-            if (prevGray) totalMotionScore += (diffMotionPx / (w * h)) * 100;
-            validFrames++;
+          if (totCh > 20) {
+            let terisi = 0;
+            zCh.forEach((c, k) => { if (c / Math.max(1, zTot[k]) > 0.04) terisi++; });
+            const share = zCh.map((c) => c / totCh).sort((a, b) => b - a);
+            sumSpread += (terisi / 16) * 100;
+            sumCluster += ((share[0] || 0) + (share[1] || 0)) * 100;
+            if (prevGray) sumMotion += (diffM / (w * h)) * 100;
+            valid++;
           }
-
           prevGray = gray;
         }
 
-        const avgSpread = Math.round(totalSpreadPct / Math.max(1, validFrames));
-        const avgCluster = Math.round(totalMaxClusterPct / Math.max(1, validFrames));
-        const avgMotion = Number((totalMotionScore / Math.max(1, validFrames - 1)).toFixed(1));
+        const avgSpread = Math.round(sumSpread / Math.max(1, valid));
+        const avgCluster = Math.round(sumCluster / Math.max(1, valid));
+        const avgMotion = Number((sumMotion / Math.max(1, valid - 1)).toFixed(1));
+        const cues = Array.from(document.querySelectorAll(".dk-vis-cue:checked")).map((c) => c.value);
 
-        tampilkanHasilVideo(avgSpread, avgCluster, avgMotion);
-        videoStatus.textContent = "Analisis video selesai.";
+        let level = "aman", cls = "dk-res-aman", judul = "✅ KONDISI SUHU KANDANG NYAMAN (OPTIMAL)";
+        let analisis = "Ayam menyebar merata di lantai kandang dengan aktivitas yang seimbang.";
+        let saran = "Pertahankan pengaturan kipas dan ventilasi saat ini.";
+
+        if (cues.includes("menumpuk") || (avgCluster >= 52 && avgSpread <= 45)) {
+          level = "bahaya"; cls = "dk-res-bahaya"; judul = "❄️ INDIKASI AYAM KEDINGINAN (HUDDLING)";
+          analisis = "Ayam mengelompok/menumpuk padat di sebagian area untuk mencari kehangatan.";
+          saran = "Kurangi kecepatan kipas / perpanjang jeda timer off dan pastikan tidak ada angin langsung menampar ayam.";
+        } else if (cues.includes("panting") || cues.includes("sayap") || (avgSpread >= 65 && avgMotion <= 2.2)) {
+          level = "waspada"; cls = "dk-res-waspada"; judul = "🔥 INDIKASI AYAM KEPANASAN (HEAT STRESS)";
+          analisis = "Ayam menyebar menghindari panas namun gerakan melambat (atau tampak megap-megap/sayap melebar).";
+          saran = "Tambah kecepatan angin kipas, nyalakan cooling pad, dan pastikan air minum dingin lancar.";
+        }
+
+        vidStatus.textContent = "Analisis video selesai.";
+        const box = document.getElementById("dk-hasil-video");
+        box.className = `dk-result-box ${cls}`;
+        box.style.display = "block";
+        box.innerHTML = `
+          <div style="font-weight:800; font-size:13.5px; margin-bottom:4px;">${judul}</div>
+          <div class="dk-metric-grid">
+            <div class="dk-metric-pill"><small>Sebaran Zona</small><strong>${avgSpread}%</strong></div>
+            <div class="dk-metric-pill"><small>Kerumunan</small><strong>${avgCluster}%</strong></div>
+            <div class="dk-metric-pill"><small>Aktivitas Gerak</small><strong>${avgMotion}%</strong></div>
+          </div>
+          <div style="margin-bottom:6px;"><b>Analisis:</b> ${analisis}</div>
+          <div><b>Tindakan:</b> ${saran}</div>
+          <button type="button" id="btn-save-vid" class="dk-btn-save-log">💾 Simpan Hasil ke Riwayat Pemantauan</button>
+        `;
+        document.getElementById("btn-save-vid").addEventListener("click", function() {
+          tambahLogKesehatan({
+            tipe: "Video Suhu",
+            level,
+            judul,
+            ringkasan: `Sebaran: ${avgSpread}% • Kerumunan: ${avgCluster}% • Gerak: ${avgMotion}%`
+          });
+          this.textContent = "✅ Tersimpan di Tab Riwayat";
+          this.disabled = true;
+        });
       } catch (err) {
-        videoStatus.textContent = "Gagal memproses video. Coba rekam video berdurasi 5–10 detik.";
+        vidStatus.textContent = "Gagal memproses video.";
       } finally {
-        btnAnalisisVideo.disabled = false;
+        btnAnalisisVid.disabled = false;
       }
     });
 
-    function tampilkanHasilVideo(avgSpread, avgCluster, avgMotion) {
-      const cues = Array.from(document.querySelectorAll(".dk-vis-cue:checked")).map((c) => c.value);
-      const fase = selectFase.value;
-      const clusterBatas = fase === "starter" ? 48 : 54;
-
-      let level = "aman";
-      let statusKelas = "dk-res-aman";
-      let judul = "✅ KONDISI SUHU KANDANG NYAMAN (OPTIMAL)";
-      let analisis = "Ayam menyebar merata di berbagai zona lantai dengan tingkat aktivitas yang seimbang.";
-      let saran = "Pertahankan pengaturan kecepatan kipas, bukaan tirai/inlet, dan jadwal pakan saat ini.";
-
-      if (cues.includes("menumpuk") || (avgCluster >= clusterBatas && avgSpread <= 45)) {
-        level = "bahaya";
-        statusKelas = "dk-res-bahaya";
-        judul = "❄️ INDIKASI AYAM KEDINGINAN (HUDDLING)";
-        analisis = "Ayam terlihat mengelompok/menumpuk padat di sebagian kecil zona lantai untuk mencari kehangatan.";
-        saran = "1) Kurangi jumlah kipas aktif atau perpanjang jeda mati (timer off). 2) Pastikan tidak ada angin dingin langsung menampar ayam (draft). 3) Jika masih fase brooding, naikkan suhu pemanas.";
-      } else if (cues.includes("panting") || cues.includes("sayap") || (avgSpread >= 65 && avgMotion <= 2.2)) {
-        level = "waspada";
-        statusKelas = "dk-res-waspada";
-        judul = "🔥 INDIKASI AYAM KEPANASAN (HEAT STRESS)";
-        analisis = "Ayam menyebar menghindari panas namun gerakan jalan melambat/lesu (atau disertai megap-megap & sayap terkulai).";
-        saran = "1) Tambah kecepatan angin / nyalakan kipas tambahan dan aktifkan cooling pad jika kelembapan memungkinkan. 2) Pastikan air minum mengalir dingin dan lancar. 3) Kurangi gangguan di dalam kandang pada jam terik.";
-      }
-
-      const box = document.getElementById("dk-hasil-video");
-      box.className = `dk-result-box ${statusKelas}`;
-      box.style.display = "block";
-      box.innerHTML = `
-        <div style="font-weight:800; font-size:13.5px; margin-bottom:4px;">${judul}</div>
-        <div class="dk-metric-grid">
-          <div class="dk-metric-pill"><small>Penyebaran Zona</small><strong>${avgSpread}%</strong></div>
-          <div class="dk-metric-pill"><small>Kerumunan Puncak</small><strong>${avgCluster}%</strong></div>
-          <div class="dk-metric-pill"><small>Aktivitas Gerak</small><strong>${avgMotion}%</strong></div>
-        </div>
-        <div style="margin-bottom:6px;"><b>Analisis Visual:</b> ${analisis}</div>
-        <div><b>Tindakan Kandang:</b> ${saran}</div>
-        <button type="button" id="btn-simpan-log-video" class="dk-btn-save-log">💾 Simpan Hasil ke Riwayat Pemantauan</button>
-      `;
-
-      document.getElementById("btn-simpan-log-video").addEventListener("click", function() {
-        tambahLogPemeriksaan({
-          tipe: "Video Suhu",
-          level,
-          judul,
-          ringkasan: `Sebaran: ${avgSpread}% • Kerumunan: ${avgCluster}% • Gerak: ${avgMotion}%`
-        });
-        this.textContent = "✅ Tersimpan di Tab Riwayat";
-        this.disabled = true;
-      });
-    }
-
-    // ==========================================================
-    // BAGIAN C: RENDER RIWAYAT & GRAFIK TREN PEMULIHAN
-    // ==========================================================
-    function renderRiwayatDanGrafik() {
-      const logs = loadLogs();
+    function renderRiwayatKesehatan() {
+      const logs = loadHealthLogs();
       const wadah = document.getElementById("dk-daftar-riwayat");
       const canvas = document.getElementById("dk-trend-canvas");
       const ctx = canvas.getContext("2d");
@@ -825,105 +1952,217 @@
       ctx.fillStyle = "#0f1114";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      ctx.strokeStyle = "#1f242d";
-      ctx.lineWidth = 1;
-      [30, 60, 90].forEach((yPos) => {
-        ctx.beginPath();
-        ctx.moveTo(0, yPos);
-        ctx.lineTo(canvas.width, yPos);
-        ctx.stroke();
-      });
-
       if (audioLogs.length < 2) {
         ctx.fillStyle = "#6b7280";
-        ctx.font = "12px sans-serif";
+        ctx.font = "11.5px sans-serif";
         ctx.textAlign = "center";
         ctx.fillText("Simpan minimal 2 hasil cek suara untuk melihat grafik tren", canvas.width / 2, canvas.height / 2 + 4);
       } else {
-        const padX = 24;
-        const padY = 18;
-        const plotW = canvas.width - padX * 2;
-        const plotH = canvas.height - padY * 2;
+        const padX = 24, padY = 18, plotW = canvas.width - 48, plotH = canvas.height - 36;
         const stepX = plotW / (audioLogs.length - 1);
 
-        ctx.strokeStyle = "#a855f7";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        audioLogs.forEach((item, idx) => {
-          const x = padX + idx * stepX;
-          const val = Math.min(100, Number(item.ngorok) || 0);
-          const y = padY + plotH - (val / 100) * plotH;
-          if (idx === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+        ctx.strokeStyle = "#a855f7"; ctx.lineWidth = 2.5; ctx.beginPath();
+        audioLogs.forEach((it, idx) => {
+          const x = padX + idx * stepX, y = padY + plotH - (Math.min(100, it.ngorok || 0) / 100) * plotH;
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         });
         ctx.stroke();
 
-        ctx.strokeStyle = "#f59e0b";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        audioLogs.forEach((item, idx) => {
-          const x = padX + idx * stepX;
-          const val = Math.min(10, Number(item.cekrek) || 0);
-          const y = padY + plotH - (val / 10) * plotH;
-          if (idx === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+        ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 2.5; ctx.beginPath();
+        audioLogs.forEach((it, idx) => {
+          const x = padX + idx * stepX, y = padY + plotH - (Math.min(10, it.cekrek || 0) / 10) * plotH;
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         });
         ctx.stroke();
-
-        audioLogs.forEach((item, idx) => {
-          const x = padX + idx * stepX;
-          const yNgorok = padY + plotH - (Math.min(100, Number(item.ngorok) || 0) / 100) * plotH;
-          const yCekrek = padY + plotH - (Math.min(10, Number(item.cekrek) || 0) / 10) * plotH;
-
-          ctx.fillStyle = "#a855f7";
-          ctx.beginPath(); ctx.arc(x, yNgorok, 3.5, 0, Math.PI * 2); ctx.fill();
-
-          ctx.fillStyle = "#f59e0b";
-          ctx.beginPath(); ctx.arc(x, yCekrek, 3.5, 0, Math.PI * 2); ctx.fill();
-
-          ctx.fillStyle = "#9ca3af";
-          ctx.font = "10px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText(item.umurLabel || "", x, canvas.height - 4);
-        });
       }
 
       if (logs.length === 0) {
-        wadah.innerHTML = `<div style="text-align:center; color:#6b7280; font-size:12px; padding:16px;">Belum ada riwayat pemeriksaan tersimpan.</div>`;
+        wadah.innerHTML = `<div style="text-align:center; color:#6b7280; font-size:12px; padding:14px;">Belum ada riwayat tersimpan.</div>`;
         return;
       }
-
-      wadah.innerHTML = logs.map((item) => `
-        <div class="dk-log-item dk-log-${item.level || "aman"}">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-            <span style="font-weight:800; color:#e5e7eb;">${item.tipe} • ${item.umurLabel}</span>
-            <div style="display:flex; align-items:center; gap:8px;">
-              <span style="font-size:10.5px; color:#9ca3af;">${item.waktu}</span>
-              <button type="button" class="btn-hapus-satu-log" data-logid="${item.id}" style="background:none; border:none; color:#f87171; font-size:11px; cursor:pointer;">✕</button>
-            </div>
+      wadah.innerHTML = logs.map((it) => `
+        <div class="dk-log-item dk-log-${it.level || "aman"}">
+          <div style="display:flex; justify-content:space-between; font-size:11px; color:#9ca3af; margin-bottom:3px;">
+            <b>${it.tipe} • ${it.umurLabel}</b>
+            <span>${it.waktu}</span>
           </div>
-          <div style="font-weight:700; color:#f3f4f6; margin-bottom:2px;">${item.judul}</div>
-          <div style="font-size:11px; color:#9ca3af;">${item.ringkasan}</div>
+          <div style="font-weight:700; color:#f3f4f6;">${it.judul}</div>
+          <div style="font-size:11px; color:#9ca3af;">${it.ringkasan}</div>
         </div>
       `).join("");
-
-      wadah.querySelectorAll(".btn-hapus-satu-log").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const id = Number(btn.getAttribute("data-logid"));
-          saveLogs(loadLogs().filter((l) => l.id !== id));
-          renderRiwayatDanGrafik();
-        });
-      });
     }
 
     document.getElementById("btn-hapus-semua-log").addEventListener("click", () => {
-      if (!confirm("Hapus semua riwayat pemantauan kesehatan ayam?")) return;
-      saveLogs([]);
-      renderRiwayatDanGrafik();
+      if (!confirm("Hapus semua riwayat cek kesehatan ayam?")) return;
+      saveHealthLogs([]);
+      renderRiwayatKesehatan();
     });
 
-    sinkronFaseUmurOtomatis();
-    updateBadgeCount();
+    // ==========================================================
+    // 5. JADWAL & NOTIFIKASI SAMPLING + GOOGLE CALENDAR
+    // ==========================================================
+    const modalSampling = document.getElementById("modal-jadwal-sampling");
+
+    function generateJadwalSampling() {
+      const umurNow = hitungUmurSekarang();
+      const [y, m, d] = appState.chickIn.split("-").map(Number);
+      const start = new Date(y, m - 1, d, 0, 0, 0, 0);
+
+      let hariWajib = [0, 7, 14, 21, 24, 27, 30, 33, 36, 39];
+      if (appState.karakterSampling === "underweight") hariWajib = [0, 4, 7, 10, 14, 17, 21, 23, 25, 27, 29, 31, 33, 35];
+      else if (appState.karakterSampling === "sensitif") hariWajib = [0, 7, 14, 21, 25, 29, 33, 37];
+      else if (appState.karakterSampling === "panen_bertahap") hariWajib = [0, 7, 14, 21, 23, 25, 27, 29, 31, 33, 35];
+
+      const totalPanen = (appState.panenList || []).reduce((acc, p) => acc + (Number(p.ekor) || 0), 0);
+      const populasiAktif = Math.max(100, appState.populasiAwal - totalPanen);
+      const minEkor = Math.max(30, Math.round(populasiAktif * 0.01));
+
+      return hariWajib.map((u) => {
+        const tgl = new Date(start);
+        tgl.setDate(start.getDate() + u);
+        const tglStr = `${tgl.getFullYear()}-${String(tgl.getMonth() + 1).padStart(2, "0")}-${String(tgl.getDate()).padStart(2, "0")}`;
+        return {
+          umur: u,
+          tgl,
+          tglStr,
+          minEkor,
+          isToday: u === umurNow,
+          isPast: u < umurNow,
+          isDone: (appState.doneSamplingDates || []).includes(tglStr)
+        };
+      });
+    }
+
+    function cekPengingatSampling() {
+      const jadwal = generateJadwalSampling();
+      const hariIni = jadwal.find((j) => j.isToday && !j.isDone);
+      const btnTab = document.getElementById("btn-buka-sampling");
+      const banner = document.getElementById("banner-pengingat-sampling");
+
+      if (hariIni) {
+        btnTab.classList.add("hari-sampling-aktif");
+        toggleQuickBtn.classList.add("ada-notif-sampling");
+        if (Date.now() >= (appState.snoozeUntil || 0)) {
+          document.getElementById("banner-smp-umur").textContent = `JADWAL SAMPLING • USIA H-${hariIni.umur}`;
+          document.getElementById("banner-smp-detail").textContent = `Ambil sampel minimal ${hariIni.minEkor} ekor dari 3 titik kandang (depan, tengah, belakang).`;
+          banner.style.display = "block";
+        }
+      } else {
+        btnTab.classList.remove("hari-sampling-aktif");
+        toggleQuickBtn.classList.remove("ada-notif-sampling");
+        banner.style.display = "none";
+      }
+    }
+
+    function renderModalSampling() {
+      document.getElementById("smp-strain").value = appState.strain;
+      document.getElementById("smp-jam").value = appState.jamSampling;
+      document.getElementById("smp-karakter").value = appState.karakterSampling;
+      const jadwal = generateJadwalSampling();
+      document.getElementById("smp-daftar-jadwal").innerHTML = jadwal.map((j) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:9px 11px; border-radius:10px; background:#181b20; border:1px solid ${j.isToday ? "#f59e0b" : "#27272a"}; margin-bottom:6px; opacity:${j.isPast && !j.isToday ? "0.55" : "1"};">
+          <div>
+            <div style="font-weight:700; font-size:12.5px;">Umur H-${j.umur} • ${j.tgl.toLocaleDateString("id-ID", { day: "numeric", month: "short" })}</div>
+            <div style="font-size:11px; color:#9ca3af;">Target sampel: min. ${j.minEkor} ekor</div>
+          </div>
+          <span style="font-size:11px; font-weight:700; color:${j.isDone ? "#4ade80" : j.isToday ? "#fbbf24" : "#9ca3af"};">
+            ${j.isDone ? "✅ Selesai" : j.isToday ? "HARI INI" : j.isPast ? "Lewat" : "Terjadwal"}
+          </span>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("btn-buka-sampling").addEventListener("click", (e) => {
+      e.stopPropagation();
+      tutupMenuCepat();
+      renderModalSampling();
+      modalSampling.style.display = "flex";
+    });
+    document.getElementById("btn-tutup-sampling").addEventListener("click", () => { modalSampling.style.display = "none"; });
+
+    ["smp-strain", "smp-jam", "smp-karakter"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", () => {
+        appState.strain = document.getElementById("smp-strain").value;
+        appState.jamSampling = document.getElementById("smp-jam").value;
+        appState.karakterSampling = document.getElementById("smp-karakter").value;
+        saveState(appState);
+        renderModalSampling();
+        cekPengingatSampling();
+      });
+    });
+
+    document.getElementById("btn-simpan-notif-sampling").addEventListener("click", () => {
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      alert("Pengaturan jadwal & pengingat sampling tersimpan!");
+    });
+
+    document.getElementById("btn-export-gcal").addEventListener("click", () => {
+      const jadwal = generateJadwalSampling();
+      const target = jadwal.find((j) => !j.isPast && !j.isDone) || jadwal[jadwal.length - 1];
+      if (!target) return;
+      const [hh, mm] = (appState.jamSampling || "07:00").split(":");
+      const tglCompact = target.tglStr.replace(/-/g, "");
+      const datesParam = `${tglCompact}T${hh}${mm}00/${tglCompact}T${String((Number(hh) + 1) % 24).padStart(2, "0")}${mm}00`;
+      const gcalUrl = "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+        `&text=${encodeURIComponent(`Sampling Ayam H-${target.umur} (${appState.farmName})`)}` +
+        `&dates=${encodeURIComponent(datesParam)}` +
+        `&details=${encodeURIComponent(`Timbang sampling minimal ${target.minEkor} ekor dari 3 titik kandang.`)}`;
+      window.open(gcalUrl, "_blank") || (window.location.href = gcalUrl);
+    });
+
+    document.getElementById("btn-tutup-banner-smp").addEventListener("click", () => {
+      document.getElementById("banner-pengingat-sampling").style.display = "none";
+    });
+    document.getElementById("btn-tunda-sampling").addEventListener("click", () => {
+      appState.snoozeUntil = Date.now() + 3600000;
+      saveState(appState);
+      document.getElementById("banner-pengingat-sampling").style.display = "none";
+    });
+    document.getElementById("btn-selesai-sampling-hari-ini").addEventListener("click", () => {
+      const todayStr = getTodayISO();
+      if (!appState.doneSamplingDates.includes(todayStr)) appState.doneSamplingDates.push(todayStr);
+      saveState(appState);
+      cekPengingatSampling();
+    });
+
+    // ==========================================================
+    // 6. FORUM LIVE CHAT
+    // ==========================================================
+    const modalChat = document.getElementById("modal-live-chat");
+    function renderChat() {
+      const wadah = document.getElementById("wadah-pesan-chat");
+      wadah.innerHTML = (appState.chatMessages || []).map((m) => `
+        <div class="bubble-chat ${m.isMe ? "bubble-saya" : ""}">
+          <div style="font-size:10.5px; font-weight:700; color:#86efac; margin-bottom:2px;">${m.sender} (${m.role})</div>
+          <div>${m.text}</div>
+        </div>
+      `).join("");
+      wadah.scrollTop = wadah.scrollHeight;
+    }
+
+    document.getElementById("btn-buka-chat").addEventListener("click", (e) => {
+      e.stopPropagation();
+      tutupMenuCepat();
+      renderChat();
+      modalChat.style.display = "flex";
+    });
+    document.getElementById("btn-tutup-chat").addEventListener("click", () => { modalChat.style.display = "none"; });
+
+    document.getElementById("form-kirim-chat").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("input-teks-chat");
+      const txt = inp.value.trim();
+      if (!txt) return;
+      appState.chatMessages.push({
+        sender: appState.farmName,
+        role: appState.role,
+        text: txt,
+        isMe: true
+      });
+      saveState(appState);
+      inp.value = "";
+      renderChat();
+    });
   })();
   </script>
 </body>
