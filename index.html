@@ -4967,6 +4967,38 @@ if (document.readyState === "loading") {
   .dk-note-input:focus {
     border-color: #a855f7;
   }
+  .dk-video-btn-group {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .dk-vid-action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+    color: #ffffff;
+    padding: 11px 8px;
+    border-radius: 11px;
+    font-weight: 800;
+    font-size: 12px;
+    cursor: pointer;
+    box-sizing: border-box;
+  }
+  .dk-vid-meta {
+    display: none;
+    margin-top: 8px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #0f1114;
+    border: 1px solid #27272a;
+    font-size: 11px;
+    color: #93c5fd;
+    justify-content: space-between;
+    align-items: center;
+  }
   .dk-btn-primary {
     width: 100%;
     padding: 11px;
@@ -5056,7 +5088,7 @@ if (document.readyState === "loading") {
 </style>
 
 <!-- Tombol Pemicu Cek Ayam -->
-<button id="btn-buka-deteksi" type="button" title="Deteksi Suara, Suhu & Riwayat Cek Ayam">🩺 Cek Ayam</button>
+<button id="btn-buka-deteksi" type="button" title="Deteksi Suara, Video Suhu & Kesehatan Ayam">🩺 Cek Ayam</button>
 
 <!-- Modal Utama Deteksi Suara, Video & Riwayat -->
 <div id="modal-deteksi-ayam">
@@ -5119,39 +5151,53 @@ if (document.readyState === "loading") {
       <div id="dk-hasil-suara" class="dk-result-box"></div>
     </div>
 
-    <!-- PANEL 2: DETEKSI KENYAMANAN SUHU VIA VIDEO -->
+    <!-- PANEL 2: DETEKSI KENYAMANAN SUHU & KESEHATAN VIA UPLOAD / REKAM VIDEO -->
     <div class="dk-body" id="dk-panel-video" style="display:none;">
       <div class="dk-card">
         <div style="font-size:12px; color:#d1d5db; line-height:1.45;">
-          Rekam video penyebaran ayam di lantai kandang selama <b>8–12 detik</b> (kamera melebar mencakup area tengah hingga pinggir).
+          <b>Upload video dari galeri HP</b> atau rekam langsung kondisi ayam di lantai kandang (<b>5–15 detik</b>) untuk mengecek <b>kenyamanan suhu</b> sekaligus <b>keaktifan/kesehatan fisik ayam</b>.
         </div>
 
-        <div style="display:flex; gap:8px; margin-top:10px;">
-          <label for="dk-input-video" style="flex:1; text-align:center; background:linear-gradient(135deg, #2563eb, #1d4ed8); color:#fff; padding:11px 10px; border-radius:11px; font-weight:800; font-size:12.5px; cursor:pointer;">
-            🎥 Rekam / Pilih Video Ayam
+        <!-- Dua Tombol Terpisah: Upload dari Galeri & Rekam Langsung -->
+        <div class="dk-video-btn-group">
+          <label for="dk-input-video-upload" class="dk-vid-action-btn" style="background:linear-gradient(135deg, #2563eb, #1d4ed8); border:1px solid #60a5fa;">
+            📂 Upload Video (Galeri)
           </label>
-          <input type="file" id="dk-input-video" accept="video/*" capture="environment" style="display:none;" />
+          <label for="dk-input-video-cam" class="dk-vid-action-btn" style="background:linear-gradient(135deg, #0d9488, #0f766e); border:1px solid #2dd4bf;">
+            🎥 Rekam Kamera
+          </label>
+        </div>
+        <!-- Input Upload Tanpa 'capture' agar membuka Galeri / File Manager -->
+        <input type="file" id="dk-input-video-upload" accept="video/*,.mp4,.mov,.mkv,.3gp,.webm" style="display:none;" />
+        <!-- Input Kamera Langsung -->
+        <input type="file" id="dk-input-video-cam" accept="video/*" capture="environment" style="display:none;" />
+
+        <div id="dk-video-meta" class="dk-vid-meta">
+          <span id="dk-video-filename" style="font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:68%;">video.mp4</span>
+          <span id="dk-video-size" style="color:#9ca3af;">0 MB</span>
         </div>
 
-        <video id="dk-video-preview" controls muted playsinline style="display:none; width:100%; max-height:180px; border-radius:10px; margin-top:10px; background:#000;"></video>
+        <video id="dk-video-preview" controls muted playsinline preload="metadata" style="display:none; width:100%; max-height:190px; border-radius:10px; margin-top:10px; background:#000;"></video>
         <canvas id="dk-video-canvas" width="160" height="90" style="display:none;"></canvas>
         <div id="dk-video-status" style="font-size:11.5px; color:#60a5fa; font-weight:700; margin-top:8px; text-align:center;">
-          Belum ada video dipilih
+          Pilih atau upload video ayam untuk mulai pemeriksaan
         </div>
       </div>
 
       <div class="dk-card">
-        <div style="font-size:11.5px; font-weight:700; color:#e5e7eb;">Konfirmasi Visual Cepat (Opsional):</div>
+        <div style="font-size:11.5px; font-weight:700; color:#e5e7eb;">Gejala Suhu & Kesehatan di Video (Opsional):</div>
         <div class="dk-checklist">
           <label class="dk-check-item"><input type="checkbox" class="dk-vis-cue" value="panting"> Megap-megap cepat</label>
           <label class="dk-check-item"><input type="checkbox" class="dk-vis-cue" value="sayap"> Sayap terkulai/lebar</label>
           <label class="dk-check-item"><input type="checkbox" class="dk-vis-cue" value="menumpuk"> Menumpuk berlapis</label>
-          <label class="dk-check-item"><input type="checkbox" class="dk-vis-cue" value="bulu_mengembang"> Bulu mengembang/lesu</label>
+          <label class="dk-check-item"><input type="checkbox" class="dk-vis-cue" value="lesu"> Ayam lesu/mengantuk</label>
+          <label class="dk-check-item"><input type="checkbox" class="dk-vis-cue" value="pincang"> Pincang/sempoyongan</label>
+          <label class="dk-check-item"><input type="checkbox" class="dk-vis-cue" value="diare"> Kotoran cair/hijau</label>
         </div>
       </div>
 
       <button type="button" id="btn-analisis-video" class="dk-btn-primary" style="background:linear-gradient(135deg, #16a34a, #15803d);" disabled>
-        🔍 Analisis Kondisi Suhu dari Video
+        🔍 Analisis Suhu & Kesehatan dari Video
       </button>
 
       <div id="dk-hasil-video" class="dk-result-box"></div>
@@ -5548,38 +5594,66 @@ if (document.readyState === "loading") {
   }
 
   // ==========================================================
-  // BAGIAN B: ANALISIS VIDEO KENYAMANAN SUHU (COMPUTER VISION)
+  // BAGIAN B: UPLOAD & ANALISIS VIDEO SUHU + KESEHATAN AYAM
   // ==========================================================
-  const inputVideo = document.getElementById("dk-input-video");
+  const inputVideoUpload = document.getElementById("dk-input-video-upload");
+  const inputVideoCam = document.getElementById("dk-input-video-cam");
   const videoPrev = document.getElementById("dk-video-preview");
   const videoCanvas = document.getElementById("dk-video-canvas");
   const vCtx = videoCanvas.getContext("2d", { willReadFrequently: true });
   const btnAnalisisVideo = document.getElementById("btn-analisis-video");
   const videoStatus = document.getElementById("dk-video-status");
+  const videoMetaBox = document.getElementById("dk-video-meta");
+  let currentVideoUrl = "";
 
-  inputVideo.addEventListener("change", (e) => {
+  function handleVideoFileSelected(e) {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
-    const url = URL.createObjectURL(file);
-    videoPrev.src = url;
+
+    if (currentVideoUrl) {
+      try { URL.revokeObjectURL(currentVideoUrl); } catch (_) {}
+    }
+    currentVideoUrl = URL.createObjectURL(file);
+    videoPrev.src = currentVideoUrl;
     videoPrev.style.display = "block";
+    videoPrev.load();
+
+    const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+    document.getElementById("dk-video-filename").textContent = `🎞️ ${file.name}`;
+    document.getElementById("dk-video-size").textContent = `${sizeMb} MB`;
+    videoMetaBox.style.display = "flex";
+
     btnAnalisisVideo.disabled = false;
     videoStatus.textContent = `Video siap dianalisis (${file.name})`;
     document.getElementById("dk-hasil-video").style.display = "none";
-  });
+  }
+
+  inputVideoUpload.addEventListener("change", handleVideoFileSelected);
+  inputVideoCam.addEventListener("change", handleVideoFileSelected);
 
   btnAnalisisVideo.addEventListener("click", async () => {
     if (!videoPrev.src) return;
     btnAnalisisVideo.disabled = true;
-    videoStatus.textContent = "Memindai penyebaran & gerakan ayam per frame...";
+    videoStatus.textContent = "Memindai sebaran suhu, kerumunan & keaktifan ayam...";
 
     try {
       await new Promise((resolve) => {
-        if (videoPrev.readyState >= 1) resolve();
-        else videoPrev.onloadedmetadata = () => resolve();
+        if (videoPrev.readyState >= 2) {
+          resolve();
+          return;
+        }
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          resolve();
+        };
+        videoPrev.onloadeddata = finish;
+        videoPrev.onloadedmetadata = finish;
+        setTimeout(finish, 1500);
       });
 
-      const durasi = Math.min(12, Math.max(2, videoPrev.duration || 6));
+      const durasi = Math.min(15, Math.max(1.5, videoPrev.duration || 5));
       const jumlahSample = 12;
       const w = videoCanvas.width;
       const h = videoCanvas.height;
@@ -5591,7 +5665,7 @@ if (document.readyState === "loading") {
       let validFrames = 0;
 
       for (let s = 0; s < jumlahSample; s++) {
-        const waktuSeek = (durasi / jumlahSample) * s;
+        const waktuSeek = Math.min(durasi - 0.05, (durasi / jumlahSample) * s + 0.05);
         await new Promise((res) => {
           if (Math.abs(videoPrev.currentTime - waktuSeek) < 0.05) {
             res();
@@ -5605,8 +5679,12 @@ if (document.readyState === "loading") {
             res();
           };
           videoPrev.onseeked = done;
-          videoPrev.currentTime = waktuSeek;
-          setTimeout(done, 600);
+          try {
+            videoPrev.currentTime = waktuSeek;
+          } catch (_) {
+            done();
+          }
+          setTimeout(done, 650);
         });
 
         vCtx.drawImage(videoPrev, 0, 0, w, h);
@@ -5615,12 +5693,15 @@ if (document.readyState === "loading") {
 
         let sumLuma = 0;
         for (let i = 0, p = 0; i < img.length; i += 4, p++) {
-          const luma = (img[i] * 0.299 + img[i + 1] * 0.587 + img[i + 2] * 0.114);
+          const luma = img[i] * 0.299 + img[i + 1] * 0.587 + img[i + 2] * 0.114;
           gray[p] = luma;
           sumLuma += luma;
         }
         const meanLuma = sumLuma / (w * h);
-        const chickenThresh = Math.max(125, meanLuma * 1.15);
+        // Adaptif untuk pencahayaan kandang close yang redup maupun terang
+        const chickenThresh = meanLuma < 85
+          ? Math.max(68, meanLuma * 1.15)
+          : Math.max(120, meanLuma * 1.14);
 
         const zoneChicken = new Array(16).fill(0);
         const zoneTotal = new Array(16).fill(0);
@@ -5638,22 +5719,22 @@ if (document.readyState === "loading") {
             zoneTotal[zIdx]++;
             const r = img[i], g = img[i + 1], b = img[i + 2];
             const sat = Math.max(r, g, b) - Math.min(r, g, b);
-            const isChicken = gray[p] > chickenThresh && sat < 65;
+            const isChicken = gray[p] > chickenThresh && sat < 72;
 
             if (isChicken) {
               zoneChicken[zIdx]++;
               totalChickenPx++;
             }
-            if (prevGray && Math.abs(gray[p] - prevGray[p]) > 22) {
+            if (prevGray && Math.abs(gray[p] - prevGray[p]) > 20) {
               diffMotionPx++;
             }
           }
         }
 
-        if (totalChickenPx > 20) {
+        if (totalChickenPx > 15) {
           let zonaTerisi = 0;
           const rasioZona = zoneChicken.map((c, idx) => c / Math.max(1, zoneTotal[idx]));
-          rasioZona.forEach((r) => { if (r > 0.04) zonaTerisi++; });
+          rasioZona.forEach((r) => { if (r > 0.035) zonaTerisi++; });
 
           const sortedShare = zoneChicken.map((c) => c / totalChickenPx).sort((a, b) => b - a);
           const maxDuaZona = (sortedShare[0] || 0) + (sortedShare[1] || 0);
@@ -5672,9 +5753,9 @@ if (document.readyState === "loading") {
       const avgMotion = Number((totalMotionScore / Math.max(1, validFrames - 1)).toFixed(1));
 
       tampilkanHasilVideo(avgSpread, avgCluster, avgMotion);
-      videoStatus.textContent = "Analisis video selesai.";
+      videoStatus.textContent = `Analisis selesai (${durasi.toFixed(1)} detik dipindai).`;
     } catch (err) {
-      videoStatus.textContent = "Gagal memproses video. Coba rekam video berdurasi 5–10 detik.";
+      videoStatus.textContent = "Gagal memproses video. Pastikan format MP4/3GP dari galeri HP.";
     } finally {
       btnAnalisisVideo.disabled = false;
     }
@@ -5685,24 +5766,39 @@ if (document.readyState === "loading") {
     const fase = selectFase.value;
     const clusterBatas = fase === "starter" ? 48 : 54;
 
+    const adaGejalaSakit = cues.includes("lesu") || cues.includes("pincang") || cues.includes("diare");
+    const gerakSangatRendah = avgMotion > 0 && avgMotion <= 1.6;
+
     let level = "aman";
     let statusKelas = "dk-res-aman";
-    let judul = "✅ KONDISI SUHU KANDANG NYAMAN (OPTIMAL)";
-    let analisis = "Ayam menyebar merata di berbagai zona lantai dengan tingkat aktivitas yang seimbang.";
-    let saran = "Pertahankan pengaturan kecepatan kipas, bukaan tirai/inlet, dan jadwal pakan saat ini.";
+    let judul = "✅ SUHU NYAMAN & AYAM AKTIF SEHAT";
+    let analisis = "Ayam menyebar merata di lantai kandang dengan gerakan makan/minum yang aktif dan lincah.";
+    let saran = "Pertahankan pengaturan kipas, suhu kandang, serta jadwal pemberian pakan dan vitamin saat ini.";
 
-    if (cues.includes("menumpuk") || (avgCluster >= clusterBatas && avgSpread <= 45)) {
+    if (cues.includes("pincang") || cues.includes("diare") || (cues.includes("lesu") && gerakSangatRendah)) {
+      level = "bahaya";
+      statusKelas = "dk-res-bahaya";
+      judul = "🚨 INDIKASI GANGGUAN KESEHATAN / AYAM LESU";
+      analisis = "Terdeteksi penurunan aktivitas gerak yang mencolok disertai gejala fisik (lesu/pincang/gangguan pencernaan) pada ayam.";
+      saran = "1) Segera seleksi/pisahkan ayam yang lesu atau pincang ke sekat karantina. 2) Cek kualitas air minum (sanitasi) dan kondisi kotoran di sekam. 3) Berikan elektrolit + multivitamin dosis terapi serta konsultasikan pengobatan ke PPL/medis.";
+    } else if (cues.includes("menumpuk") || (avgCluster >= clusterBatas && avgSpread <= 45)) {
       level = "bahaya";
       statusKelas = "dk-res-bahaya";
       judul = "❄️ INDIKASI AYAM KEDINGINAN (HUDDLING)";
-      analisis = "Ayam terlihat mengelompok/menumpuk padat di sebagian kecil zona lantai untuk mencari kehangatan.";
+      analisis = "Ayam mengelompok/menumpuk padat di sebagian kecil zona lantai untuk mencari kehangatan.";
       saran = "1) Kurangi jumlah kipas aktif atau perpanjang jeda mati (timer off). 2) Pastikan tidak ada angin dingin langsung menampar ayam (draft). 3) Jika masih fase brooding, naikkan suhu pemanas.";
     } else if (cues.includes("panting") || cues.includes("sayap") || (avgSpread >= 65 && avgMotion <= 2.2)) {
       level = "waspada";
       statusKelas = "dk-res-waspada";
       judul = "🔥 INDIKASI AYAM KEPANASAN (HEAT STRESS)";
       analisis = "Ayam menyebar menghindari panas namun gerakan jalan melambat/lesu (atau disertai megap-megap & sayap terkulai).";
-      saran = "1) Tambah kecepatan angin / nyalakan kipas tambahan dan aktifkan cooling pad jika kelembapan memungkinkan. 2) Pastikan air minum mengalir dingin dan lancar. 3) Kurangi gangguan di dalam kandang pada jam terik.";
+      saran = "1) Tambah kecepatan angin / nyalakan kipas tambahan dan aktifkan cooling pad jika kelembapan memungkinkan. 2) Pastikan air minum mengalir dingin dan lancar. 3) Tambahkan Vitamin C / elektrolit pada jam terik.";
+    } else if (adaGejalaSakit || gerakSangatRendah) {
+      level = "waspada";
+      statusKelas = "dk-res-waspada";
+      judul = "⚠️ WASPADA PENURUNAN AKTIVITAS AYAM";
+      analisis = "Pergerakan kelompok ayam di video cenderung pasif/diam dibandingkan standar umur saat ini.";
+      saran = "1) Lakukan bangunkan ayam secara perlahan sambil mengecek nafsu makan di tempat pakan. 2) Periksa suhu aktual, kadar amonia sekam, dan gejala ngorok/cekrek pada malam hari.";
     }
 
     const box = document.getElementById("dk-hasil-video");
@@ -5713,21 +5809,22 @@ if (document.readyState === "loading") {
       <div class="dk-metric-grid">
         <div class="dk-metric-pill"><small>Penyebaran Zona</small><strong>${avgSpread}%</strong></div>
         <div class="dk-metric-pill"><small>Kerumunan Puncak</small><strong>${avgCluster}%</strong></div>
-        <div class="dk-metric-pill"><small>Aktivitas Gerak</small><strong>${avgMotion}%</strong></div>
+        <div class="dk-metric-pill"><small>Keaktifan Gerak</small><strong>${avgMotion}%</strong></div>
       </div>
-      <div style="margin-bottom:6px;"><b>Analisis Visual:</b> ${analisis}</div>
+      <div style="margin-bottom:6px;"><b>Analisis Video:</b> ${analisis}</div>
       <div><b>Tindakan Kandang:</b> ${saran}</div>
-      <input type="text" id="dk-catatan-ovk-video" class="dk-note-input" placeholder="Catatan pengaturan kipas / vitamin (opsional)..." />
+      <input type="text" id="dk-catatan-ovk-video" class="dk-note-input" placeholder="Catatan kipas / OVK / tindakan (opsional)..." />
       <button type="button" id="btn-simpan-log-video" class="dk-btn-save-log">💾 Simpan Hasil ke Riwayat Pemantauan</button>
     `;
 
     document.getElementById("btn-simpan-log-video").addEventListener("click", function() {
       const ovkNote = (document.getElementById("dk-catatan-ovk-video")?.value || "").trim();
       tambahLogPemeriksaan({
-        tipe: "Video Suhu",
+        tipe: "Video Suhu & Sehat",
         level,
         judul,
         ringkasan: `Sebaran: ${avgSpread}% • Kerumunan: ${avgCluster}% • Gerak: ${avgMotion}%` +
+          (cues.length ? ` • Gejala: ${cues.join(", ")}` : "") +
           (ovkNote ? ` • Ket: ${ovkNote}` : "")
       });
       this.textContent = "✅ Tersimpan di Tab Riwayat";
