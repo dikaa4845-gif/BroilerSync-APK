@@ -5012,15 +5012,16 @@ if (document.readyState === "loading") {
       <button type="button" class="dk-tab-btn" data-dktab="video">🎥 Video (Panas/Dingin)</button>
     </div>
 
-    <!-- PANEL 1: DETEKSI SUARA PERNAPASAN -->
+        <!-- PANEL 1: DETEKSI SUARA PERNAPASAN (DARI FILE REKAMAN HP) -->
     <div class="dk-body" id="dk-panel-suara">
       <div class="dk-card">
         <div style="font-size:12px; color:#d1d5db; line-height:1.45;">
-          <b>Tips Akurat:</b> Rekam selama <b>10 detik</b> saat malam hari atau ketika kipas sedang jeda mati (<i>timer off</i>), arahkan HP ±40 cm di atas kelompok ayam.
+          <b>Cara Pakai:</b> Rekam suara ayam selama <b>10–15 detik</b> memakai aplikasi <b>Perekam Suara HP</b> (saat malam hari atau jeda kipas mati, ±40 cm di atas ayam), lalu pilih filenya di bawah.
         </div>
+        <audio id="dk-audio-preview" controls style="display:none; width:100%; height:36px; margin-top:10px; border-radius:8px;"></audio>
         <canvas id="dk-audio-canvas" width="400" height="85" style="width:100%; height:85px; background:#0f1114; border-radius:8px; margin-top:10px; border:1px solid #27272a;"></canvas>
         <div id="dk-audio-status" style="font-size:11.5px; color:#a855f7; font-weight:700; margin-top:6px; text-align:center;">
-          Siap mendeteksi frekuensi vokal ayam (600–3.500 Hz)
+          Siap memindai spektrum vokal ayam (600–3.500 Hz)
         </div>
       </div>
 
@@ -5034,7 +5035,10 @@ if (document.readyState === "loading") {
         </div>
       </div>
 
-      <button type="button" id="btn-mulai-rekam-suara" class="dk-btn-primary">🎙️ Mulai Analisis Suara (10 Detik)</button>
+      <label for="dk-input-audio" id="lbl-pilih-audio" class="dk-btn-primary" style="display:block; text-align:center;">
+        📂 Pilih & Analisis File Rekaman Suara HP
+      </label>
+      <input type="file" id="dk-input-audio" accept="audio/*" style="display:none;" />
 
       <div id="dk-hasil-suara" class="dk-result-box"></div>
     </div>
@@ -5214,6 +5218,177 @@ if (document.readyState === "loading") {
     let statusKelas = "dk-res-aman";
     let judul = "✅ PERNAPASAN TERPANTAU NORMAL";
     let dugaan = "Tidak terdeteksi lonjakan bersin (cekrek) maupun suara ngorok yang signifikan.";
+    let saran = "Pertahankan kebersihan sekam dan sirkulasi udara. Ulangi pemantauan rutin pada malam hari.";
+
+    if (gejala.includes("bengkak") || gejala.includes("lendir") || (spikeCount >= 4 && ralesPct >= 25)) {
+      statusKelas = "dk-res-bahaya";
+      judul = "🚨 INDIKASI KUAT CRD KOMPLEKS / SNOT (CORYZA)";
+      dugaan = gejala.includes("bengkak") || gejala.includes("lendir")
+        ? "Kombinasi gangguan suara napas disertai pembengkakan muka/lendir mengarah kuat ke Snot (Coryza) yang sering diikuti CRD."
+  // ==========================================================
+  // BAGIAN A: ANALISIS FILE REKAMAN SUARA HP (OFFLINE FFT DSP)
+  // ==========================================================
+  const inputAudio = document.getElementById("dk-input-audio");
+  const audioPrev = document.getElementById("dk-audio-preview");
+  const audioStatus = document.getElementById("dk-audio-status");
+  const audioCanvas = document.getElementById("dk-audio-canvas");
+  const audioCtx2d = audioCanvas.getContext("2d");
+
+  // Algoritma FFT 2048-point cepat untuk memindai seluruh file audio secara instan
+  function hitungSpektrumFFT(samples, offset, fftSize) {
+    const real = new Float32Array(fftSize);
+    const imag = new Float32Array(fftSize);
+
+    for (let i = 0; i < fftSize; i++) {
+      const s = (offset + i < samples.length) ? samples[offset + i] : 0;
+      const hann = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (fftSize - 1)));
+      real[i] = s * hann;
+    }
+
+    let j = 0;
+    for (let i = 0; i < fftSize; i++) {
+      if (i < j) {
+        const tr = real[i]; real[i] = real[j]; real[j] = tr;
+      }
+      let m = fftSize >> 1;
+      while (m >= 1 && j >= m) { j -= m; m >>= 1; }
+      j += m;
+    }
+
+    for (let len = 2; len <= fftSize; len <<= 1) {
+      const half = len >> 1;
+      const ang = (-2 * Math.PI) / len;
+      const wLenR = Math.cos(ang);
+      const wLenI = Math.sin(ang);
+      for (let i = 0; i < fftSize; i += len) {
+        let wR = 1, wI = 0;
+        for (let k = 0; k < half; k++) {
+          const uR = real[i + k], uI = imag[i + k];
+          const vR = real[i + k + half] * wR - imag[i + k + half] * wI;
+          const vI = real[i + k + half] * wI + imag[i + k + half] * wR;
+          real[i + k] = uR + vR;
+          imag[i + k] = uI + vI;
+          real[i + k + half] = uR - vR;
+          imag[i + k + half] = uI - vI;
+          const nextWR = wR * wLenR - wI * wLenI;
+          wI = wR * wLenI + wI * wLenR;
+          wR = nextWR;
+        }
+      }
+    }
+
+    const halfBins = fftSize >> 1;
+    const magBytes = new Uint8Array(halfBins);
+    for (let k = 0; k < halfBins; k++) {
+      const mag = Math.sqrt(real[k] * real[k] + imag[k] * imag[k]) / fftSize;
+      const db = 20 * Math.log10(Math.max(mag, 1e-10));
+      magBytes[k] = Math.max(0, Math.min(255, Math.round(((db + 100) / 70) * 255)));
+    }
+    return magBytes;
+  }
+
+  inputAudio.addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+
+    const url = URL.createObjectURL(file);
+    audioPrev.src = url;
+    audioPrev.style.display = "block";
+    document.getElementById("dk-hasil-suara").style.display = "none";
+    audioStatus.textContent = `Memproses rekaman "${file.name}"...`;
+
+    try {
+      const arrayBuf = await file.arrayBuffer();
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      const actx = new AudioContextClass();
+      const audioBuffer = await actx.decodeAudioData(arrayBuf);
+      await actx.close();
+
+      const sampleRate = audioBuffer.sampleRate || 44100;
+      const channelData = audioBuffer.getChannelData(0);
+      const maxSamples = Math.min(channelData.length, sampleRate * 30); // Maks 30 detik pertama
+      const durasiDetik = Math.max(1, maxSamples / sampleRate);
+
+      const fftSize = 2048;
+      const stepSamples = Math.floor(sampleRate * 0.1); // Analisis tiap 0,1 detik
+      const binHz = sampleRate / fftSize;
+
+      // Filter frekuensi rendah kipas (< 450 Hz)
+      const binLow = Math.floor(600 / binHz);
+      const binMid = Math.floor(1400 / binHz);
+      const binHigh = Math.min((fftSize >> 1) - 1, Math.floor(3600 / binHz));
+
+      let baseline = 30;
+      let spikeCount = 0;
+      let ralesFrames = 0;
+      let totalFrames = 0;
+      let lastSpikeFrame = -10;
+      const peakSpectrum = new Uint8Array(binHigh - binLow + 1);
+
+      for (let pos = 0; pos + fftSize < maxSamples; pos += stepSamples) {
+        const freqData = hitungSpektrumFFT(channelData, pos, fftSize);
+        totalFrames++;
+
+        let sumNgorok = 0, countNgorok = 0;
+        let sumCekrek = 0, countCekrek = 0;
+
+        for (let i = binLow; i <= binMid; i++) {
+          sumNgorok += freqData[i];
+          countNgorok++;
+          if (freqData[i] > peakSpectrum[i - binLow]) peakSpectrum[i - binLow] = freqData[i];
+        }
+        for (let i = binMid + 1; i <= binHigh; i++) {
+          sumCekrek += freqData[i];
+          countCekrek++;
+          if (freqData[i] > peakSpectrum[i - binLow]) peakSpectrum[i - binLow] = freqData[i];
+        }
+
+        const avgNgorok = sumNgorok / Math.max(1, countNgorok);
+        const avgCekrek = sumCekrek / Math.max(1, countCekrek);
+        const totalVokal = (avgNgorok + avgCekrek) / 2;
+
+        if (totalFrames === 1) baseline = Math.max(20, totalVokal);
+        else baseline = baseline * 0.9 + totalVokal * 0.1;
+
+        // Deteksi lonjakan tajam (bersin / cekrek) dengan jeda minimal 0,4 detik
+        if (avgCekrek > baseline * 1.45 && avgCekrek > 45 && (totalFrames - lastSpikeFrame >= 4)) {
+          spikeCount++;
+          lastSpikeFrame = totalFrames;
+        }
+
+        // Deteksi suara ngorok/parau menetap
+        if (avgNgorok > baseline * 1.25 && avgNgorok > 50) {
+          ralesFrames++;
+        }
+      }
+
+      // Gambar grafik puncak spektrum suara ayam
+      audioCtx2d.fillStyle = "#0f1114";
+      audioCtx2d.fillRect(0, 0, audioCanvas.width, audioCanvas.height);
+      const barWidth = audioCanvas.width / Math.max(1, peakSpectrum.length);
+      for (let i = 0; i < peakSpectrum.length; i++) {
+        const val = peakSpectrum[i];
+        const h = (val / 255) * audioCanvas.height;
+        audioCtx2d.fillStyle = val > baseline * 1.4 ? "#f59e0b" : "#a855f7";
+        audioCtx2d.fillRect(i * barWidth, audioCanvas.height - h, Math.max(1.5, barWidth - 1), h);
+      }
+
+      const spikePer10Detik = Math.round((spikeCount / durasiDetik) * 10);
+      audioStatus.textContent = `Selesai memindai ${durasiDetik.toFixed(1)} detik rekaman suara.`;
+      tampilkanHasilSuara(spikePer10Detik, ralesFrames, totalFrames);
+    } catch (err) {
+      console.error("Gagal membaca file audio:", err);
+      audioStatus.textContent = "Format audio tidak terbaca. Gunakan file .m4a, .mp3, atau .wav dari perekam HP.";
+    }
+  });
+
+  function tampilkanHasilSuara(spikeCount, ralesFrames, totalFrames) {
+    const ralesPct = Math.round((ralesFrames / Math.max(1, totalFrames)) * 100);
+    const gejala = Array.from(document.querySelectorAll(".dk-gejala:checked")).map((c) => c.value);
+
+    let statusKelas = "dk-res-aman";
+    let judul = "✅ PERNAPASAN TERPANTAU NORMAL";
+    let dugaan = "Tidak terdeteksi lonjakan bersin (cekrek) maupun suara ngorok yang signifikan pada rekaman.";
     let saran = "Pertahankan kebersihan sekam dan sirkulasi udara. Ulangi pemantauan rutin pada malam hari.";
 
     if (gejala.includes("bengkak") || gejala.includes("lendir") || (spikeCount >= 4 && ralesPct >= 25)) {
