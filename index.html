@@ -4826,9 +4826,9 @@ if (document.readyState === "loading") {
 })();
 </script>
 <!-- === SELESAI FITUR JADWAL & NOTIFIKASI SAMPLING BROILERKU === -->
-    <!-- === MULAI FITUR AUTO-DETEKSI SUARA & VIDEO AYAM BROILERKU === -->
+    <!-- === MULAI FITUR AUTO-DETEKSI SUARA & VIDEO AYAM BROILERKU (FULL) === -->
 <style>
-  /* Tombol Tab Samping (Tepat di atas tombol Sampling & Chat) */
+  /* Tombol Tab Samping (Otomatis masuk ke dalam tombol ⚡ Fitur) */
   #btn-buka-deteksi {
     position: fixed;
     bottom: 180px;
@@ -4838,8 +4838,8 @@ if (document.readyState === "loading") {
     border: 1px solid #c084fc;
     border-right: none;
     border-radius: 22px 0 0 22px;
-    padding: 9px 12px 9px 14px;
-    font-size: 12px;
+    padding: 9px 14px;
+    font-size: 12.5px;
     font-weight: 700;
     box-shadow: -3px 4px 12px rgba(0, 0, 0, 0.45);
     cursor: pointer;
@@ -4854,9 +4854,9 @@ if (document.readyState === "loading") {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.78);
+    background: rgba(0, 0, 0, 0.8);
     backdrop-filter: blur(2px);
-    z-index: 10002;
+    z-index: 10005;
     justify-content: center;
     align-items: flex-end;
   }
@@ -4865,7 +4865,7 @@ if (document.readyState === "loading") {
     border-top: 1px solid #27272a;
     width: 100%;
     max-width: 480px;
-    max-height: 90vh;
+    max-height: 92vh;
     border-radius: 18px 18px 0 0;
     display: flex;
     flex-direction: column;
@@ -4880,19 +4880,39 @@ if (document.readyState === "loading") {
     justify-content: space-between;
     align-items: center;
   }
+  .dk-age-bar {
+    background: #15181e;
+    border-bottom: 1px solid #27272a;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+  }
+  .dk-age-bar select {
+    background: #0f1114;
+    border: 1px solid #3f3f46;
+    color: #f4f4f5;
+    padding: 5px 8px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    outline: none;
+  }
   .dk-tabs {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr 1fr 1fr;
     background: #0f1114;
     border-bottom: 1px solid #27272a;
   }
   .dk-tab-btn {
-    padding: 11px 8px;
+    padding: 10px 4px;
     background: none;
     border: none;
     border-bottom: 2.5px solid transparent;
     color: #9ca3af;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
     cursor: pointer;
   }
@@ -4932,6 +4952,21 @@ if (document.readyState === "loading") {
     border: 1px solid #27272a;
     cursor: pointer;
   }
+  .dk-note-input {
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 8px;
+    background: #0f1114;
+    border: 1px solid #3f3f46;
+    color: #f4f4f5;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    outline: none;
+  }
+  .dk-note-input:focus {
+    border-color: #a855f7;
+  }
   .dk-btn-primary {
     width: 100%;
     padding: 11px;
@@ -4942,10 +4977,27 @@ if (document.readyState === "loading") {
     cursor: pointer;
     color: #ffffff;
     background: linear-gradient(135deg, #9333ea, #7e22ce);
+    box-sizing: border-box;
   }
   .dk-btn-primary:disabled {
     opacity: 0.55;
     cursor: not-allowed;
+  }
+  .dk-btn-save-log {
+    margin-top: 10px;
+    width: 100%;
+    padding: 9px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(0, 0, 0, 0.35);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .dk-btn-save-log:disabled {
+    opacity: 0.65;
+    cursor: default;
   }
   .dk-result-box {
     display: none;
@@ -4989,12 +5041,24 @@ if (document.readyState === "loading") {
   .dk-metric-pill strong {
     font-size: 13px;
   }
+  .dk-log-item {
+    background: #181b20;
+    border: 1px solid #27272a;
+    border-left-width: 4px;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+  .dk-log-aman { border-left-color: #22c55e; }
+  .dk-log-waspada { border-left-color: #f59e0b; }
+  .dk-log-bahaya { border-left-color: #ef4444; }
 </style>
 
-<!-- Tombol Tab Samping -->
-<button id="btn-buka-deteksi" type="button" title="Deteksi Suara & Kondisi Suhu Ayam">🩺 Cek Ayam</button>
+<!-- Tombol Pemicu Cek Ayam -->
+<button id="btn-buka-deteksi" type="button" title="Deteksi Suara, Suhu & Riwayat Cek Ayam">🩺 Cek Ayam</button>
 
-<!-- Modal Deteksi Suara & Video -->
+<!-- Modal Utama Deteksi Suara, Video & Riwayat -->
 <div id="modal-deteksi-ayam">
   <div class="dk-box">
     <div class="dk-header">
@@ -5002,25 +5066,38 @@ if (document.readyState === "loading") {
         <button id="btn-tutup-deteksi" type="button" style="background:#27272a; border:1px solid #3f3f46; color:#f4f4f5; font-size:12px; font-weight:700; padding:6px 12px; border-radius:10px; cursor:pointer;">← Kembali</button>
         <div>
           <h3 style="margin:0; font-size:15px;">Auto-Deteksi Kondisi Ayam</h3>
-          <small style="font-size:11px; color:#9ca3af;">Skrining Suara Napas & Video Kenyamanan</small>
+          <small style="font-size:11px; color:#9ca3af;">Kalibrasi Umur & Pemantauan Tren Harian</small>
         </div>
       </div>
     </div>
 
-    <div class="dk-tabs">
-      <button type="button" class="dk-tab-btn active" data-dktab="suara">🎙️ Suara (Cekrek/Snot)</button>
-      <button type="button" class="dk-tab-btn" data-dktab="video">🎥 Video (Panas/Dingin)</button>
+    <!-- Bar Kalibrasi Umur Ayam -->
+    <div class="dk-age-bar">
+      <span style="color:#d1d5db; font-weight:600;">🎯 Kalibrasi Fase Umur:</span>
+      <select id="dk-fase-umur">
+        <option value="starter">Starter (H-0 – H-14)</option>
+        <option value="grower">Grower (H-15 – H-24)</option>
+        <option value="finisher" selected>Finisher (H-25 ke atas)</option>
+      </select>
     </div>
 
-    <!-- PANEL 1: DETEKSI SUARA PERNAPASAN -->
+    <!-- Navigasi 3 Tab -->
+    <div class="dk-tabs">
+      <button type="button" class="dk-tab-btn active" data-dktab="suara">🎙️ Suara Napas</button>
+      <button type="button" class="dk-tab-btn" data-dktab="video">🎥 Video Suhu</button>
+      <button type="button" class="dk-tab-btn" data-dktab="riwayat">📊 Riwayat (<span id="dk-badge-count">0</span>)</button>
+    </div>
+
+    <!-- PANEL 1: DETEKSI SUARA PERNAPASAN (DARI FILE REKAMAN HP) -->
     <div class="dk-body" id="dk-panel-suara">
       <div class="dk-card">
         <div style="font-size:12px; color:#d1d5db; line-height:1.45;">
-          <b>Tips Akurat:</b> Rekam selama <b>10 detik</b> saat malam hari atau ketika kipas sedang jeda mati (<i>timer off</i>), arahkan HP ±40 cm di atas kelompok ayam.
+          <b>Cara Pakai:</b> Rekam suara ayam <b>10–15 detik</b> memakai aplikasi <b>Perekam Suara HP</b> (malam hari / saat jeda kipas mati, ±40 cm di atas ayam), lalu pilih filenya di bawah.
         </div>
+        <audio id="dk-audio-preview" controls style="display:none; width:100%; height:36px; margin-top:10px; border-radius:8px;"></audio>
         <canvas id="dk-audio-canvas" width="400" height="85" style="width:100%; height:85px; background:#0f1114; border-radius:8px; margin-top:10px; border:1px solid #27272a;"></canvas>
         <div id="dk-audio-status" style="font-size:11.5px; color:#a855f7; font-weight:700; margin-top:6px; text-align:center;">
-          Siap mendeteksi frekuensi vokal ayam (600–3.500 Hz)
+          Siap memindai spektrum vokal ayam
         </div>
       </div>
 
@@ -5034,7 +5111,10 @@ if (document.readyState === "loading") {
         </div>
       </div>
 
-      <button type="button" id="btn-mulai-rekam-suara" class="dk-btn-primary">🎙️ Mulai Analisis Suara (10 Detik)</button>
+      <label for="dk-input-audio" class="dk-btn-primary" style="display:block; text-align:center;">
+        📂 Pilih & Analisis File Rekaman Suara HP
+      </label>
+      <input type="file" id="dk-input-audio" accept="audio/*" style="display:none;" />
 
       <div id="dk-hasil-suara" class="dk-result-box"></div>
     </div>
@@ -5043,7 +5123,7 @@ if (document.readyState === "loading") {
     <div class="dk-body" id="dk-panel-video" style="display:none;">
       <div class="dk-card">
         <div style="font-size:12px; color:#d1d5db; line-height:1.45;">
-          Rekam video kondisi penyebaran ayam di lantai kandang selama <b>8–12 detik</b> (kamera agak melebar mencakup area tengah hingga pinggir).
+          Rekam video penyebaran ayam di lantai kandang selama <b>8–12 detik</b> (kamera melebar mencakup area tengah hingga pinggir).
         </div>
 
         <div style="display:flex; gap:8px; margin-top:10px;">
@@ -5064,7 +5144,7 @@ if (document.readyState === "loading") {
         <div style="font-size:11.5px; font-weight:700; color:#e5e7eb;">Konfirmasi Visual Cepat (Opsional):</div>
         <div class="dk-checklist">
           <label class="dk-check-item"><input type="checkbox" class="dk-vis-cue" value="panting"> Megap-megap cepat</label>
-          <label class="dk-vis-cue" style="display:flex; align-items:center; gap:6px; font-size:11.5px; color:#d1d5db; background:#0f1114; padding:7px 8px; border-radius:8px; border:1px solid #27272a;"><input type="checkbox" class="dk-vis-cue" value="sayap"> Sayap terkulai/lebar</label>
+          <label class="dk-check-item"><input type="checkbox" class="dk-vis-cue" value="sayap"> Sayap terkulai/lebar</label>
           <label class="dk-check-item"><input type="checkbox" class="dk-vis-cue" value="menumpuk"> Menumpuk berlapis</label>
           <label class="dk-check-item"><input type="checkbox" class="dk-vis-cue" value="bulu_mengembang"> Bulu mengembang/lesu</label>
         </div>
@@ -5076,20 +5156,161 @@ if (document.readyState === "loading") {
 
       <div id="dk-hasil-video" class="dk-result-box"></div>
     </div>
+
+    <!-- PANEL 3: RIWAYAT & GRAFIK TREN PEMULIHAN -->
+    <div class="dk-body" id="dk-panel-riwayat" style="display:none;">
+      <div class="dk-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <strong style="font-size:12.5px; color:#f3f4f6;">📈 Tren Pemulihan Pernapasan</strong>
+          <span style="font-size:10.5px; color:#9ca3af;">Ngorok (%) & Cekrek</span>
+        </div>
+        <canvas id="dk-trend-canvas" width="400" height="120" style="width:100%; height:120px; background:#0f1114; border-radius:8px; border:1px solid #27272a;"></canvas>
+        <div style="display:flex; justify-content:center; gap:14px; font-size:10.5px; margin-top:6px; color:#d1d5db;">
+          <span><b style="color:#a855f7;">●</b> Indeks Ngorok (%)</span>
+          <span><b style="color:#f59e0b;">●</b> Lonjakan Cekrek (/10d)</span>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:12px; font-weight:700; color:#e5e7eb;">Catatan Pemeriksaan Tersimpan:</span>
+        <button type="button" id="btn-hapus-semua-log" style="background:none; border:none; color:#f87171; font-size:11px; font-weight:700; cursor:pointer;">Hapus Semua</button>
+      </div>
+
+      <div id="dk-daftar-riwayat"></div>
+    </div>
   </div>
 </div>
 
 <script>
 (function() {
+  // 1. Bersihkan otomatis jika ada sisa elemen lama dengan ID yang sama agar tidak bentrok
+  const semuaBtnDeteksi = document.querySelectorAll("#btn-buka-deteksi");
+  if (semuaBtnDeteksi.length > 1) {
+    for (let i = 0; i < semuaBtnDeteksi.length - 1; i++) semuaBtnDeteksi[i].remove();
+  }
+  const semuaModalDeteksi = document.querySelectorAll("#modal-deteksi-ayam");
+  if (semuaModalDeteksi.length > 1) {
+    for (let i = 0; i < semuaModalDeteksi.length - 1; i++) semuaModalDeteksi[i].remove();
+  }
+
+  const LOG_STORAGE_KEY = "broilerku_health_check_logs_v1";
   const modal = document.getElementById("modal-deteksi-ayam");
   const btnBuka = document.getElementById("btn-buka-deteksi");
   const btnTutup = document.getElementById("btn-tutup-deteksi");
+  const selectFase = document.getElementById("dk-fase-umur");
 
-  btnBuka.addEventListener("click", () => { modal.style.display = "flex"; });
-  btnTutup.addEventListener("click", () => { modal.style.display = "none"; });
-  modal.addEventListener("click", (e) => { if (e.target === modal) modal.style.display = "none"; });
+  if (!modal || !btnBuka) return;
 
-  // Navigasi Tab Suara vs Video
+  // 2. Pastikan tombol masuk rapi ke wadah tombol gabungan (⚡ Fitur) jika sudah ada
+  function pasangKeQuickTools() {
+    const quickList = document.getElementById("bk-quick-list");
+    if (quickList && btnBuka.parentElement !== quickList) {
+      quickList.insertBefore(btnBuka, quickList.firstChild);
+    }
+  }
+  pasangKeQuickTools();
+  setTimeout(pasangKeQuickTools, 500);
+
+  // Deteksi umur aktual ayam dari jadwal sampling / data kandang aktif
+  function getUmurAktualAyam() {
+    try {
+      const smpCfg = JSON.parse(localStorage.getItem("broilerku_sampling_schedule_v1") || "null");
+      let chickIn = smpCfg && smpCfg.chickIn ? smpCfg.chickIn : "";
+      if (!chickIn && typeof currentKandang !== "undefined" && currentKandang && currentKandang.chickIn) {
+        chickIn = currentKandang.chickIn;
+      }
+      if (chickIn) {
+        const [y, m, d] = chickIn.split("-").map(Number);
+        const start = new Date(y, m - 1, d, 0, 0, 0, 0);
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+        const umur = Math.floor((today - start) / 86400000);
+        if (umur >= 0 && umur <= 60) return umur;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function sinkronFaseUmurOtomatis() {
+    const umur = getUmurAktualAyam();
+    if (umur === null) return;
+    if (umur <= 14) selectFase.value = "starter";
+    else if (umur <= 24) selectFase.value = "grower";
+    else selectFase.value = "finisher";
+  }
+
+  function loadLogs() {
+    try {
+      return JSON.parse(localStorage.getItem(LOG_STORAGE_KEY) || "[]");
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveLogs(logs) {
+    localStorage.setItem(LOG_STORAGE_KEY, JSON.stringify(logs.slice(0, 50)));
+    updateBadgeCount();
+  }
+
+  function updateBadgeCount() {
+    const badge = document.getElementById("dk-badge-count");
+    if (badge) badge.textContent = loadLogs().length;
+  }
+
+  function tambahLogPemeriksaan(entry) {
+    const logs = loadLogs();
+    const umur = getUmurAktualAyam();
+    const now = new Date();
+    const waktuStr = now.toLocaleDateString("id-ID", { day: "numeric", month: "short" }) +
+      " " + now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+
+    const newItem = {
+      id: Date.now(),
+      waktu: waktuStr,
+      umurLabel: umur !== null ? `H-${umur}` : selectFase.options[selectFase.selectedIndex].text.split(" ")[0],
+      ...entry
+    };
+    logs.unshift(newItem);
+    saveLogs(logs);
+
+    try {
+      if (typeof db !== "undefined" && db && typeof currentUser !== "undefined" && currentUser) {
+        db.collection("users").doc(currentUser.uid).collection("health_logs").add({
+          ...newItem,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        }).catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  function bukaModalDeteksi() {
+    sinkronFaseUmurOtomatis();
+    updateBadgeCount();
+    modal.style.display = "flex";
+    const quickWrapper = document.getElementById("bk-quick-wrapper");
+    const quickLabel = document.getElementById("bk-quick-label");
+    if (quickWrapper && quickWrapper.classList.contains("open")) {
+      quickWrapper.classList.remove("open");
+      if (quickLabel) quickLabel.textContent = "⚡ Fitur";
+    }
+  }
+
+  btnBuka.addEventListener("click", (e) => {
+    e.stopPropagation();
+    bukaModalDeteksi();
+  });
+
+  if (btnTutup) {
+    btnTutup.addEventListener("click", () => {
+      modal.style.display = "none";
+    });
+  }
+
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) modal.style.display = "none";
+  });
+
+  // Navigasi Tab Suara vs Video vs Riwayat
   document.querySelectorAll(".dk-tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".dk-tab-btn").forEach((b) => b.classList.remove("active"));
@@ -5097,126 +5318,188 @@ if (document.readyState === "loading") {
       const target = btn.getAttribute("data-dktab");
       document.getElementById("dk-panel-suara").style.display = target === "suara" ? "flex" : "none";
       document.getElementById("dk-panel-video").style.display = target === "video" ? "flex" : "none";
+      document.getElementById("dk-panel-riwayat").style.display = target === "riwayat" ? "flex" : "none";
+      if (target === "riwayat") renderRiwayatDanGrafik();
     });
   });
 
   // ==========================================================
-  // BAGIAN A: ANALISIS SUARA PERNAPASAN AYAM (WEB AUDIO DSP)
+  // BAGIAN A: ANALISIS FILE REKAMAN SUARA HP (KALIBRASI UMUR)
   // ==========================================================
-  const btnAudio = document.getElementById("btn-mulai-rekam-suara");
+  const inputAudio = document.getElementById("dk-input-audio");
+  const audioPrev = document.getElementById("dk-audio-preview");
   const audioStatus = document.getElementById("dk-audio-status");
   const audioCanvas = document.getElementById("dk-audio-canvas");
   const audioCtx2d = audioCanvas.getContext("2d");
 
-  btnAudio.addEventListener("click", async () => {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      alert("Mikrofon tidak didukung atau izin mikrofon aplikasi belum diaktifkan di pengaturan HP.");
-      return;
+  function getParameterUmurSuara() {
+    const fase = selectFase.value;
+    if (fase === "starter") {
+      return { lowHz: 1000, midHz: 2200, highHz: 4200, spikeMult: 1.65, spikeFloor: 55, ralesMult: 1.35, ralesFloor: 58 };
+    } else if (fase === "grower") {
+      return { lowHz: 700, midHz: 1600, highHz: 3600, spikeMult: 1.50, spikeFloor: 48, ralesMult: 1.28, ralesFloor: 52 };
+    }
+    return { lowHz: 500, midHz: 1250, highHz: 3200, spikeMult: 1.42, spikeFloor: 42, ralesMult: 1.22, ralesFloor: 46 };
+  }
+
+  function hitungSpektrumFFT(samples, offset, fftSize) {
+    const real = new Float32Array(fftSize);
+    const imag = new Float32Array(fftSize);
+
+    for (let i = 0; i < fftSize; i++) {
+      const s = (offset + i < samples.length) ? samples[offset + i] : 0;
+      const hann = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (fftSize - 1)));
+      real[i] = s * hann;
     }
 
-    let stream;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
-      });
-    } catch (err) {
-      alert("Gagal membuka mikrofon. Pastikan izin Mikrofon (RECORD_AUDIO) sudah diizinkan untuk BroilerKu.");
-      return;
+    let j = 0;
+    for (let i = 0; i < fftSize; i++) {
+      if (i < j) {
+        const tr = real[i]; real[i] = real[j]; real[j] = tr;
+      }
+      let m = fftSize >> 1;
+      while (m >= 1 && j >= m) { j -= m; m >>= 1; }
+      j += m;
     }
 
-    btnAudio.disabled = true;
+    for (let len = 2; len <= fftSize; len <<= 1) {
+      const half = len >> 1;
+      const ang = (-2 * Math.PI) / len;
+      const wLenR = Math.cos(ang);
+      const wLenI = Math.sin(ang);
+      for (let i = 0; i < fftSize; i += len) {
+        let wR = 1, wI = 0;
+        for (let k = 0; k < half; k++) {
+          const uR = real[i + k], uI = imag[i + k];
+          const vR = real[i + k + half] * wR - imag[i + k + half] * wI;
+          const vI = real[i + k + half] * wI + imag[i + k + half] * wR;
+          real[i + k] = uR + vR;
+          imag[i + k] = uI + vI;
+          real[i + k + half] = uR - vR;
+          imag[i + k + half] = uI - vI;
+          const nextWR = wR * wLenR - wI * wLenI;
+          wI = wR * wLenI + wI * wLenR;
+          wR = nextWR;
+        }
+      }
+    }
+
+    const halfBins = fftSize >> 1;
+    const magBytes = new Uint8Array(halfBins);
+    for (let k = 0; k < halfBins; k++) {
+      const mag = Math.sqrt(real[k] * real[k] + imag[k] * imag[k]) / fftSize;
+      const db = 20 * Math.log10(Math.max(mag, 1e-10));
+      magBytes[k] = Math.max(0, Math.min(255, Math.round(((db + 100) / 70) * 255)));
+    }
+    return magBytes;
+  }
+
+  inputAudio.addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+
+    const url = URL.createObjectURL(file);
+    audioPrev.src = url;
+    audioPrev.style.display = "block";
     document.getElementById("dk-hasil-suara").style.display = "none";
+    audioStatus.textContent = `Memproses rekaman "${file.name}"...`;
 
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    const actx = new AudioContextClass();
-    const source = actx.createMediaStreamSource(stream);
-    const analyser = actx.createAnalyser();
-    analyser.fftSize = 2048;
-    analyser.smoothingTimeConstant = 0.45;
-    source.connect(analyser);
+    try {
+      const arrayBuf = await file.arrayBuffer();
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      const actx = new AudioContextClass();
+      const audioBuffer = await new Promise((resolve, reject) => {
+        const res = actx.decodeAudioData(arrayBuf, resolve, reject);
+        if (res && typeof res.then === "function") res.then(resolve).catch(reject);
+      });
+      try { await actx.close(); } catch (_) {}
 
-    const bufferLength = analyser.frequencyBinCount;
-    const freqData = new Uint8Array(bufferLength);
-    const sampleRate = actx.sampleRate || 44100;
-    const binHz = sampleRate / analyser.fftSize;
+      const sampleRate = audioBuffer.sampleRate || 44100;
+      const channelData = audioBuffer.getChannelData(0);
+      const maxSamples = Math.min(channelData.length, sampleRate * 30);
+      const durasiDetik = Math.max(1, maxSamples / sampleRate);
 
-    // Indeks pita frekuensi (membuang deru kipas < 450 Hz)
-    const binLow = Math.floor(600 / binHz);    // Awal suara ngorok/rales
-    const binMid = Math.floor(1400 / binHz);   // Batas ngorok vs cekrek/bersin
-    const binHigh = Math.min(bufferLength - 1, Math.floor(3600 / binHz));
+      const param = getParameterUmurSuara();
+      const fftSize = 2048;
+      const stepSamples = Math.floor(sampleRate * 0.1);
+      const binHz = sampleRate / fftSize;
 
-    let baseline = 25;
-    let spikeCount = 0;
-    let ralesFrames = 0;
-    let totalFrames = 0;
-    let prevSpikeTime = 0;
-    const durasiMs = 10000;
-    const mulai = Date.now();
+      const binLow = Math.floor(param.lowHz / binHz);
+      const binMid = Math.floor(param.midHz / binHz);
+      const binHigh = Math.min((fftSize >> 1) - 1, Math.floor(param.highHz / binHz));
 
-    const timer = setInterval(() => {
-      const elapsed = Date.now() - mulai;
-      const sisa = Math.max(0, Math.ceil((durasiMs - elapsed) / 1000));
-      audioStatus.textContent = `Merekam & memindai spektrum vokal... (${sisa} detik tersisa)`;
+      let baseline = 30;
+      let spikeCount = 0;
+      let ralesFrames = 0;
+      let totalFrames = 0;
+      let lastSpikeFrame = -10;
+      const peakSpectrum = new Uint8Array(Math.max(1, binHigh - binLow + 1));
 
-      analyser.getByteFrequencyData(freqData);
-      totalFrames++;
+      for (let pos = 0; pos + fftSize < maxSamples; pos += stepSamples) {
+        const freqData = hitungSpektrumFFT(channelData, pos, fftSize);
+        totalFrames++;
 
-      // Hitung energi rata-rata ngorok (600-1400Hz) & cekrek/bersin (1400-3600Hz)
-      let sumNgorok = 0, countNgorok = 0;
-      let sumCekrek = 0, countCekrek = 0;
-      for (let i = binLow; i <= binMid; i++) { sumNgorok += freqData[i]; countNgorok++; }
-      for (let i = binMid + 1; i <= binHigh; i++) { sumCekrek += freqData[i]; countCekrek++; }
+        let sumNgorok = 0, countNgorok = 0;
+        let sumCekrek = 0, countCekrek = 0;
 
-      const avgNgorok = sumNgorok / Math.max(1, countNgorok);
-      const avgCekrek = sumCekrek / Math.max(1, countCekrek);
-      const totalVokal = (avgNgorok + avgCekrek) / 2;
+        for (let i = binLow; i <= binMid; i++) {
+          sumNgorok += freqData[i];
+          countNgorok++;
+          if (freqData[i] > peakSpectrum[i - binLow]) peakSpectrum[i - binLow] = freqData[i];
+        }
+        for (let i = binMid + 1; i <= binHigh; i++) {
+          sumCekrek += freqData[i];
+          countCekrek++;
+          if (freqData[i] > peakSpectrum[i - binLow]) peakSpectrum[i - binLow] = freqData[i];
+        }
 
-      // Adaptasi baseline kebisingan kandang
-      baseline = baseline * 0.92 + totalVokal * 0.08;
+        const avgNgorok = sumNgorok / Math.max(1, countNgorok);
+        const avgCekrek = sumCekrek / Math.max(1, countCekrek);
+        const totalVokal = (avgNgorok + avgCekrek) / 2;
 
-      // Deteksi lonjakan tajam mendadak (bersin / cekrek)
-      if (avgCekrek > baseline * 1.65 && avgCekrek > 32 && (elapsed - prevSpikeTime > 380)) {
-        spikeCount++;
-        prevSpikeTime = elapsed;
+        if (totalFrames === 1) baseline = Math.max(20, totalVokal);
+        else baseline = baseline * 0.9 + totalVokal * 0.1;
+
+        if (avgCekrek > baseline * param.spikeMult && avgCekrek > param.spikeFloor && (totalFrames - lastSpikeFrame >= 4)) {
+          spikeCount++;
+          lastSpikeFrame = totalFrames;
+        }
+
+        if (avgNgorok > baseline * param.ralesMult && avgNgorok > param.ralesFloor) {
+          ralesFrames++;
+        }
       }
 
-      // Deteksi getaran parau berulang (rales / ngorok)
-      if (avgNgorok > baseline * 1.35 && avgNgorok > 38) {
-        ralesFrames++;
-      }
-
-      // Gambar grafik spektrum
       audioCtx2d.fillStyle = "#0f1114";
       audioCtx2d.fillRect(0, 0, audioCanvas.width, audioCanvas.height);
-      const barWidth = audioCanvas.width / (binHigh - binLow + 1);
-      for (let i = binLow; i <= binHigh; i++) {
-        const val = freqData[i];
+      const barWidth = audioCanvas.width / Math.max(1, peakSpectrum.length);
+      for (let i = 0; i < peakSpectrum.length; i++) {
+        const val = peakSpectrum[i];
         const h = (val / 255) * audioCanvas.height;
-        audioCtx2d.fillStyle = val > baseline * 1.5 ? "#f59e0b" : "#a855f7";
-        audioCtx2d.fillRect((i - binLow) * barWidth, audioCanvas.height - h, Math.max(1.5, barWidth - 1), h);
+        audioCtx2d.fillStyle = val > baseline * param.spikeMult ? "#f59e0b" : "#a855f7";
+        audioCtx2d.fillRect(i * barWidth, audioCanvas.height - h, Math.max(1.5, barWidth - 1), h);
       }
 
-      if (elapsed >= durasiMs) {
-        clearInterval(timer);
-        stream.getTracks().forEach((t) => t.stop());
-        actx.close();
-        btnAudio.disabled = false;
-        audioStatus.textContent = "Analisis suara 10 detik selesai.";
-        tampilkanHasilSuara(spikeCount, ralesFrames, totalFrames);
-      }
-    }, 100);
+      const spikePer10Detik = Math.round((spikeCount / durasiDetik) * 10);
+      audioStatus.textContent = `Selesai memindai ${durasiDetik.toFixed(1)} detik (Kalibrasi ${selectFase.value.toUpperCase()}).`;
+      tampilkanHasilSuara(spikePer10Detik, ralesFrames, totalFrames);
+    } catch (err) {
+      audioStatus.textContent = "Format audio tidak terbaca. Gunakan file .m4a, .mp3, atau .wav dari perekam HP.";
+    }
   });
 
   function tampilkanHasilSuara(spikeCount, ralesFrames, totalFrames) {
     const ralesPct = Math.round((ralesFrames / Math.max(1, totalFrames)) * 100);
     const gejala = Array.from(document.querySelectorAll(".dk-gejala:checked")).map((c) => c.value);
 
+    let level = "aman";
     let statusKelas = "dk-res-aman";
     let judul = "✅ PERNAPASAN TERPANTAU NORMAL";
-    let dugaan = "Tidak terdeteksi lonjakan bersin (cekrek) maupun suara ngorok yang signifikan.";
+    let dugaan = "Tidak terdeteksi lonjakan bersin (cekrek) maupun suara ngorok yang signifikan pada rekaman.";
     let saran = "Pertahankan kebersihan sekam dan sirkulasi udara. Ulangi pemantauan rutin pada malam hari.";
 
     if (gejala.includes("bengkak") || gejala.includes("lendir") || (spikeCount >= 4 && ralesPct >= 25)) {
+      level = "bahaya";
       statusKelas = "dk-res-bahaya";
       judul = "🚨 INDIKASI KUAT CRD KOMPLEKS / SNOT (CORYZA)";
       dugaan = gejala.includes("bengkak") || gejala.includes("lendir")
@@ -5224,6 +5507,7 @@ if (document.readyState === "loading") {
         : "Frekuensi cekrek/bersin tinggi disertai getaran ngorok menetap di saluran napas atas.";
       saran = "1) Segera pisahkan ayam yang parah. 2) Bersihkan sekam basah/gumpal sumber amonia. 3) Berikan terapi antibiotik spektrum luas (golongan Enrofloxacin / Doxycycline+Tylosin sesuai anjuran PPL/medis) serta multivitamin + pelindung hati.";
     } else if (spikeCount >= 3 || ralesPct >= 18 || gejala.includes("sekam")) {
+      level = "waspada";
       statusKelas = "dk-res-waspada";
       judul = "⚠️ WASPADA IRITASI NAPAS / CEKREK AWAL";
       dugaan = "Terdeteksi bunyi klik/bersin ringan atau ngorok halus yang sering dipicu gas amonia sekam atau perubahan suhu malam.";
@@ -5242,7 +5526,25 @@ if (document.readyState === "loading") {
       </div>
       <div style="margin-bottom:6px;"><b>Analisis:</b> ${dugaan}</div>
       <div><b>Tindakan Kandang:</b> ${saran}</div>
+      <input type="text" id="dk-catatan-ovk-suara" class="dk-note-input" placeholder="Catatan OVK / obat yang diberikan (opsional)..." />
+      <button type="button" id="btn-simpan-log-suara" class="dk-btn-save-log">💾 Simpan Hasil ke Riwayat Pemantauan</button>
     `;
+
+    document.getElementById("btn-simpan-log-suara").addEventListener("click", function() {
+      const ovkNote = (document.getElementById("dk-catatan-ovk-suara")?.value || "").trim();
+      tambahLogPemeriksaan({
+        tipe: "Suara",
+        level,
+        judul,
+        ringkasan: `Cekrek: ${spikeCount}x/10d • Ngorok: ${ralesPct}%` +
+          (gejala.length ? ` • Gejala: ${gejala.join(", ")}` : "") +
+          (ovkNote ? ` • OVK: ${ovkNote}` : ""),
+        cekrek: spikeCount,
+        ngorok: ralesPct
+      });
+      this.textContent = "✅ Tersimpan di Tab Riwayat";
+      this.disabled = true;
+    });
   }
 
   // ==========================================================
@@ -5291,16 +5593,26 @@ if (document.readyState === "loading") {
       for (let s = 0; s < jumlahSample; s++) {
         const waktuSeek = (durasi / jumlahSample) * s;
         await new Promise((res) => {
+          if (Math.abs(videoPrev.currentTime - waktuSeek) < 0.05) {
+            res();
+            return;
+          }
+          let selesai = false;
+          const done = () => {
+            if (selesai) return;
+            selesai = true;
+            videoPrev.onseeked = null;
+            res();
+          };
+          videoPrev.onseeked = done;
           videoPrev.currentTime = waktuSeek;
-          videoPrev.onseeked = () => res();
-          setTimeout(res, 450);
+          setTimeout(done, 600);
         });
 
         vCtx.drawImage(videoPrev, 0, 0, w, h);
         const img = vCtx.getImageData(0, 0, w, h).data;
         const gray = new Uint8Array(w * h);
 
-        // Hitung kecerahan rata-rata frame sebagai batas segmentasi bulu ayam
         let sumLuma = 0;
         for (let i = 0, p = 0; i < img.length; i += 4, p++) {
           const luma = (img[i] * 0.299 + img[i + 1] * 0.587 + img[i + 2] * 0.114);
@@ -5310,7 +5622,6 @@ if (document.readyState === "loading") {
         const meanLuma = sumLuma / (w * h);
         const chickenThresh = Math.max(125, meanLuma * 1.15);
 
-        // Grid 4x4 (16 zona) untuk mengukur penyebaran vs kerumunan
         const zoneChicken = new Array(16).fill(0);
         const zoneTotal = new Array(16).fill(0);
         let totalChickenPx = 0;
@@ -5341,12 +5652,11 @@ if (document.readyState === "loading") {
 
         if (totalChickenPx > 20) {
           let zonaTerisi = 0;
-          let maxDuaZona = 0;
           const rasioZona = zoneChicken.map((c, idx) => c / Math.max(1, zoneTotal[idx]));
           rasioZona.forEach((r) => { if (r > 0.04) zonaTerisi++; });
 
           const sortedShare = zoneChicken.map((c) => c / totalChickenPx).sort((a, b) => b - a);
-          maxDuaZona = (sortedShare[0] || 0) + (sortedShare[1] || 0);
+          const maxDuaZona = (sortedShare[0] || 0) + (sortedShare[1] || 0);
 
           totalSpreadPct += (zonaTerisi / 16) * 100;
           totalMaxClusterPct += maxDuaZona * 100;
@@ -5372,18 +5682,23 @@ if (document.readyState === "loading") {
 
   function tampilkanHasilVideo(avgSpread, avgCluster, avgMotion) {
     const cues = Array.from(document.querySelectorAll(".dk-vis-cue:checked")).map((c) => c.value);
+    const fase = selectFase.value;
+    const clusterBatas = fase === "starter" ? 48 : 54;
 
+    let level = "aman";
     let statusKelas = "dk-res-aman";
     let judul = "✅ KONDISI SUHU KANDANG NYAMAN (OPTIMAL)";
     let analisis = "Ayam menyebar merata di berbagai zona lantai dengan tingkat aktivitas yang seimbang.";
     let saran = "Pertahankan pengaturan kecepatan kipas, bukaan tirai/inlet, dan jadwal pakan saat ini.";
 
-    if (cues.includes("menumpuk") || (avgCluster >= 54 && avgSpread <= 44)) {
+    if (cues.includes("menumpuk") || (avgCluster >= clusterBatas && avgSpread <= 45)) {
+      level = "bahaya";
       statusKelas = "dk-res-bahaya";
       judul = "❄️ INDIKASI AYAM KEDINGINAN (HUDDLING)";
       analisis = "Ayam terlihat mengelompok/menumpuk padat di sebagian kecil zona lantai untuk mencari kehangatan.";
       saran = "1) Kurangi jumlah kipas aktif atau perpanjang jeda mati (timer off). 2) Pastikan tidak ada angin dingin langsung menampar ayam (draft). 3) Jika masih fase brooding, naikkan suhu pemanas.";
     } else if (cues.includes("panting") || cues.includes("sayap") || (avgSpread >= 65 && avgMotion <= 2.2)) {
+      level = "waspada";
       statusKelas = "dk-res-waspada";
       judul = "🔥 INDIKASI AYAM KEPANASAN (HEAT STRESS)";
       analisis = "Ayam menyebar menghindari panas namun gerakan jalan melambat/lesu (atau disertai megap-megap & sayap terkulai).";
@@ -5402,11 +5717,1889 @@ if (document.readyState === "loading") {
       </div>
       <div style="margin-bottom:6px;"><b>Analisis Visual:</b> ${analisis}</div>
       <div><b>Tindakan Kandang:</b> ${saran}</div>
+      <input type="text" id="dk-catatan-ovk-video" class="dk-note-input" placeholder="Catatan pengaturan kipas / vitamin (opsional)..." />
+      <button type="button" id="btn-simpan-log-video" class="dk-btn-save-log">💾 Simpan Hasil ke Riwayat Pemantauan</button>
     `;
+
+    document.getElementById("btn-simpan-log-video").addEventListener("click", function() {
+      const ovkNote = (document.getElementById("dk-catatan-ovk-video")?.value || "").trim();
+      tambahLogPemeriksaan({
+        tipe: "Video Suhu",
+        level,
+        judul,
+        ringkasan: `Sebaran: ${avgSpread}% • Kerumunan: ${avgCluster}% • Gerak: ${avgMotion}%` +
+          (ovkNote ? ` • Ket: ${ovkNote}` : "")
+      });
+      this.textContent = "✅ Tersimpan di Tab Riwayat";
+      this.disabled = true;
+    });
   }
+
+  // ==========================================================
+  // BAGIAN C: RENDER RIWAYAT & GRAFIK TREN PEMULIHAN
+  // ==========================================================
+  function renderRiwayatDanGrafik() {
+    const logs = loadLogs();
+    const wadah = document.getElementById("dk-daftar-riwayat");
+    const canvas = document.getElementById("dk-trend-canvas");
+    const ctx = canvas.getContext("2d");
+
+    const audioLogs = logs.filter((l) => l.tipe === "Suara").slice(0, 10).reverse();
+    ctx.fillStyle = "#0f1114";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.strokeStyle = "#1f242d";
+    ctx.lineWidth = 1;
+    [30, 60, 90].forEach((yPos) => {
+      ctx.beginPath();
+      ctx.moveTo(0, yPos);
+      ctx.lineTo(canvas.width, yPos);
+      ctx.stroke();
+    });
+
+    if (audioLogs.length < 2) {
+      ctx.fillStyle = "#6b7280";
+      ctx.font = "12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Simpan minimal 2 hasil cek suara untuk melihat grafik tren", canvas.width / 2, canvas.height / 2 + 4);
+    } else {
+      const padX = 24;
+      const padY = 18;
+      const plotW = canvas.width - padX * 2;
+      const plotH = canvas.height - padY * 2;
+      const stepX = plotW / (audioLogs.length - 1);
+
+      ctx.strokeStyle = "#a855f7";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      audioLogs.forEach((item, idx) => {
+        const x = padX + idx * stepX;
+        const val = Math.min(100, Number(item.ngorok) || 0);
+        const y = padY + plotH - (val / 100) * plotH;
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      audioLogs.forEach((item, idx) => {
+        const x = padX + idx * stepX;
+        const val = Math.min(10, Number(item.cekrek) || 0);
+        const y = padY + plotH - (val / 10) * plotH;
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      audioLogs.forEach((item, idx) => {
+        const x = padX + idx * stepX;
+        const yNgorok = padY + plotH - (Math.min(100, Number(item.ngorok) || 0) / 100) * plotH;
+        const yCekrek = padY + plotH - (Math.min(10, Number(item.cekrek) || 0) / 10) * plotH;
+
+        ctx.fillStyle = "#a855f7";
+        ctx.beginPath(); ctx.arc(x, yNgorok, 3.5, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = "#f59e0b";
+        ctx.beginPath(); ctx.arc(x, yCekrek, 3.5, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = "#9ca3af";
+        ctx.font = "10px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(item.umurLabel || "", x, canvas.height - 4);
+      });
+    }
+
+    if (logs.length === 0) {
+      wadah.innerHTML = `<div style="text-align:center; color:#6b7280; font-size:12px; padding:16px;">Belum ada riwayat pemeriksaan tersimpan.</div>`;
+      return;
+    }
+
+    wadah.innerHTML = logs.map((item) => `
+      <div class="dk-log-item dk-log-${item.level || "aman"}">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <span style="font-weight:800; color:#e5e7eb;">${item.tipe} • ${item.umurLabel}</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:10.5px; color:#9ca3af;">${item.waktu}</span>
+            <button type="button" class="btn-hapus-satu-log" data-logid="${item.id}" style="background:none; border:none; color:#f87171; font-size:11px; cursor:pointer;">✕</button>
+          </div>
+        </div>
+        <div style="font-weight:700; color:#f3f4f6; margin-bottom:2px;">${item.judul}</div>
+        <div style="font-size:11px; color:#9ca3af;">${item.ringkasan}</div>
+      </div>
+    `).join("");
+
+    wadah.querySelectorAll(".btn-hapus-satu-log").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = Number(btn.getAttribute("data-logid"));
+        saveLogs(loadLogs().filter((l) => l.id !== id));
+        renderRiwayatDanGrafik();
+      });
+    });
+  }
+
+  document.getElementById("btn-hapus-semua-log").addEventListener("click", () => {
+    if (!confirm("Hapus semua riwayat pemantauan kesehatan ayam?")) return;
+    saveLogs([]);
+    renderRiwayatDanGrafik();
+  });
+
+  setTimeout(() => {
+    sinkronFaseUmurOtomatis();
+    updateBadgeCount();
+  }, 800);
 })();
 </script>
-<!-- === SELESAI FITUR AUTO-DETEKSI SUARA & VIDEO AYAM BROILERKU === -->
+<!-- === SELESAI FITUR AUTO-DETEKSI SUARA & VIDEO AYAM BROILERKU (FULL) === -->
+    <!-- === MULAI FITUR RIWAYAT PANEN & PENJARANGAN BROILERKU (FULL) === -->
+<style>
+  /* Tombol Pemicu (Otomatis masuk ke menu ⚡ Fitur / #bk-quick-list) */
+  #btn-buka-panen {
+    position: fixed;
+    bottom: 228px;
+    right: 0;
+    background: linear-gradient(135deg, #059669, #047857);
+    color: #ffffff;
+    border: 1px solid #34d399;
+    border-right: none;
+    border-radius: 22px 0 0 22px;
+    padding: 9px 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    box-shadow: -3px 4px 12px rgba(0, 0, 0, 0.45);
+    cursor: pointer;
+    z-index: 9996;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Modal Utama Riwayat Panen & Penjarangan */
+  #modal-riwayat-panen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(2px);
+    z-index: 10006;
+    justify-content: center;
+    align-items: flex-end;
+  }
+  .pn-box {
+    background: #121417;
+    border-top: 1px solid #27272a;
+    width: 100%;
+    max-width: 480px;
+    max-height: 92vh;
+    border-radius: 18px 18px 0 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: #f4f4f5;
+  }
+  .pn-header {
+    background: #181b20;
+    border-bottom: 1px solid #27272a;
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .pn-subbar {
+    background: #15181e;
+    border-bottom: 1px solid #27272a;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: #d1d5db;
+  }
+  .pn-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    background: #0f1114;
+    border-bottom: 1px solid #27272a;
+  }
+  .pn-tab-btn {
+    padding: 10px 4px;
+    background: none;
+    border: none;
+    border-bottom: 2.5px solid transparent;
+    color: #9ca3af;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .pn-tab-btn.active {
+    color: #ffffff;
+    border-bottom-color: #10b981;
+    background: #181b20;
+  }
+  .pn-body {
+    padding: 14px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .pn-card {
+    background: #181b20;
+    border: 1px solid #27272a;
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .pn-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .pn-kpi-item {
+    background: #0f1114;
+    border: 1px solid #27272a;
+    border-radius: 10px;
+    padding: 9px 10px;
+  }
+  .pn-kpi-item small {
+    display: block;
+    font-size: 10.5px;
+    color: #9ca3af;
+  }
+  .pn-kpi-item strong {
+    display: block;
+    font-size: 14px;
+    margin-top: 2px;
+    color: #f4f4f5;
+  }
+  .pn-kpi-item span {
+    font-size: 10px;
+    color: #34d399;
+  }
+  .pn-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+  .pn-field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #d1d5db;
+    margin-bottom: 4px;
+  }
+  .pn-field input,
+  .pn-field select {
+    width: 100%;
+    box-sizing: border-box;
+    background: #0f1114;
+    border: 1px solid #3f3f46;
+    color: #f4f4f5;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    outline: none;
+  }
+  .pn-field input:focus,
+  .pn-field select:focus {
+    border-color: #10b981;
+  }
+  .pn-filter-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .pn-flt-btn {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid #27272a;
+    background: #0f1114;
+    color: #9ca3af;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .pn-flt-btn.active {
+    background: #059669;
+    border-color: #10b981;
+    color: #ffffff;
+  }
+  .pn-log-item {
+    background: #181b20;
+    border: 1px solid #27272a;
+    border-left: 4px solid #10b981;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+  .pn-log-jarang {
+    border-left-color: #f59e0b;
+  }
+  .pn-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 800;
+  }
+  .pn-badge-raya {
+    background: rgba(16, 185, 129, 0.18);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.4);
+  }
+  .pn-badge-jarang {
+    background: rgba(245, 158, 11, 0.18);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.4);
+  }
+  .pn-btn-primary {
+    width: 100%;
+    padding: 11px;
+    border-radius: 11px;
+    border: none;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+    color: #ffffff;
+    background: linear-gradient(135deg, #059669, #047857);
+  }
+</style>
+
+<!-- Tombol Pemicu Panen & Penjarangan -->
+<button id="btn-buka-panen" type="button" title="Riwayat Panen & Penjarangan">🚚 Panen</button>
+
+<!-- Modal Utama Riwayat Panen & Penjarangan -->
+<div id="modal-riwayat-panen">
+  <div class="pn-box">
+    <div class="pn-header">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button id="btn-tutup-panen" type="button" style="background:#27272a; border:1px solid #3f3f46; color:#f4f4f5; font-size:12px; font-weight:700; padding:6px 12px; border-radius:10px; cursor:pointer;">← Kembali</button>
+        <div>
+          <h3 style="margin:0; font-size:15px;">Panen & Penjarangan</h3>
+          <small id="pn-kandang-label" style="font-size:11px; color:#34d399;">Kandang Aktif</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="pn-subbar">
+      <span>🐔 Sisa Estimasi Kandang:</span>
+      <strong id="pn-header-sisa" style="color:#fbbf24;">0 Ekor</strong>
+    </div>
+
+    <!-- Navigasi 3 Tab -->
+    <div class="pn-tabs">
+      <button type="button" class="pn-tab-btn active" data-pntab="riwayat">📋 Riwayat (<span id="pn-badge-count">0</span>)</button>
+      <button type="button" class="pn-tab-btn" data-pntab="input">➕ Catat Panen</button>
+      <button type="button" class="pn-tab-btn" data-pntab="rekap">📊 Rekap & CSV</button>
+    </div>
+
+    <!-- PANEL 1: RIWAYAT PANEN & PENJARANGAN -->
+    <div class="pn-body" id="pn-panel-riwayat">
+      <div class="pn-kpi-grid">
+        <div class="pn-kpi-item">
+          <small>Total Terpanen</small>
+          <strong id="pn-kpi-ekor">0 Ekor</strong>
+          <span id="pn-kpi-persen">0% dari DOC</span>
+        </div>
+        <div class="pn-kpi-item">
+          <small>Total Tonase</small>
+          <strong id="pn-kpi-kg" style="color:#60a5fa;">0,0 Kg</strong>
+          <span id="pn-kpi-abw" style="color:#fbbf24;">Rata2: 0,00 kg/ekor</span>
+        </div>
+        <div class="pn-kpi-item" style="grid-column: span 2;">
+          <small>Total Nilai Penjualan (Omzet)</small>
+          <strong id="pn-kpi-omzet" style="color:#34d399; font-size:15px;">Rp 0</strong>
+          <span id="pn-kpi-harga" style="color:#9ca3af;">Harga rata-rata: Rp 0/kg</span>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+        <div class="pn-filter-row">
+          <button type="button" class="pn-flt-btn active" data-pnflt="SEMUA">Semua</button>
+          <button type="button" class="pn-flt-btn" data-pnflt="Penjarangan">Penjarangan</button>
+          <button type="button" class="pn-flt-btn" data-pnflt="Panen Raya">Panen Raya</button>
+        </div>
+      </div>
+
+      <div id="pn-daftar-riwayat"></div>
+    </div>
+
+    <!-- PANEL 2: FORM CATAT PANEN / PENJARANGAN -->
+    <div class="pn-body" id="pn-panel-input" style="display:none;">
+      <div class="pn-card">
+        <div style="font-size:12px; color:#d1d5db; margin-bottom:10px; line-height:1.4;">
+          Data yang sudah Anda isi di <b>Input Harian</b> otomatis muncul di Riwayat. Gunakan form ini untuk mencatat detail penimbangan/bakul tambahan.
+        </div>
+
+        <div class="pn-form-grid">
+          <div class="pn-field">
+            <label>Tanggal Panen</label>
+            <input type="date" id="pn-inp-tanggal" />
+          </div>
+          <div class="pn-field">
+            <label>Umur Ayam (Hari)</label>
+            <input type="number" id="pn-inp-umur" placeholder="Contoh: 28" />
+          </div>
+          <div class="pn-field" style="grid-column: span 2;">
+            <label>Kategori Panen</label>
+            <select id="pn-inp-jenis">
+              <option value="Penjarangan">Penjarangan (Thinning)</option>
+              <option value="Panen Raya">Panen Raya / Akhir</option>
+            </select>
+          </div>
+          <div class="pn-field">
+            <label>Jumlah (Ekor)</label>
+            <input type="number" id="pn-inp-ekor" placeholder="500" />
+          </div>
+          <div class="pn-field">
+            <label>Total Berat (Kg)</label>
+            <input type="number" step="0.01" id="pn-inp-kg" placeholder="850.5" />
+          </div>
+          <div class="pn-field">
+            <label>Harga / Kg (Rp)</label>
+            <input type="number" id="pn-inp-harga" placeholder="21500" />
+          </div>
+          <div class="pn-field">
+            <label>Estimasi Rata2 & Total</label>
+            <div id="pn-live-calc" style="background:#0f1114; border:1px solid #27272a; border-radius:8px; padding:7px 9px; font-size:11px; color:#34d399; font-weight:700;">
+              0,00 kg • Rp 0
+            </div>
+          </div>
+          <div class="pn-field" style="grid-column: span 2;">
+            <label>Nama Bakul / Pembeli / No. Polisi Truk</label>
+            <input type="text" id="pn-inp-pembeli" placeholder="Contoh: Bakul Pak Budi - AB 1234 XX" />
+          </div>
+        </div>
+      </div>
+
+      <button type="button" id="btn-simpan-panen" class="pn-btn-primary">
+        💾 Simpan Catatan Panen & Penjarangan
+      </button>
+    </div>
+
+    <!-- PANEL 3: REKAP PERBANDINGAN & EXPORT CSV -->
+    <div class="pn-body" id="pn-panel-rekap" style="display:none;">
+      <div class="pn-card" id="pn-ringkasan-kategori"></div>
+
+      <div class="pn-card" style="font-size:12px; color:#d1d5db; line-height:1.5;">
+        <strong style="color:#f4f4f5; display:block; margin-bottom:4px;">📥 Unduh Laporan Panen (CSV / Excel)</strong>
+        File berisi gabungan seluruh data penjarangan dan panen raya pada kandang aktif lengkap dengan bobot rata-rata (ABW) dan nominal penjualan.
+        <button type="button" id="btn-export-panen-csv" class="pn-btn-primary" style="margin-top:10px; background:linear-gradient(135deg, #2563eb, #1d4ed8);">
+          📄 Download Laporan Panen (.CSV)
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  // 1. Bersihkan duplikat elemen jika script ditempel ulang
+  const dupBtns = document.querySelectorAll("#btn-buka-panen");
+  if (dupBtns.length > 1) {
+    for (let i = 0; i < dupBtns.length - 1; i++) dupBtns[i].remove();
+  }
+  const dupModals = document.querySelectorAll("#modal-riwayat-panen");
+  if (dupModals.length > 1) {
+    for (let i = 0; i < dupModals.length - 1; i++) dupModals[i].remove();
+  }
+
+  const modal = document.getElementById("modal-riwayat-panen");
+  const btnBuka = document.getElementById("btn-buka-panen");
+  const btnTutup = document.getElementById("btn-tutup-panen");
+  if (!modal || !btnBuka) return;
+
+  let activeFilter = "SEMUA";
+
+  // 2. Masukkan otomatis ke tombol gabungan (⚡ Fitur) seperti modul Cek Ayam
+  function pasangKeQuickTools() {
+    const quickList = document.getElementById("bk-quick-list");
+    if (quickList && btnBuka.parentElement !== quickList) {
+      quickList.appendChild(btnBuka);
+    }
+  }
+  pasangKeQuickTools();
+  setTimeout(pasangKeQuickTools, 500);
+
+  // Helper Identitas Kandang Aktif
+  function getKandangInfo() {
+    let id = "default";
+    let nama = "Kandang Aktif";
+    let popAwal = 12500;
+    let chickIn = "";
+    let logs = [];
+
+    try {
+      if (typeof currentKandang !== "undefined" && currentKandang) {
+        id = currentKandang.id || currentKandang.kode || currentKandang.nama || "default";
+        nama = currentKandang.nama || currentKandang.name || id;
+        popAwal = Number(currentKandang.populasiAwal || currentKandang.populasi || currentKandang.doc || 12500);
+        chickIn = currentKandang.chickIn || "";
+        if (Array.isArray(currentKandang.logs)) logs = currentKandang.logs;
+        else if (Array.isArray(currentKandang.riwayat)) logs = currentKandang.riwayat;
+        else if (Array.isArray(currentKandang.data)) logs = currentKandang.data;
+      }
+      if (!chickIn) {
+        const smpCfg = JSON.parse(localStorage.getItem("broilerku_sampling_schedule_v1") || "null");
+        if (smpCfg && smpCfg.chickIn) chickIn = smpCfg.chickIn;
+      }
+      if (logs.length === 0 && typeof allData !== "undefined" && Array.isArray(allData)) {
+        logs = allData;
+      }
+    } catch (_) {}
+
+    return { id: String(id).replace(/\s+/g, "_"), nama, popAwal, chickIn, logs };
+  }
+
+  function getStorageKey() {
+    return "broilerku_panen_logs_v1_" + getKandangInfo().id;
+  }
+
+  function fmtNum(n, dec = 0) {
+    return Number(n || 0).toLocaleString("id-ID", {
+      minimumFractionDigits: dec,
+      maximumFractionDigits: dec
+    });
+  }
+
+  function fmtRp(n) {
+    return "Rp " + Math.round(Number(n || 0)).toLocaleString("id-ID");
+  }
+
+  function hitungUmurDariTanggal(tglStr, chickInStr) {
+    if (!tglStr || !chickInStr) return "";
+    try {
+      const [y1, m1, d1] = chickInStr.split("-").map(Number);
+      const [y2, m2, d2] = tglStr.split("-").map(Number);
+      const t1 = new Date(y1, m1 - 1, d1);
+      const t2 = new Date(y2, m2 - 1, d2);
+      const diff = Math.floor((t2 - t1) / 86400000);
+      return diff >= 0 ? diff : "";
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function loadManualPanen() {
+    try {
+      return JSON.parse(localStorage.getItem(getStorageKey()) || "[]");
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveManualPanen(list) {
+    localStorage.setItem(getStorageKey(), JSON.stringify(list));
+  }
+
+  // Gabungkan data panen dari Log Harian BroilerKu + Input Manual Panen
+  function getSemuaDataPanen() {
+    const info = getKandangInfo();
+    const gabungan = [];
+
+    info.logs.forEach((row, idx) => {
+      const ekor = Number(row.panenEkor || row.panen || row.ekorPanen || 0);
+      const kg = Number(row.panenKg || row.beratPanen || row.tonasePanen || 0);
+      if (ekor > 0 || kg > 0) {
+        const umur = Number(row.umur || row.hari || idx + 1);
+        gabungan.push({
+          id: row.id || "log_" + idx,
+          sumber: "Log Harian",
+          tanggal: row.tanggal || row.date || "-",
+          umur,
+          jenis: row.jenisPanen || (umur >= 30 ? "Panen Raya" : "Penjarangan"),
+          ekor,
+          kg,
+          harga: Number(row.hargaPanen || 0),
+          pembeli: row.pembeli || row.keterangan || "Input Riwayat Harian"
+        });
+      }
+    });
+
+    loadManualPanen().forEach(item => {
+      gabungan.push({ ...item, sumber: "Manual" });
+    });
+
+    return gabungan.sort((a, b) => String(a.tanggal).localeCompare(String(b.tanggal)));
+  }
+
+  // Buka & Tutup Modal
+  function bukaModalPanen() {
+    const info = getKandangInfo();
+    document.getElementById("pn-kandang-label").textContent = `Kandang: ${info.nama}`;
+    const today = new Date().toISOString().slice(0, 10);
+    const inpTgl = document.getElementById("pn-inp-tanggal");
+    if (!inpTgl.value) inpTgl.value = today;
+
+    const autoUmur = hitungUmurDariTanggal(inpTgl.value, info.chickIn);
+    if (autoUmur !== "") document.getElementById("pn-inp-umur").value = autoUmur;
+
+    renderSemuaTampilanPanen();
+    modal.style.display = "flex";
+
+    const quickWrapper = document.getElementById("bk-quick-wrapper");
+    const quickLabel = document.getElementById("bk-quick-label");
+    if (quickWrapper && quickWrapper.classList.contains("open")) {
+      quickWrapper.classList.remove("open");
+      if (quickLabel) quickLabel.textContent = "⚡ Fitur";
+    }
+  }
+
+  btnBuka.addEventListener("click", (e) => {
+    e.stopPropagation();
+    bukaModalPanen();
+  });
+
+  btnTutup.addEventListener("click", () => {
+    modal.style.display = "none";
+  });
+
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) modal.style.display = "none";
+  });
+
+  // Navigasi 3 Tab
+  document.querySelectorAll(".pn-tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".pn-tab-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const target = btn.getAttribute("data-pntab");
+      document.getElementById("pn-panel-riwayat").style.display = target === "riwayat" ? "flex" : "none";
+      document.getElementById("pn-panel-input").style.display = target === "input" ? "flex" : "none";
+      document.getElementById("pn-panel-rekap").style.display = target === "rekap" ? "flex" : "none";
+      renderSemuaTampilanPanen();
+    });
+  });
+
+  // Filter Kategori
+  document.querySelectorAll(".pn-flt-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".pn-flt-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeFilter = btn.getAttribute("data-pnflt");
+      renderSemuaTampilanPanen();
+    });
+  });
+
+  // Kalkulasi Live ABW & Subtotal saat mengetik di Form
+  function updateLiveCalc() {
+    const ekor = Number(document.getElementById("pn-inp-ekor").value || 0);
+    const kg = Number(document.getElementById("pn-inp-kg").value || 0);
+    const harga = Number(document.getElementById("pn-inp-harga").value || 0);
+    const abw = ekor > 0 ? kg / ekor : 0;
+    const total = kg * harga;
+    document.getElementById("pn-live-calc").textContent = `${fmtNum(abw, 2)} kg • ${fmtRp(total)}`;
+  }
+
+  ["pn-inp-ekor", "pn-inp-kg", "pn-inp-harga"].forEach(id => {
+    document.getElementById(id).addEventListener("input", updateLiveCalc);
+  });
+
+  document.getElementById("pn-inp-tanggal").addEventListener("change", (e) => {
+    const autoUmur = hitungUmurDariTanggal(e.target.value, getKandangInfo().chickIn);
+    if (autoUmur !== "") document.getElementById("pn-inp-umur").value = autoUmur;
+  });
+
+  // Simpan Catatan Panen Baru
+  document.getElementById("btn-simpan-panen").addEventListener("click", () => {
+    const tanggal = document.getElementById("pn-inp-tanggal").value || new Date().toISOString().slice(0, 10);
+    const umur = Number(document.getElementById("pn-inp-umur").value || 0);
+    const jenis = document.getElementById("pn-inp-jenis").value;
+    const ekor = Number(document.getElementById("pn-inp-ekor").value || 0);
+    const kg = Number(document.getElementById("pn-inp-kg").value || 0);
+    const harga = Number(document.getElementById("pn-inp-harga").value || 0);
+    const pembeli = document.getElementById("pn-inp-pembeli").value.trim() || "-";
+
+    if (ekor <= 0 || kg <= 0) {
+      alert("Jumlah ekor dan total berat (Kg) wajib diisi lebih dari 0.");
+      return;
+    }
+
+    const entry = {
+      id: "pn_" + Date.now(),
+      tanggal,
+      umur,
+      jenis,
+      ekor,
+      kg,
+      harga,
+      pembeli
+    };
+
+    const list = loadManualPanen();
+    list.push(entry);
+    saveManualPanen(list);
+
+    // Sinkronisasi ke Firestore jika tersedia
+    try {
+      if (typeof db !== "undefined" && db && typeof currentUser !== "undefined" && currentUser) {
+        db.collection("users").doc(currentUser.uid).collection("panen_logs").add({
+          kandangId: getKandangInfo().id,
+          ...entry,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        }).catch(() => {});
+      }
+    } catch (_) {}
+
+    // Reset form & pindah ke tab Riwayat
+    ["pn-inp-ekor", "pn-inp-kg", "pn-inp-harga", "pn-inp-pembeli"].forEach(id => {
+      document.getElementById(id).value = "";
+    });
+    updateLiveCalc();
+    document.querySelector('.pn-tab-btn[data-pntab="riwayat"]').click();
+  });
+
+  // Render KPI, Daftar Riwayat & Rekap
+  function renderSemuaTampilanPanen() {
+    const info = getKandangInfo();
+    const semua = getSemuaDataPanen();
+
+    const totalMati = info.logs.reduce((acc, r) => acc + Number(r.mati || 0) + Number(r.afkir || 0), 0);
+    let totalEkor = 0, totalKg = 0, totalOmzet = 0;
+    let jarangEkor = 0, jarangKg = 0, rayaEkor = 0, rayaKg = 0;
+
+    semua.forEach(item => {
+      totalEkor += item.ekor;
+      totalKg += item.kg;
+      totalOmzet += item.kg * (item.harga || 0);
+
+      if (item.jenis === "Panen Raya") {
+        rayaEkor += item.ekor;
+        rayaKg += item.kg;
+      } else {
+        jarangEkor += item.ekor;
+        jarangKg += item.kg;
+      }
+    });
+
+    const sisaAyam = Math.max(0, info.popAwal - totalMati - totalEkor);
+    const persenPanen = info.popAwal > 0 ? (totalEkor / info.popAwal) * 100 : 0;
+    const avgAbw = totalEkor > 0 ? totalKg / totalEkor : 0;
+    const avgHarga = totalKg > 0 ? totalOmzet / totalKg : 0;
+
+    document.getElementById("pn-badge-count").textContent = semua.length;
+    document.getElementById("pn-header-sisa").textContent = `${fmtNum(sisaAyam)} Ekor`;
+    document.getElementById("pn-kpi-ekor").textContent = `${fmtNum(totalEkor)} Ekor`;
+    document.getElementById("pn-kpi-persen").textContent = `${fmtNum(persenPanen, 1)}% dari DOC (${fmtNum(info.popAwal)})`;
+    document.getElementById("pn-kpi-kg").textContent = `${fmtNum(totalKg, 1)} Kg`;
+    document.getElementById("pn-kpi-abw").textContent = `Rata2: ${fmtNum(avgAbw, 2)} kg/ekor`;
+    document.getElementById("pn-kpi-omzet").textContent = fmtRp(totalOmzet);
+    document.getElementById("pn-kpi-harga").textContent = `Harga rata-rata: ${fmtRp(avgHarga)}/kg`;
+
+    // Render Tab 3: Ringkasan Kategori
+    const boxRekap = document.getElementById("pn-ringkasan-kategori");
+    if (boxRekap) {
+      boxRekap.innerHTML = `
+        <strong style="font-size:13px; color:#f4f4f5; display:block; margin-bottom:8px;">📊 Perbandingan Penjarangan vs Panen Raya</strong>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:11.5px;">
+          <div style="background:#0f1114; border:1px solid #27272a; border-radius:9px; padding:9px;">
+            <span style="color:#fbbf24; font-weight:800;">🔸 Penjarangan</span>
+            <div style="margin-top:4px; color:#e5e7eb;"><b>${fmtNum(jarangEkor)}</b> ekor</div>
+            <div style="color:#9ca3af;">${fmtNum(jarangKg, 1)} kg (ABW ${jarangEkor > 0 ? fmtNum(jarangKg / jarangEkor, 2) : "0,00"} kg)</div>
+          </div>
+          <div style="background:#0f1114; border:1px solid #27272a; border-radius:9px; padding:9px;">
+            <span style="color:#34d399; font-weight:800;">🔹 Panen Raya</span>
+            <div style="margin-top:4px; color:#e5e7eb;"><b>${fmtNum(rayaEkor)}</b> ekor</div>
+            <div style="color:#9ca3af;">${fmtNum(rayaKg, 1)} kg (ABW ${rayaEkor > 0 ? fmtNum(rayaKg / rayaEkor, 2) : "0,00"} kg)</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Render Tab 1: Daftar Kartu Riwayat
+    const wadah = document.getElementById("pn-daftar-riwayat");
+    const filtered = semua.filter(x => activeFilter === "SEMUA" || x.jenis === activeFilter);
+
+    if (filtered.length === 0) {
+      wadah.innerHTML = `<div style="text-align:center; color:#6b7280; font-size:12px; padding:18px;">Belum ada catatan panen / penjarangan.</div>`;
+      return;
+    }
+
+    wadah.innerHTML = filtered.slice().reverse().map(item => {
+      const abw = item.ekor > 0 ? item.kg / item.ekor : 0;
+      const subtotal = item.kg * (item.harga || 0);
+      const isRaya = item.jenis === "Panen Raya";
+
+      return `
+        <div class="pn-log-item ${isRaya ? "" : "pn-log-jarang"}">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+            <div>
+              <span style="font-weight:800; color:#f4f4f5;">📅 ${item.tanggal}</span>
+              <span style="font-size:11px; color:#9ca3af; margin-left:4px;">(H-${item.umur})</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span class="pn-badge ${isRaya ? "pn-badge-raya" : "pn-badge-jarang"}">${item.jenis}</span>
+              ${item.sumber === "Manual"
+                ? `<button type="button" class="btn-hapus-pn" data-pnid="${item.id}" style="background:none; border:none; color:#f87171; font-size:12px; cursor:pointer;">✕</button>`
+                : `<span style="font-size:10px; color:#6b7280;">Auto</span>`
+              }
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:#e5e7eb; margin-bottom:3px;">
+            <span><b>${fmtNum(item.ekor)}</b> ekor • <b style="color:#60a5fa;">${fmtNum(item.kg, 1)} kg</b></span>
+            <span style="color:#fbbf24; font-weight:700;">ABW ${fmtNum(abw, 2)} kg</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:11px; color:#9ca3af;">
+            <span>Bakul: ${item.pembeli}</span>
+            <span style="color:#34d399; font-weight:700;">${subtotal > 0 ? fmtRp(subtotal) : ""}</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    wadah.querySelectorAll(".btn-hapus-pn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (typeof currentUser !== "undefined" && currentUser && currentUser.role === "ABK") {
+          alert("Akun ABK tidak memiliki izin menghapus data panen.");
+          return;
+        }
+        if (!confirm("Hapus catatan panen ini?")) return;
+        const id = btn.getAttribute("data-pnid");
+        saveManualPanen(loadManualPanen().filter(x => x.id !== id));
+        renderSemuaTampilanPanen();
+      });
+    });
+  }
+
+  // Export CSV
+  document.getElementById("btn-export-panen-csv").addEventListener("click", () => {
+    const info = getKandangInfo();
+    const data = getSemuaDataPanen();
+    if (data.length === 0) {
+      alert("Belum ada data panen untuk diunduh.");
+      return;
+    }
+    const header = ["Tanggal", "Umur_Hari", "Kategori", "Jumlah_Ekor", "Tonase_Kg", "ABW_Kg", "Harga_Per_Kg", "Total_Rp", "Pembeli", "Sumber"];
+    const rows = data.map(d => {
+      const abw = d.ekor > 0 ? (d.kg / d.ekor).toFixed(2) : "0.00";
+      const total = Math.round(d.kg * (d.harga || 0));
+      return [d.tanggal, d.umur, d.jenis, d.ekor, d.kg, abw, d.harga || 0, total, `"${d.pembeli}"`, d.sumber].join(",");
+    });
+
+    const csv = "data:text/csv;charset=utf-8," + [header.join(","), ...rows].join("\n");
+    const link = document.createElement("a");
+    link.setAttribute("href", encodeURI(csv));
+    link.setAttribute("download", `Laporan_Panen_${info.id}_${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  });
+
+  setTimeout(renderSemuaTampilanPanen, 800);
+})();
+</script>
+<!-- === SELESAI FITUR RIWAYAT PANEN & PENJARANGAN BROILERKU (FULL) === -->
+    <!-- === MULAI FITUR KALKULATOR KEBUTUHAN & ORDER PAKAN BROILERKU (FULL) === -->
+<style>
+  /* Tombol Pemicu (Otomatis masuk ke menu ⚡ Fitur / #bk-quick-list) */
+  #btn-buka-pakan {
+    position: fixed;
+    bottom: 276px;
+    right: 0;
+    background: linear-gradient(135deg, #d97706, #b45309);
+    color: #ffffff;
+    border: 1px solid #fbbf24;
+    border-right: none;
+    border-radius: 22px 0 0 22px;
+    padding: 9px 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    box-shadow: -3px 4px 12px rgba(0, 0, 0, 0.45);
+    cursor: pointer;
+    z-index: 9996;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Modal Utama Perhitungan & Order Pakan */
+  #modal-order-pakan {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(2px);
+    z-index: 10007;
+    justify-content: center;
+    align-items: flex-end;
+  }
+  .pk-box {
+    background: #121417;
+    border-top: 1px solid #27272a;
+    width: 100%;
+    max-width: 480px;
+    max-height: 92vh;
+    border-radius: 18px 18px 0 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: #f4f4f5;
+  }
+  .pk-header {
+    background: #181b20;
+    border-bottom: 1px solid #27272a;
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .pk-subbar {
+    background: #15181e;
+    border-bottom: 1px solid #27272a;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: #d1d5db;
+  }
+  .pk-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    background: #0f1114;
+    border-bottom: 1px solid #27272a;
+  }
+  .pk-tab-btn {
+    padding: 10px 4px;
+    background: none;
+    border: none;
+    border-bottom: 2.5px solid transparent;
+    color: #9ca3af;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .pk-tab-btn.active {
+    color: #ffffff;
+    border-bottom-color: #f59e0b;
+    background: #181b20;
+  }
+  .pk-body {
+    padding: 14px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .pk-card {
+    background: #181b20;
+    border: 1px solid #27272a;
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .pk-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+  .pk-field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #d1d5db;
+    margin-bottom: 4px;
+  }
+  .pk-field input,
+  .pk-field select {
+    width: 100%;
+    box-sizing: border-box;
+    background: #0f1114;
+    border: 1px solid #3f3f46;
+    color: #f4f4f5;
+    padding: 8px 9px;
+    border-radius: 8px;
+    font-size: 12px;
+    outline: none;
+  }
+  .pk-field input:focus,
+  .pk-field select:focus {
+    border-color: #f59e0b;
+  }
+  .pk-chip-row {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+  .pk-chip {
+    padding: 4px 8px;
+    border-radius: 7px;
+    border: 1px solid #3f3f46;
+    background: #0f1114;
+    color: #d1d5db;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .pk-chip.active {
+    background: #d97706;
+    border-color: #fbbf24;
+    color: #ffffff;
+  }
+  .pk-result-hero {
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid #f59e0b;
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .pk-result-ok {
+    background: rgba(22, 163, 74, 0.14);
+    border: 1px solid #22c55e;
+  }
+  .pk-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin: 9px 0;
+  }
+  .pk-kpi-pill {
+    background: rgba(0, 0, 0, 0.35);
+    border-radius: 8px;
+    padding: 7px 5px;
+    text-align: center;
+  }
+  .pk-kpi-pill small {
+    display: block;
+    font-size: 9.5px;
+    color: #d1d5db;
+  }
+  .pk-kpi-pill strong {
+    display: block;
+    font-size: 12.5px;
+    margin-top: 2px;
+    color: #ffffff;
+  }
+  .pk-fase-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.32);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 6px 9px;
+    font-size: 11.5px;
+    margin-top: 5px;
+  }
+  .pk-btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .pk-btn-primary {
+    padding: 10px 8px;
+    border-radius: 10px;
+    border: none;
+    font-weight: 800;
+    font-size: 12px;
+    cursor: pointer;
+    color: #ffffff;
+    background: linear-gradient(135deg, #d97706, #b45309);
+  }
+  .pk-btn-wa {
+    padding: 10px 8px;
+    border-radius: 10px;
+    border: none;
+    font-weight: 800;
+    font-size: 12px;
+    cursor: pointer;
+    color: #ffffff;
+    background: linear-gradient(135deg, #16a34a, #15803d);
+  }
+  .pk-table-wrap {
+    overflow-x: auto;
+    border: 1px solid #27272a;
+    border-radius: 10px;
+  }
+  .pk-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    text-align: right;
+    background: #0f1114;
+  }
+  .pk-table th,
+  .pk-table td {
+    padding: 7px 6px;
+    border-bottom: 1px solid #1f242d;
+    white-space: nowrap;
+  }
+  .pk-table th {
+    background: #181b20;
+    color: #d1d5db;
+    font-weight: 700;
+  }
+  .pk-table th:first-child,
+  .pk-table td:first-child {
+    text-align: left;
+  }
+  .pk-po-item {
+    background: #181b20;
+    border: 1px solid #27272a;
+    border-left: 4px solid #f59e0b;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    font-size: 11.5px;
+  }
+  .pk-po-done {
+    border-left-color: #22c55e;
+    opacity: 0.85;
+  }
+</style>
+
+<!-- Tombol Pemicu Order Pakan -->
+<button id="btn-buka-pakan" type="button" title="Hitung Kebutuhan & Order Pakan">🌾 Order Pakan</button>
+
+<!-- Modal Utama Kebutuhan & Order Pakan -->
+<div id="modal-order-pakan">
+  <div class="pk-box">
+    <div class="pk-header">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button id="btn-tutup-pakan" type="button" style="background:#27272a; border:1px solid #3f3f46; color:#f4f4f5; font-size:12px; font-weight:700; padding:6px 12px; border-radius:10px; cursor:pointer;">← Kembali</button>
+        <div>
+          <h3 style="margin:0; font-size:15px;">Kebutuhan & Order Pakan</h3>
+          <small id="pk-kandang-label" style="font-size:11px; color:#fbbf24;">Kandang Aktif</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="pk-subbar">
+      <span id="pk-header-info">Umur H-0 • 0 Ekor</span>
+      <strong id="pk-header-habis" style="color:#34d399;">Stok cukup: 0 hr</strong>
+    </div>
+
+    <!-- Navigasi 3 Tab -->
+    <div class="pk-tabs">
+      <button type="button" class="pk-tab-btn active" data-pktab="hitung">🧮 Hitung Order</button>
+      <button type="button" class="pk-tab-btn" data-pktab="jadwal">📅 Jadwal Harian</button>
+      <button type="button" class="pk-tab-btn" data-pktab="riwayat">📦 Riwayat PO (<span id="pk-badge-count">0</span>)</button>
+    </div>
+
+    <!-- PANEL 1: KALKULATOR ORDER PAKAN -->
+    <div class="pk-body" id="pk-panel-hitung">
+      <div class="pk-card">
+        <div class="pk-form-grid">
+          <div class="pk-field">
+            <label>Ayam Hidup Saat Ini (Ekor)</label>
+            <input type="number" id="pk-populasi" min="0" value="12200" />
+          </div>
+          <div class="pk-field">
+            <label>Usia Ayam Hari Ini (H-)</label>
+            <input type="number" id="pk-umur" min="0" max="60" value="19" />
+          </div>
+          <div class="pk-field">
+            <label>Order Untuk (Hari ke Depan)</label>
+            <input type="number" id="pk-durasi" min="1" max="42" value="7" />
+          </div>
+          <div class="pk-field">
+            <label>Target Panen Raya (H-)</label>
+            <input type="number" id="pk-target-panen" min="20" max="50" value="35" />
+          </div>
+        </div>
+
+        <div class="pk-chip-row" id="pk-durasi-chips">
+          <button type="button" class="pk-chip" data-days="3">3 Hari</button>
+          <button type="button" class="pk-chip" data-days="5">5 Hari</button>
+          <button type="button" class="pk-chip active" data-days="7">7 Hari</button>
+          <button type="button" class="pk-chip" data-days="10">10 Hari</button>
+          <button type="button" class="pk-chip" data-days="panen">Sampai Panen</button>
+        </div>
+      </div>
+
+      <div class="pk-card">
+        <div class="pk-form-grid">
+          <div class="pk-field">
+            <label>Stok Gudang Saat Ini (Sak)</label>
+            <input type="number" id="pk-stok-sak" min="0" step="0.5" value="0" />
+          </div>
+          <div class="pk-field">
+            <label>Berat per Sak (Kg)</label>
+            <select id="pk-berat-sak">
+              <option value="50" selected>50 Kg / Sak</option>
+              <option value="40">40 Kg / Sak</option>
+              <option value="25">25 Kg / Sak</option>
+            </select>
+          </div>
+          <div class="pk-field">
+            <label>Kurva Standar Strain</label>
+            <select id="pk-strain">
+              <option value="standar" selected>Standar Closed-House</option>
+              <option value="cobb">Cobb 500 (+3% FI)</option>
+              <option value="ross">Ross 308 (-2% FI)</option>
+            </select>
+          </div>
+          <div class="pk-field">
+            <label>Koreksi Nafsu Makan / Suhu</label>
+            <select id="pk-koreksi">
+              <option value="-15">-15% (Panas Ekstrem / Sakit)</option>
+              <option value="-10">-10% (Agak Panas / Turun)</option>
+              <option value="-5">-5% (Sedikit Turun)</option>
+              <option value="0" selected>0% (Normal Optimal)</option>
+              <option value="5">+5% (Sejuk / Agresif)</option>
+              <option value="10">+10% (Dingin / Kejar Bobot)</option>
+            </select>
+          </div>
+          <div class="pk-field">
+            <label>Rencana Penjarangan (Ekor)</label>
+            <input type="number" id="pk-jarang-ekor" min="0" placeholder="0 (Opsional)" />
+          </div>
+          <div class="pk-field">
+            <label>Umur Penjarangan (H-)</label>
+            <input type="number" id="pk-jarang-umur" min="15" max="45" placeholder="Misal: 26" />
+          </div>
+          <div class="pk-field">
+            <label>Buffer Cadangan (%)</label>
+            <input type="number" id="pk-buffer" min="0" max="30" step="1" value="5" />
+          </div>
+          <div class="pk-field">
+            <label>Asumsi Mati/Afkir (%/hari)</label>
+            <input type="number" id="pk-mort" min="0" max="2" step="0.01" value="0.08" />
+          </div>
+          <div class="pk-field" style="grid-column: span 2;">
+            <label>Harga Pakan / Kg (Rp, Opsional untuk Estimasi Biaya)</label>
+            <input type="number" id="pk-harga-kg" min="0" step="100" placeholder="Contoh: 8800 (kosongkan jika tidak perlu)" />
+          </div>
+        </div>
+
+        <label style="display:flex; align-items:center; gap:7px; margin-top:9px; font-size:11px; color:#d1d5db; cursor:pointer;">
+          <input type="checkbox" id="pk-kurangi-po" checked />
+          Kurangi otomatis dengan PO pakan berstatus <b>Dipesan</b> (<span id="pk-pending-po-label">0 sak</span>)
+        </label>
+      </div>
+
+      <!-- Hasil Rekomendasi Order -->
+      <div id="pk-hasil-box" class="pk-result-hero"></div>
+    </div>
+
+    <!-- PANEL 2: PROYEKSI KEBUTUHAN HARIAN -->
+    <div class="pk-body" id="pk-panel-jadwal" style="display:none;">
+      <div style="font-size:11.5px; color:#d1d5db;">
+        Rincian konsumsi pakan per hari berdasarkan usia ayam, koreksi suhu/nafsu makan, mortalitas harian, dan rencana penjarangan.
+      </div>
+      <div class="pk-table-wrap">
+        <table class="pk-table">
+          <thead>
+            <tr>
+              <th>Umur</th>
+              <th>Fase</th>
+              <th>Ekor</th>
+              <th>g/ekor</th>
+              <th>Kg/hr</th>
+              <th>Sak</th>
+            </tr>
+          </thead>
+          <tbody id="pk-tbody-jadwal"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PANEL 3: RIWAYAT DRAFT / PO ORDER PAKAN -->
+    <div class="pk-body" id="pk-panel-riwayat" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:12px; font-weight:700; color:#e5e7eb;">Daftar PO Order Pakan:</span>
+        <button type="button" id="btn-hapus-semua-po" style="background:none; border:none; color:#f87171; font-size:11px; font-weight:700; cursor:pointer;">Hapus Semua</button>
+      </div>
+      <div id="pk-daftar-po"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  // 1. Bersihkan duplikat elemen bila skrip ditempel ulang
+  const dupBtns = document.querySelectorAll("#btn-buka-pakan");
+  if (dupBtns.length > 1) {
+    for (let i = 0; i < dupBtns.length - 1; i++) dupBtns[i].remove();
+  }
+  const dupModals = document.querySelectorAll("#modal-order-pakan");
+  if (dupModals.length > 1) {
+    for (let i = 0; i < dupModals.length - 1; i++) dupModals[i].remove();
+  }
+
+  const modal = document.getElementById("modal-order-pakan");
+  const btnBuka = document.getElementById("btn-buka-pakan");
+  const btnTutup = document.getElementById("btn-tutup-pakan");
+  if (!modal || !btnBuka) return;
+
+  // Standar konsumsi pakan harian (gram/ekor/hari) usia H-0 s.d. H-42
+  const BASE_FI_GRAM = [
+    11, 13, 15, 18, 22, 26, 30, 35,          // H-0  .. H-7  (Pre-Starter)
+    40, 45, 51, 57, 63, 69, 76,              // H-8  .. H-14 (Starter awal)
+    83, 90, 97, 104, 111, 118, 125,          // H-15 .. H-21 (Starter akhir)
+    131, 137, 143, 149, 154, 159, 164,       // H-22 .. H-28 (Grower)
+    168, 172, 176, 179, 182, 185, 188,       // H-29 .. H-35 (Finisher)
+    190, 192, 194, 195, 196, 197, 198        // H-36 .. H-42 (Finisher lanjut)
+  ];
+
+  const STRAIN_MULT = { standar: 1.0, cobb: 1.03, ross: 0.98 };
+  const FASE_ORDER = ["Pre-Starter", "Starter", "Grower", "Finisher"];
+
+  let lastCalc = null;
+
+  // 2. Masukkan otomatis ke tombol gabungan (⚡ Fitur)
+  function pasangKeQuickTools() {
+    const quickList = document.getElementById("bk-quick-list");
+    if (quickList && btnBuka.parentElement !== quickList) {
+      quickList.appendChild(btnBuka);
+    }
+  }
+  pasangKeQuickTools();
+  setTimeout(pasangKeQuickTools, 500);
+
+  function escHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function fmtNum(n, dec = 0) {
+    return Number(n || 0).toLocaleString("id-ID", {
+      minimumFractionDigits: dec,
+      maximumFractionDigits: dec
+    });
+  }
+
+  function fmtRp(n) {
+    return "Rp " + Math.round(Number(n || 0)).toLocaleString("id-ID");
+  }
+
+  function getFasePakan(umur) {
+    if (umur <= 7) return "Pre-Starter";
+    if (umur <= 21) return "Starter";
+    if (umur <= 28) return "Grower";
+    return "Finisher";
+  }
+
+  function getIntakeGram(umur, strain) {
+    const idx = Math.max(0, Math.min(BASE_FI_GRAM.length - 1, Math.round(umur)));
+    const mult = STRAIN_MULT[strain] || 1.0;
+    return BASE_FI_GRAM[idx] * mult;
+  }
+
+  function getKandangSnapshot() {
+    let id = "default";
+    let nama = "Kandang Aktif";
+    let popAwal = 12500;
+    let chickIn = "";
+    let stokSak = null;
+    let logs = [];
+
+    try {
+      if (typeof currentKandang !== "undefined" && currentKandang) {
+        id = currentKandang.id || currentKandang.kode || currentKandang.nama || "default";
+        nama = currentKandang.nama || currentKandang.name || id;
+        popAwal = Number(currentKandang.populasiAwal || currentKandang.populasi || currentKandang.doc || 12500);
+        chickIn = currentKandang.chickIn || "";
+        if (currentKandang.stokPakanSak !== undefined) stokSak = Number(currentKandang.stokPakanSak);
+        else if (currentKandang.stokGudang !== undefined) stokSak = Number(currentKandang.stokGudang);
+
+        if (Array.isArray(currentKandang.logs)) logs = currentKandang.logs;
+        else if (Array.isArray(currentKandang.riwayat)) logs = currentKandang.riwayat;
+        else if (Array.isArray(currentKandang.data)) logs = currentKandang.data;
+      }
+      if (!chickIn) {
+        const smpCfg = JSON.parse(localStorage.getItem("broilerku_sampling_schedule_v1") || "null");
+        if (smpCfg && smpCfg.chickIn) chickIn = smpCfg.chickIn;
+      }
+      if (logs.length === 0 && typeof allData !== "undefined" && Array.isArray(allData)) {
+        logs = allData;
+      }
+    } catch (_) {}
+
+    const safeId = String(id).replace(/\s+/g, "_");
+    const totalMati = logs.reduce((acc, r) => acc + Number(r.mati || 0) + Number(r.afkir || 0), 0);
+    let totalPanen = logs.reduce((acc, r) => acc + Number(r.panenEkor || r.panen || r.ekorPanen || 0), 0);
+    try {
+      const manualPanen = JSON.parse(localStorage.getItem("broilerku_panen_logs_v1_" + safeId) || "[]");
+      totalPanen += manualPanen.reduce((acc, p) => acc + Number(p.ekor || 0), 0);
+    } catch (_) {}
+
+    const hidup = logs.length > 0 || totalPanen > 0
+      ? Math.max(0, popAwal - totalMati - totalPanen)
+      : 12200;
+
+    let umur = 19;
+    if (chickIn) {
+      const [y, m, d] = chickIn.split("-").map(Number);
+      const start = new Date(y, m - 1, d);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diff = Math.floor((today - start) / 86400000);
+      if (diff >= 0 && diff <= 60) umur = diff;
+    }
+
+    return { id: safeId, nama, hidup, umur, stokSak };
+  }
+
+  function getPoStorageKey() {
+    return "broilerku_order_pakan_po_v1_" + getKandangSnapshot().id;
+  }
+
+  function loadPoList() {
+    try {
+      return JSON.parse(localStorage.getItem(getPoStorageKey()) || "[]");
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function savePoList(list) {
+    localStorage.setItem(getPoStorageKey(), JSON.stringify(list.slice(0, 40)));
+    updatePoBadge();
+  }
+
+  function getPendingPoSak() {
+    return loadPoList()
+      .filter(p => p.status === "Dipesan")
+      .reduce((acc, p) => acc + Number(p.orderSak || 0), 0);
+  }
+
+  function updatePoBadge() {
+    const list = loadPoList();
+    const badge = document.getElementById("pk-badge-count");
+    const pendingLbl = document.getElementById("pk-pending-po-label");
+    if (badge) badge.textContent = list.length;
+    if (pendingLbl) pendingLbl.textContent = `${fmtNum(getPendingPoSak())} sak`;
+  }
+
+  // Hitung proyeksi harian & rekomendasi order per fase
+  function hitungKebutuhanPakan() {
+    const popAwalPeriode = Math.max(0, Number(document.getElementById("pk-populasi").value || 0));
+    const umurMulai = Math.max(0, Math.min(55, Number(document.getElementById("pk-umur").value || 0)));
+    const targetPanen = Math.max(umurMulai + 1, Math.min(60, Number(document.getElementById("pk-target-panen").value || 35)));
+    const durasiInput = Math.max(1, Number(document.getElementById("pk-durasi").value || 7));
+    const stokGudangSak = Math.max(0, Number(document.getElementById("pk-stok-sak").value || 0));
+    const beratSak = Math.max(1, Number(document.getElementById("pk-berat-sak").value || 50));
+    const strain = document.getElementById("pk-strain").value;
+    const koreksiPct = Number(document.getElementById("pk-koreksi").value || 0);
+    const jarangEkor = Math.max(0, Number(document.getElementById("pk-jarang-ekor").value || 0));
+    const jarangUmur = Number(document.getElementById("pk-jarang-umur").value || 0);
+    const bufferPct = Math.max(0, Number(document.getElementById("pk-buffer").value || 0));
+    const mortPct = Math.max(0, Number(document.getElementById("pk-mort").value || 0));
+    const hargaPerKg = Math.max(0, Number(document.getElementById("pk-harga-kg").value || 0));
+    const kurangiPo = document.getElementById("pk-kurangi-po").checked;
+
+    const pendingPoSak = getPendingPoSak();
+    const tersediaSak = stokGudangSak + (kurangiPo ? pendingPoSak : 0);
+    const tersediaKg = tersediaSak * beratSak;
+
+    const umurAkhir = Math.min(targetPanen - 1, umurMulai + durasiInput - 1);
+    const jadwal = [];
+    const kgPerFase = { "Pre-Starter": 0, Starter: 0, Grower: 0, Finisher: 0 };
+
+    let ekorAktif = popAwalPeriode;
+    let totalRawKg = 0;
+    let sisaSimulasiStokKg = tersediaKg;
+    let hariCukupStok = 0;
+    let stokMasihAda = tersediaKg > 0;
+
+    for (let u = umurMulai; u <= umurAkhir; u++) {
+      if (jarangEkor > 0 && jarangUmur > 0 && u === jarangUmur) {
+        ekorAktif = Math.max(0, ekorAktif - jarangEkor);
+      }
+      const fase = getFasePakan(u);
+      const fiGram = getIntakeGram(u, strain) * (1 + koreksiPct / 100);
+      const kgHari = (ekorAktif * fiGram) / 1000;
+
+      totalRawKg += kgHari;
+      kgPerFase[fase] += kgHari;
+
+      if (stokMasihAda) {
+        if (sisaSimulasiStokKg >= kgHari) {
+          sisaSimulasiStokKg -= kgHari;
+          hariCukupStok++;
+        } else {
+          hariCukupStok += kgHari > 0 ? sisaSimulasiStokKg / kgHari : 0;
+          sisaSimulasiStokKg = 0;
+          stokMasihAda = false;
+        }
+      }
+
+      jadwal.push({
+        umur: u,
+        fase,
+        ekor: Math.round(ekorAktif),
+        fiGram,
+        kgHari,
+        sakHari: kgHari / beratSak
+      });
+
+      ekorAktif = Math.max(0, ekorAktif * (1 - mortPct / 100));
+    }
+
+    const totalGrossKg = totalRawKg * (1 + bufferPct / 100);
+    const netOrderKg = Math.max(0, totalGrossKg - tersediaKg);
+    const orderSak = netOrderKg > 0 ? Math.ceil(netOrderKg / beratSak) : 0;
+
+    // Alokasi pengurangan stok ke fase paling awal lebih dulu, lalu bagi orderSak per fase
+    let sisaPengurangKg = tersediaKg;
+    const netKgFase = {};
+    let sumNetFaseKg = 0;
+    FASE_ORDER.forEach(f => {
+      const grossF = kgPerFase[f] * (1 + bufferPct / 100);
+      const potong = Math.min(grossF, sisaPengurangKg);
+      sisaPengurangKg -= potong;
+      netKgFase[f] = Math.max(0, grossF - potong);
+      sumNetFaseKg += netKgFase[f];
+    });
+
+    const rincianFase = [];
+    if (orderSak > 0 && sumNetFaseKg > 0) {
+      const aktifFase = FASE_ORDER.filter(f => netKgFase[f] > 0.01);
+      let teralokasi = 0;
+      aktifFase.forEach((f, idx) => {
+        let sakF = 0;
+        if (idx === aktifFase.length - 1) {
+          sakF = Math.max(0, orderSak - teralokasi);
+        } else {
+          sakF = Math.round((netKgFase[f] / sumNetFaseKg) * orderSak);
+          teralokasi += sakF;
+        }
+        if (sakF > 0) rincianFase.push({ fase: f, sak: sakF, kg: sakF * beratSak });
+      });
+    }
+
+    const estimasiBiaya = hargaPerKg > 0 ? orderSak * beratSak * hargaPerKg : 0;
+
+    lastCalc = {
+      kandang: getKandangSnapshot().nama,
+      populasi: popAwalPeriode,
+      umurMulai,
+      umurAkhir,
+      jumlahHari: jadwal.length,
+      beratSak,
+      stokGudangSak,
+      pendingPoSak: kurangiPo ? pendingPoSak : 0,
+      totalRawKg,
+      totalGrossKg,
+      netOrderKg,
+      orderSak,
+      hariCukupStok,
+      rincianFase,
+      estimasiBiaya,
+      jadwal
+    };
+
+    renderHasil(lastCalc);
+    renderJadwalHarian(jadwal);
+    updatePoBadge();
+  }
+
+  function renderHasil(res) {
+    document.getElementById("pk-header-info").textContent = `Umur H-${res.umurMulai} s.d. H-${res.umurAkhir} • ${fmtNum(res.populasi)} Ekor`;
+    const habisEl = document.getElementById("pk-header-habis");
+    if (res.hariCukupStok < 2) {
+      habisEl.style.color = "#f87171";
+      habisEl.textContent = `Stok kritis: ${fmtNum(res.hariCukupStok, 1)} hr`;
+    } else if (res.hariCukupStok < 4) {
+      habisEl.style.color = "#fbbf24";
+      habisEl.textContent = `Stok cukup: ${fmtNum(res.hariCukupStok, 1)} hr`;
+    } else {
+      habisEl.style.color = "#34d399";
+      habisEl.textContent = `Stok cukup: ${fmtNum(res.hariCukupStok, 1)} hr`;
+    }
+
+    const box = document.getElementById("pk-hasil-box");
+    const cukup = res.orderSak === 0;
+    box.className = cukup ? "pk-result-hero pk-result-ok" : "pk-result-hero";
+
+    const faseHtml = res.rincianFase.length > 0
+      ? res.rincianFase.map(item => `
+          <div class="pk-fase-row">
+            <span>Pakan <b>${item.fase}</b></span>
+            <strong style="color:#fbbf24;">${fmtNum(item.sak)} sak (${fmtNum(item.kg)} kg)</strong>
+          </div>
+        `).join("")
+      : `<div style="font-size:11.5px; color:#dcfce7; margin-top:4px;">Stok gudang + PO aktif sudah mencukupi kebutuhan ${res.jumlahHari} hari ke depan.</div>`;
+
+    box.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:12px; font-weight:800; color:${cukup ? "#dcfce7" : "#fef3c7"};">
+          ${cukup ? "✅ STOK PAKAN MENCUKUPI" : "📦 REKOMENDASI ORDER PAKAN"}
+        </span>
+        <strong style="font-size:16px; color:${cukup ? "#4ade80" : "#fbbf24"};">
+          ${fmtNum(res.orderSak)} Sak
+        </strong>
+      </div>
+
+      <div class="pk-kpi-grid">
+        <div class="pk-kpi-pill">
+          <small>Butuh + Buffer</small>
+          <strong>${fmtNum(res.totalGrossKg, 0)} kg</strong>
+        </div>
+        <div class="pk-kpi-pill">
+          <small>Tersedia (Stok+PO)</small>
+          <strong>${fmtNum(res.stokGudangSak + res.pendingPoSak, 1)} sak</strong>
+        </div>
+        <div class="pk-kpi-pill">
+          <small>Tonase Order</small>
+          <strong>${fmtNum(res.orderSak * res.beratSak, 0)} kg</strong>
+        </div>
+      </div>
+
+      ${faseHtml}
+
+      ${res.estimasiBiaya > 0
+        ? `<div style="font-size:11px; color:#fde68a; margin-top:7px; text-align:right;">Estimasi Nilai Order: <b>${fmtRp(res.estimasiBiaya)}</b></div>`
+        : ""
+      }
+
+      ${!cukup ? `
+        <div class="pk-btn-row">
+          <button type="button" id="btn-simpan-po" class="pk-btn-primary">💾 Simpan PO</button>
+          <button type="button" id="btn-salin-wa-pakan" class="pk-btn-wa">📲 Salin Order WA</button>
+        </div>
+      ` : ""}
+    `;
+
+    const btnSimpanPo = document.getElementById("btn-simpan-po");
+    if (btnSimpanPo) {
+      btnSimpanPo.addEventListener("click", () => {
+        const now = new Date();
+        const poItem = {
+          id: Date.now(),
+          tanggal: now.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }),
+          periode: `H-${res.umurMulai} s.d. H-${res.umurAkhir}`,
+          orderSak: res.orderSak,
+          totalKg: res.orderSak * res.beratSak,
+          rincianFase: res.rincianFase,
+          estimasiBiaya: res.estimasiBiaya,
+          status: "Dipesan"
+        };
+        const list = loadPoList();
+        list.unshift(poItem);
+        savePoList(list);
+
+        try {
+          if (typeof db !== "undefined" && db && typeof currentUser !== "undefined" && currentUser) {
+            db.collection("users").doc(currentUser.uid).collection("order_pakan_logs").add({
+              kandangId: getKandangSnapshot().id,
+              ...poItem,
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            }).catch(() => {});
+          }
+        } catch (_) {}
+
+        hitungKebutuhanPakan();
+        btnSimpanPo.textContent = "✅ PO Tersimpan";
+      });
+    }
+
+    const btnSalinWa = document.getElementById("btn-salin-wa-pakan");
+    if (btnSalinWa) {
+      btnSalinWa.addEventListener("click", () => {
+        const barisFase = res.rincianFase
+          .map(f => `- ${f.fase}: ${f.sak} sak (${fmtNum(f.kg)} kg)`)
+          .join("\n");
+        const pesan = [
+          `*ORDER PAKAN BROILER - ${res.kandang}*`,
+          `Umur saat ini: H-${res.umurMulai} (${fmtNum(res.populasi)} ekor)`,
+          `Kebutuhan periode: H-${res.umurMulai} s.d. H-${res.umurAkhir} (${res.jumlahHari} hari)`,
+          `Sisa stok gudang: ${fmtNum(res.stokGudangSak, 1)} sak`,
+          ``,
+          `*Rincian Order (${res.beratSak} kg/sak):*`,
+          barisFase,
+          `*Total Order: ${res.orderSak} sak (${fmtNum(res.orderSak * res.beratSak)} kg)*`
+        ].join("\n");
+
+        const selesaiSalin = () => {
+          btnSalinWa.textContent = "✅ Format WA Tersalin";
+          setTimeout(() => { btnSalinWa.textContent = "📲 Salin Order WA"; }, 2000);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(pesan).then(selesaiSalin).catch(() => {
+            salinFallback(pesan);
+            selesaiSalin();
+          });
+        } else {
+          salinFallback(pesan);
+          selesaiSalin();
+        }
+      });
+    }
+  }
+
+  function salinFallback(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+  }
+
+  function renderJadwalHarian(jadwal) {
+    const tbody = document.getElementById("pk-tbody-jadwal");
+    if (!tbody) return;
+    tbody.innerHTML = jadwal.map(row => `
+      <tr>
+        <td style="font-weight:700; color:#f4f4f5;">H-${row.umur}</td>
+        <td style="color:#fbbf24;">${row.fase}</td>
+        <td>${fmtNum(row.ekor)}</td>
+        <td>${fmtNum(row.fiGram, 0)} g</td>
+        <td style="color:#60a5fa; font-weight:700;">${fmtNum(row.kgHari, 1)}</td>
+        <td>${fmtNum(row.sakHari, 1)}</td>
+      </tr>
+    `).join("");
+  }
+
+  function renderRiwayatPo() {
+    const wadah = document.getElementById("pk-daftar-po");
+    const list = loadPoList();
+    if (!wadah) return;
+
+    if (list.length === 0) {
+      wadah.innerHTML = `<div style="text-align:center; color:#6b7280; font-size:12px; padding:18px;">Belum ada PO order pakan tersimpan.</div>`;
+      return;
+    }
+
+    wadah.innerHTML = list.map(item => {
+      const done = item.status === "Diterima";
+      const rincianStr = (item.rincianFase || [])
+        .map(f => `${escHtml(f.fase)}: ${f.sak} sak`)
+        .join(" • ");
+      return `
+        <div class="pk-po-item ${done ? "pk-po-done" : ""}">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <strong style="color:#f4f4f5;">${fmtNum(item.orderSak)} Sak (${fmtNum(item.totalKg)} kg)</strong>
+            <span style="font-size:10px; color:#9ca3af;">${escHtml(item.tanggal)}</span>
+          </div>
+          <div style="color:#d1d5db; font-size:11px; margin-bottom:4px;">
+            Periode ${escHtml(item.periode)}${rincianStr ? " • " + rincianStr : ""}
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <button type="button" class="btn-toggle-po" data-poid="${item.id}"
+              style="padding:4px 8px; border-radius:6px; border:1px solid ${done ? "#22c55e" : "#f59e0b"}; background:rgba(0,0,0,0.3); color:${done ? "#4ade80" : "#fbbf24"}; font-size:10.5px; font-weight:700; cursor:pointer;">
+              ${done ? "✅ Sudah Diterima" : "⏳ Dipesan (Klik jika tiba)"}
+            </button>
+            <button type="button" class="btn-hapus-po" data-poid="${item.id}"
+              style="background:none; border:none; color:#f87171; font-size:11px; cursor:pointer;">Hapus</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    wadah.querySelectorAll(".btn-toggle-po").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = Number(btn.getAttribute("data-poid"));
+        const updated = loadPoList().map(p =>
+          p.id === id ? { ...p, status: p.status === "Dipesan" ? "Diterima" : "Dipesan" } : p
+        );
+        savePoList(updated);
+        renderRiwayatPo();
+        hitungKebutuhanPakan();
+      });
+    });
+
+    wadah.querySelectorAll(".btn-hapus-po").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = Number(btn.getAttribute("data-poid"));
+        savePoList(loadPoList().filter(p => p.id !== id));
+        renderRiwayatPo();
+        hitungKebutuhanPakan();
+      });
+    });
+  }
+
+  function bukaModalPakan() {
+    const snap = getKandangSnapshot();
+    document.getElementById("pk-kandang-label").textContent = `Kandang: ${snap.nama}`;
+    document.getElementById("pk-populasi").value = snap.hidup;
+    document.getElementById("pk-umur").value = snap.umur;
+    if (snap.stokSak !== null && !Number.isNaN(snap.stokSak)) {
+      document.getElementById("pk-stok-sak").value = snap.stokSak;
+    }
+
+    hitungKebutuhanPakan();
+    modal.style.display = "flex";
+
+    const quickWrapper = document.getElementById("bk-quick-wrapper");
+    const quickLabel = document.getElementById("bk-quick-label");
+    if (quickWrapper && quickWrapper.classList.contains("open")) {
+      quickWrapper.classList.remove("open");
+      if (quickLabel) quickLabel.textContent = "⚡ Fitur";
+    }
+  }
+
+  btnBuka.addEventListener("click", (e) => {
+    e.stopPropagation();
+    bukaModalPakan();
+  });
+
+  btnTutup.addEventListener("click", () => {
+    modal.style.display = "none";
+  });
+
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) modal.style.display = "none";
+  });
+
+  // Navigasi 3 Tab
+  document.querySelectorAll(".pk-tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".pk-tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const target = btn.getAttribute("data-pktab");
+      document.getElementById("pk-panel-hitung").style.display = target === "hitung" ? "flex" : "none";
+      document.getElementById("pk-panel-jadwal").style.display = target === "jadwal" ? "flex" : "none";
+      document.getElementById("pk-panel-riwayat").style.display = target === "riwayat" ? "flex" : "none";
+      if (target === "riwayat") renderRiwayatPo();
+    });
+  });
+
+  // Chip pintasan durasi order
+  document.querySelectorAll("#pk-durasi-chips .pk-chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      document.querySelectorAll("#pk-durasi-chips .pk-chip").forEach(c => c.classList.remove("active"));
+      chip.classList.add("active");
+      const val = chip.getAttribute("data-days");
+      if (val === "panen") {
+        const u = Number(document.getElementById("pk-umur").value || 0);
+        const t = Number(document.getElementById("pk-target-panen").value || 35);
+        document.getElementById("pk-durasi").value = Math.max(1, t - u);
+      } else {
+        document.getElementById("pk-durasi").value = val;
+      }
+      hitungKebutuhanPakan();
+    });
+  });
+
+  // Hitung ulang otomatis setiap ada perubahan input
+  [
+    "pk-populasi", "pk-umur", "pk-durasi", "pk-target-panen",
+    "pk-stok-sak", "pk-berat-sak", "pk-strain", "pk-koreksi",
+    "pk-jarang-ekor", "pk-jarang-umur", "pk-buffer", "pk-mort",
+    "pk-harga-kg", "pk-kurangi-po"
+  ].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener("input", hitungKebutuhanPakan);
+      el.addEventListener("change", hitungKebutuhanPakan);
+    }
+  });
+
+  document.getElementById("btn-hapus-semua-po").addEventListener("click", () => {
+    if (!confirm("Hapus semua riwayat PO order pakan pada kandang ini?")) return;
+    savePoList([]);
+    renderRiwayatPo();
+    hitungKebutuhanPakan();
+  });
+
+  setTimeout(() => {
+    updatePoBadge();
+    hitungKebutuhanPakan();
+  }, 800);
+})();
+</script>
+<!-- === SELESAI FITUR KALKULATOR KEBUTUHAN & ORDER PAKAN BROILERKU (FULL) === -->
     <!-- === MULAI PENATAAN TOMBOL GABUNGAN (QUICK TOOLS) BROILERKU === -->
 <style>
   /* Wadah Utama Satu Titik di Kanan Bawah */
