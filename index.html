@@ -8763,9 +8763,18 @@ if (document.readyState === "loading") {
 })();
 </script>
 <!-- === SELESAI FITUR TEMA PUTIH & WATERMARK MASKOT BROILERKU (FULL) === -->
-   <!-- SINKRONISASI ABW, IP LAPORAN PT (+PENJARANGAN) & ZAK - BROILERKU      -->
+<!-- ===================================================================== -->
+<!-- SCRIPT TERPADU: 1 ZAK->KG, ABW GABUNGAN, FCR & IP STANDAR PT          -->
 <!-- ===================================================================== -->
 <style>
+  .bk-badge-info {
+    margin-top: 6px;
+    padding: 5px 8px;
+    border-radius: 7px;
+    font-size: 10.5px;
+    line-height: 1.35;
+    display: block;
+  }
   #bk-yield-per-zak {
     margin-top: 6px;
     padding: 4px 8px;
@@ -8777,7 +8786,6 @@ if (document.readyState === "loading") {
     color: #10b981;
     border: 1px solid rgba(16, 185, 129, 0.35);
     cursor: pointer;
-    transition: all 0.2s ease;
   }
   #bk-yield-per-zak.warning {
     background: rgba(245, 158, 11, 0.15);
@@ -8789,25 +8797,24 @@ if (document.readyState === "loading") {
     color: #f87171;
     border-color: rgba(239, 68, 68, 0.35);
   }
-  #bk-combined-abw-badge, #bk-pt-ip-badge {
-    margin-top: 6px;
-    padding: 5px 8px;
-    border-radius: 7px;
-    font-size: 10.5px;
-    line-height: 1.35;
+  #bk-combined-abw-badge {
     background: rgba(56, 189, 248, 0.12);
     color: #38bdf8;
     border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+  #bk-fcr-sync-badge {
+    background: rgba(16, 185, 129, 0.12);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.3);
   }
   #bk-pt-ip-badge {
     background: rgba(245, 158, 11, 0.12);
     color: #fbbf24;
     border-color: rgba(245, 158, 11, 0.3);
+    border-style: solid;
+    border-width: 1px;
   }
-  #bk-combined-abw-badge strong, #bk-pt-ip-badge strong {
-    font-weight: 700;
-  }
-  #bk-combined-abw-badge .bk-abw-note {
+  .bk-sub-note {
     display: block;
     font-size: 9.5px;
     opacity: 0.85;
@@ -8816,13 +8823,13 @@ if (document.readyState === "loading") {
   #bk-toggle-abw-mode {
     display: inline-block;
     margin-top: 4px;
-    padding: 2px 6px;
+    padding: 2px 7px;
     font-size: 9.5px;
     font-weight: 700;
     border-radius: 4px;
-    background: rgba(56, 189, 248, 0.2);
+    background: rgba(56, 189, 248, 0.22);
     color: #7dd3fc;
-    border: 1px solid rgba(56, 189, 248, 0.35);
+    border: 1px solid rgba(56, 189, 248, 0.4);
     cursor: pointer;
   }
   #bk-zak-converter-card {
@@ -8831,8 +8838,6 @@ if (document.readyState === "loading") {
     border-radius: 16px;
     padding: 16px;
     margin-top: 14px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    font-family: inherit;
     color: #f1f5f9;
   }
   #bk-zak-converter-card.bk-is-light {
@@ -8844,7 +8849,6 @@ if (document.readyState === "loading") {
     margin: 0 0 4px 0;
     font-size: 14px;
     font-weight: 700;
-    color: inherit;
   }
   #bk-zak-converter-card p.bk-sub {
     margin: 0 0 12px 0;
@@ -8925,6 +8929,7 @@ if (document.readyState === "loading") {
 <script>
 (function () {
   window.__bkShowLiveOnly = false;
+  let isSyncing = false;
 
   function parseIndoInt(str) {
     if (!str) return 0;
@@ -8934,12 +8939,8 @@ if (document.readyState === "loading") {
   function parseKgSmart(str) {
     if (!str) return 0;
     str = str.trim();
-    if (str.includes(',')) {
-      return parseFloat(str.replace(/\./g, '').replace(',', '.')) || 0;
-    }
-    if (/\.\d{3}$/.test(str)) {
-      return parseFloat(str.replace(/\./g, '')) || 0;
-    }
+    if (str.includes(',')) return parseFloat(str.replace(/\./g, '').replace(',', '.')) || 0;
+    if (/\.\d{3}$/.test(str)) return parseFloat(str.replace(/\./g, '')) || 0;
     return parseFloat(str) || 0;
   }
 
@@ -8973,12 +8974,23 @@ if (document.readyState === "loading") {
     const candidates = card.querySelectorAll('div, span, p, h1, h2, h3, strong, b');
     for (let i = 0; i < candidates.length; i++) {
       const el = candidates[i];
-      if (el.closest && (el.closest('#bk-combined-abw-badge') || el.closest('#bk-pt-ip-badge'))) continue;
+      if (el.closest && el.closest('.bk-badge-info')) continue;
       if (el.children.length === 0 && regex.test(el.textContent.trim())) {
         return el;
       }
     }
     return null;
+  }
+
+  function readRawOrSaved(el, attrRaw, attrInjected, parserFn) {
+    if (!el) return 0;
+    const cur = el.textContent.trim();
+    const inj = el.getAttribute(attrInjected);
+    if (!inj || cur !== inj) {
+      const val = parserFn(cur);
+      if (val > 0) el.setAttribute(attrRaw, String(val));
+    }
+    return parseFloat(el.getAttribute(attrRaw)) || parserFn(cur);
   }
 
   function getLiveMetrics() {
@@ -8989,19 +9001,26 @@ if (document.readyState === "loading") {
     const cardFcr = findCardByTitle('FCR Aktual', 'Ayam Hidup');
     const cardStok = findCardByTitle('Stok Sisa Gudang', 'Pakan Terpakai');
     const cardIp = findCardByTitle('Indeks Performa (IP)', 'Bobot Rata-rata');
+    const cardDeplesi = findCardByTitle('Mati + Afkir', 'Total Terpanen');
+    const cardDoc = findCardByTitle('POPULASI AWAL', 'Ayam Hidup');
 
+    // 1. Pakan terpakai (kg & zak)
+    let pakanKg = 0;
     let pakanZak = 0;
     if (cardPakan) {
       const cleanTxt = cardPakan.textContent.replace(/1 Zak\s*=\s*[\d.,]+\s*kg ayam/i, '');
       const kgMatch = cleanTxt.match(/([\d.,]+)\s*kg/i);
       const zakMatch = cleanTxt.match(/([\d.,]+)\s*Zak/i);
       if (kgMatch) {
-        pakanZak = parseKgSmart(kgMatch[1]) / 50;
+        pakanKg = parseKgSmart(kgMatch[1]);
+        pakanZak = pakanKg / 50;
       } else if (zakMatch) {
         pakanZak = parseKgSmart(zakMatch[1]);
+        pakanKg = pakanZak * 50;
       }
     }
 
+    // 2. Populasi hidup & deplesi
     let ayamHidup = 0;
     let deplesiPct = 0;
     if (cardHidup) {
@@ -9010,20 +9029,22 @@ if (document.readyState === "loading") {
       const d = cardHidup.textContent.match(/Deplesi:\s*([\d.,]+)%/i);
       if (d) deplesiPct = parseKgSmart(d[1]);
     }
-
-    let abwHidupGr = 0;
-    const abwEl = findValueElement(cardBobot, /^\s*[\d.,]+\s*gr\s*$/i);
-    if (abwEl) {
-      const currentTxt = abwEl.textContent.trim();
-      const lastInjectedTxt = abwEl.getAttribute('data-bk-injected-text');
-      if (!lastInjectedTxt || currentTxt !== lastInjectedTxt) {
-        const parsed = parseIndoInt(currentTxt);
-        if (parsed > 0) abwEl.setAttribute('data-bk-live-gr', String(parsed));
+    if (cardDoc && cardDeplesi) {
+      const mDoc = cardDoc.textContent.match(/([\d.]+)\s*Ekor/i);
+      const mDep = cardDeplesi.textContent.match(/([\d.]+)\s*Ekor/i);
+      if (mDoc && mDep) {
+        const docVal = parseIndoInt(mDoc[1]);
+        const depVal = parseIndoInt(mDep[1]);
+        if (docVal > 0) deplesiPct = (depVal / docVal) * 100;
       }
-      abwHidupGr = parseFloat(abwEl.getAttribute('data-bk-live-gr')) || parseIndoInt(currentTxt);
     }
+
+    // 3. Bobot rata-rata ayam hidup (input dasar)
+    const abwEl = findValueElement(cardBobot, /^\s*[\d.,]+\s*gr\s*$/i);
+    const abwHidupGr = readRawOrSaved(abwEl, 'data-bk-raw-abw', 'data-bk-inj-abw', parseIndoInt);
     const abwHidupKg = abwHidupGr / 1000;
 
+    // 4. Data penjarangan / terpanen
     let panenEkor = 0;
     let panenKg = 0;
     if (cardPanen) {
@@ -9033,192 +9054,191 @@ if (document.readyState === "loading") {
       if (mKg) panenKg = parseKgSmart(mKg[1]);
     }
 
-    let fcrAktual = 0;
-    if (cardFcr) {
-      const m = cardFcr.textContent.match(/FCR Aktual\s*(\d+[.,]\d+)/i);
-      if (m) fcrAktual = parseKgSmart(m[1]);
-    }
+    // 5. Usia tercatat
+    let usiaHari = 33;
+    const usiaMatch = document.body.textContent.match(/Usia Tercatat:\s*(\d+)\s*Hari/i);
+    if (usiaMatch) usiaHari = parseInt(usiaMatch[1], 10) || 33;
 
+    // 6. Stok sisa gudang
     let sisaZak = 0;
     if (cardStok) {
       const m = cardStok.textContent.match(/Stok Sisa Gudang\s*([\d.,]+)\s*Zak/i);
       if (m) sisaZak = parseKgSmart(m[1]);
     }
 
-    let usiaHari = 33;
-    const usiaMatch = document.body.textContent.match(/Usia Tercatat:\s*(\d+)\s*Hari/i);
-    if (usiaMatch) usiaHari = parseInt(usiaMatch[1], 10) || 33;
+    // 7. Elemen FCR & IP bawaan
+    const fcrEl = findValueElement(cardFcr, /^\s*\d+[.,]\d+\s*$/);
+    const fcrRaw = readRawOrSaved(fcrEl, 'data-bk-raw-fcr', 'data-bk-inj-fcr', parseKgSmart);
 
-    let ipHidupRaw = 0;
     const ipEl = findValueElement(cardIp, /^\s*\d+\s*$/);
-    if (ipEl) {
-      const curIp = ipEl.textContent.trim();
-      const lastIp = ipEl.getAttribute('data-bk-injected-ip');
-      if (!lastIp || curIp !== lastIp) {
-        const parsedIp = parseInt(curIp, 10);
-        if (parsedIp > 0) ipEl.setAttribute('data-bk-live-ip', String(parsedIp));
-      }
-      ipHidupRaw = parseInt(ipEl.getAttribute('data-bk-live-ip'), 10) || parseInt(curIp, 10);
-    }
+    const ipRaw = readRawOrSaved(ipEl, 'data-bk-raw-ip', 'data-bk-inj-ip', (s) => parseInt(s, 10) || 0);
 
+    // =================================================================
+    // PERHITUNGAN TERPADU (MASA HIDUP + PENJARANGAN)
+    // =================================================================
     const tonaseHidupKg = ayamHidup * abwHidupKg;
     const totalTonaseKg = tonaseHidupKg + panenKg;
     const totalEkor = ayamHidup + panenEkor;
+
+    // Bobot rata-rata gabungan (PT)
     const abwGabunganKg = totalEkor > 0 ? totalTonaseKg / totalEkor : abwHidupKg;
     const abwGabunganGr = Math.round(abwGabunganKg * 1000);
 
-    const fcrEff = fcrAktual > 0 ? fcrAktual : (totalTonaseKg > 0 ? (pakanZak * 50) / totalTonaseKg : 0);
-    const dayaHidup = 100 - deplesiPct;
-    const ipPt = (fcrEff > 0 && usiaHari > 0 && abwGabunganKg > 0)
-      ? Math.round(((dayaHidup * abwGabunganKg) / (fcrEff * usiaHari)) * 100)
-      : ipHidupRaw;
+    // FCR disesuaikan dari total pakan dibagi total tonase (hidup + penjarangan)
+    const fcrSync = totalTonaseKg > 0 ? (pakanKg / totalTonaseKg) : fcrRaw;
 
-    let kgPerZak = 0;
-    if (pakanZak > 0 && totalTonaseKg > 0) {
-      kgPerZak = totalTonaseKg / pakanZak;
-    } else if (fcrEff > 0) {
-      kgPerZak = 50 / fcrEff;
-    }
+    // IP disesuaikan memakai ABW gabungan & FCR tersinkron
+    const dayaHidup = 100 - deplesiPct;
+    const ipSync = (fcrSync > 0 && usiaHari > 0 && abwGabunganKg > 0)
+      ? Math.round(((dayaHidup * abwGabunganKg) / (fcrSync * usiaHari)) * 100)
+      : ipRaw;
+
+    // IP versi ayam hidup saja (pembanding)
+    const ipHidupOnly = (fcrSync > 0 && usiaHari > 0 && abwHidupKg > 0)
+      ? Math.round(((dayaHidup * abwHidupKg) / (fcrSync * usiaHari)) * 100)
+      : ipRaw;
+
+    // 1 Zak menjadi berapa kilo bobot ayam
+    const kgPerZak = pakanZak > 0 ? (totalTonaseKg / pakanZak) : (fcrSync > 0 ? 50 / fcrSync : 0);
 
     return {
-      cardPakan, cardBobot, cardIp, abwEl, ipEl,
+      cardPakan, cardBobot, cardFcr, cardIp,
+      abwEl, fcrEl, ipEl,
       ayamHidup, abwHidupGr, abwHidupKg,
       panenEkor, panenKg,
       tonaseHidupKg, totalTonaseKg, totalEkor,
       abwGabunganGr, abwGabunganKg,
-      pakanZak, sisaZak, fcrAktual: fcrEff,
-      ipHidupRaw, ipPt, usiaHari, kgPerZak
+      pakanZak, pakanKg, sisaZak,
+      fcrSync, ipSync, ipHidupOnly, kgPerZak
     };
   }
 
-  function updateDashboardBadges() {
-    const data = getLiveMetrics();
-
-    // 1. Kartu Bobot Rata-rata -> Tampilkan ABW Gabungan PT (1.934 gr)
-    if (data.cardBobot && data.abwHidupGr > 0) {
-      if (data.abwEl) {
-        const displayGr = (!window.__bkShowLiveOnly && data.panenEkor > 0)
-          ? data.abwGabunganGr
-          : data.abwHidupGr;
-        const targetText = formatID(displayGr, 0) + ' gr';
-        data.abwEl.setAttribute('data-bk-injected-text', targetText);
-        if (data.abwEl.textContent.trim() !== targetText) {
-          data.abwEl.textContent = targetText;
-        }
-      }
-
-      let abwBadge = document.getElementById('bk-combined-abw-badge');
-      if (!abwBadge) {
-        abwBadge = document.createElement('div');
-        abwBadge.id = 'bk-combined-abw-badge';
-        data.cardBobot.appendChild(abwBadge);
-      }
-
-      let htmlContent = '';
-      if (data.panenEkor > 0) {
-        if (!window.__bkShowLiveOnly) {
-          htmlContent =
-            '<strong>Laporan PT (+Jarangan)</strong> • BB Hidup: <strong>' + formatID(data.abwHidupGr, 0) + ' gr</strong>' +
-            '<span class="bk-abw-note">Tonase: ' + formatID(data.totalTonaseKg, 1) + ' kg (' + formatID(data.totalEkor, 0) + ' ekor)</span>' +
-            '<span id="bk-toggle-abw-mode">Lihat BB Hidup Saja</span>';
-        } else {
-          htmlContent =
-            '<strong>BB Hidup Kandang</strong> • Laporan PT: <strong>' + formatID(data.abwGabunganGr, 0) + ' gr</strong>' +
-            '<span class="bk-abw-note">Tonase Hidup: ' + formatID(data.tonaseHidupKg, 1) + ' kg (' + formatID(data.ayamHidup, 0) + ' ekor)</span>' +
-            '<span id="bk-toggle-abw-mode">Kembali ke Mode PT</span>';
-        }
-      } else {
-        htmlContent =
-          'Tonase Hidup: <strong>' + formatID(data.tonaseHidupKg, 1) + ' kg</strong>' +
-          '<span class="bk-abw-note">Populasi hidup: ' + formatID(data.ayamHidup, 0) + ' ekor</span>';
-      }
-
-      if (abwBadge.innerHTML !== htmlContent) {
-        abwBadge.innerHTML = htmlContent;
-        const toggleBtn = document.getElementById('bk-toggle-abw-mode');
-        if (toggleBtn) {
-          toggleBtn.addEventListener('click', function (e) {
-            e.stopPropagation();
-            window.__bkShowLiveOnly = !window.__bkShowLiveOnly;
-            updateDashboardBadges();
-          });
-        }
-      }
+  function ensureBadge(parentCard, id, className) {
+    let el = document.getElementById(id);
+    if (!el && parentCard) {
+      el = document.createElement('div');
+      el.id = id;
+      el.className = className;
+      parentCard.appendChild(el);
     }
-
-    // 2. Kartu Indeks Performa (IP) -> Sinkronkan dengan ABW Gabungan PT (420)
-    if (data.cardIp && data.ipEl && data.panenEkor > 0 && data.ipPt > 0) {
-      const displayIp = !window.__bkShowLiveOnly ? data.ipPt : data.ipHidupRaw;
-      const targetIpText = String(displayIp);
-      data.ipEl.setAttribute('data-bk-injected-ip', targetIpText);
-      if (data.ipEl.textContent.trim() !== targetIpText) {
-        data.ipEl.textContent = targetIpText;
-      }
-
-      let ipBadge = document.getElementById('bk-pt-ip-badge');
-      if (!ipBadge) {
-        ipBadge = document.createElement('div');
-        ipBadge.id = 'bk-pt-ip-badge';
-        data.cardIp.appendChild(ipBadge);
-      }
-
-      const ipHtml = !window.__bkShowLiveOnly
-        ? 'IP Standar PT (ABW ' + formatID(data.abwGabunganKg, 3) + ' kg) • IP Hidup: <strong>' + data.ipHidupRaw + '</strong>'
-        : 'IP Hidup (ABW ' + formatID(data.abwHidupKg, 2) + ' kg) • IP Standar PT: <strong>' + data.ipPt + '</strong>';
-
-      if (ipBadge.innerHTML !== ipHtml) {
-        ipBadge.innerHTML = ipHtml;
-      }
-    }
-
-    // 3. Kartu Pakan Terpakai -> Label 1 Zak = XX,XX kg ayam
-    if (data.cardPakan && data.kgPerZak > 0) {
-      let badge = document.getElementById('bk-yield-per-zak');
-      if (!badge) {
-        badge = document.createElement('div');
-        badge.id = 'bk-yield-per-zak';
-        badge.title = 'Klik untuk buka kalkulator zak ke kg';
-        badge.addEventListener('click', function () {
-          const navBtns = document.querySelectorAll('button, a, div');
-          for (let i = 0; i < navBtns.length; i++) {
-            if (navBtns[i].textContent.trim() === 'Simulasi') {
-              navBtns[i].click();
-              setTimeout(() => {
-                const card = document.getElementById('bk-zak-converter-card');
-                if (card) card.scrollIntoView({ behavior: 'smooth' });
-              }, 150);
-              break;
-            }
-          }
-        });
-        data.cardPakan.appendChild(badge);
-      }
-
-      const newText = '1 Zak = ' + formatID(data.kgPerZak, 2) + ' kg ayam';
-      if (badge.textContent !== newText) {
-        badge.textContent = newText;
-      }
-
-      badge.classList.remove('warning', 'danger');
-      if (data.kgPerZak < 31.65) {
-        badge.classList.add('danger');
-      } else if (data.kgPerZak < 32.89) {
-        badge.classList.add('warning');
-      }
-    }
+    return el;
   }
 
-  function isLightBackground() {
-    const bg = window.getComputedStyle(document.body).backgroundColor;
-    const rgb = bg.match(/\d+/g);
-    if (!rgb || rgb.length < 3) return false;
-    const brightness = (parseInt(rgb[0]) * 299 + parseInt(rgb[1]) * 587 + parseInt(rgb[2]) * 114) / 1000;
-    return brightness > 140;
+  function syncAllCards() {
+    if (isSyncing) return;
+    isSyncing = true;
+    try {
+      const d = getLiveMetrics();
+
+      // A. Kartu Bobot Rata-rata (Gabungan Hidup + Penjarangan)
+      if (d.cardBobot && d.abwHidupGr > 0) {
+        if (d.abwEl) {
+          const targetGr = (!window.__bkShowLiveOnly && d.panenEkor > 0) ? d.abwGabunganGr : d.abwHidupGr;
+          const targetTxt = formatID(targetGr, 0) + ' gr';
+          d.abwEl.setAttribute('data-bk-inj-abw', targetTxt);
+          if (d.abwEl.textContent.trim() !== targetTxt) d.abwEl.textContent = targetTxt;
+        }
+
+        const abwBadge = ensureBadge(d.cardBobot, 'bk-combined-abw-badge', 'bk-badge-info');
+        if (abwBadge) {
+          let html = '';
+          if (d.panenEkor > 0) {
+            if (!window.__bkShowLiveOnly) {
+              html =
+                '<strong>ABW Gabungan (+Jarangan)</strong> • Hidup: <strong>' + formatID(d.abwHidupGr, 0) + ' gr</strong>' +
+                '<span class="bk-sub-note">Total: ' + formatID(d.totalTonaseKg, 1) + ' kg (' + formatID(d.totalEkor, 0) + ' ekor)</span>' +
+                '<span id="bk-toggle-abw-mode">Lihat BB Hidup Saja</span>';
+            } else {
+              html =
+                '<strong>BB Hidup Kandang</strong> • Gabungan PT: <strong>' + formatID(d.abwGabunganGr, 0) + ' gr</strong>' +
+                '<span class="bk-sub-note">Tonase Hidup: ' + formatID(d.tonaseHidupKg, 1) + ' kg (' + formatID(d.ayamHidup, 0) + ' ekor)</span>' +
+                '<span id="bk-toggle-abw-mode">Kembali ke ABW PT</span>';
+            }
+          } else {
+            html = 'Tonase Hidup: <strong>' + formatID(d.tonaseHidupKg, 1) + ' kg</strong>';
+          }
+          if (abwBadge.innerHTML !== html) {
+            abwBadge.innerHTML = html;
+            const btn = document.getElementById('bk-toggle-abw-mode');
+            if (btn) {
+              btn.onclick = function (e) {
+                e.stopPropagation();
+                window.__bkShowLiveOnly = !window.__bkShowLiveOnly;
+                syncAllCards();
+              };
+            }
+          }
+        }
+      }
+
+      // B. Kartu FCR Aktual (Tersinkron dengan Total Tonase Hidup + Penjarangan)
+      if (d.cardFcr && d.fcrSync > 0) {
+        if (d.fcrEl) {
+          const fcrTxt = d.fcrSync.toFixed(2);
+          d.fcrEl.setAttribute('data-bk-inj-fcr', fcrTxt);
+          if (d.fcrEl.textContent.trim() !== fcrTxt) d.fcrEl.textContent = fcrTxt;
+        }
+        const fcrBadge = ensureBadge(d.cardFcr, 'bk-fcr-sync-badge', 'bk-badge-info');
+        if (fcrBadge) {
+          const fcrHtml = 'Tonase Total: <strong>' + formatID(d.totalTonaseKg, 1) + ' kg</strong><span class="bk-sub-note">Hidup + Penjarangan</span>';
+          if (fcrBadge.innerHTML !== fcrHtml) fcrBadge.innerHTML = fcrHtml;
+        }
+      }
+
+      // C. Kartu Indeks Performa / IP (Tersinkron dengan ABW Gabungan & FCR)
+      if (d.cardIp && d.ipSync > 0) {
+        if (d.ipEl) {
+          const dispIp = (!window.__bkShowLiveOnly && d.panenEkor > 0) ? d.ipSync : d.ipHidupOnly;
+          const ipTxt = String(dispIp);
+          d.ipEl.setAttribute('data-bk-inj-ip', ipTxt);
+          if (d.ipEl.textContent.trim() !== ipTxt) d.ipEl.textContent = ipTxt;
+        }
+        const ipBadge = ensureBadge(d.cardIp, 'bk-pt-ip-badge', 'bk-badge-info');
+        if (ipBadge && d.panenEkor > 0) {
+          const ipHtml = !window.__bkShowLiveOnly
+            ? 'IP Standar PT (ABW ' + formatID(d.abwGabunganKg, 3) + ' kg)<span class="bk-sub-note">IP BB Hidup saja: <strong>' + d.ipHidupOnly + '</strong></span>'
+            : 'IP BB Hidup (ABW ' + formatID(d.abwHidupKg, 2) + ' kg)<span class="bk-sub-note">IP Standar PT: <strong>' + d.ipSync + '</strong></span>';
+          if (ipBadge.innerHTML !== ipHtml) ipBadge.innerHTML = ipHtml;
+        }
+      }
+
+      // D. Kartu Pakan Terpakai -> 1 Zak menjadi berapa kilo bobot ayam
+      if (d.cardPakan && d.kgPerZak > 0) {
+        let zakBadge = document.getElementById('bk-yield-per-zak');
+        if (!zakBadge) {
+          zakBadge = document.createElement('div');
+          zakBadge.id = 'bk-yield-per-zak';
+          zakBadge.title = 'Klik untuk buka kalkulator zak ke kg';
+          zakBadge.onclick = function () {
+            const navBtns = document.querySelectorAll('button, a, div');
+            for (let i = 0; i < navBtns.length; i++) {
+              if (navBtns[i].textContent.trim() === 'Simulasi') {
+                navBtns[i].click();
+                setTimeout(() => {
+                  const card = document.getElementById('bk-zak-converter-card');
+                  if (card) card.scrollIntoView({ behavior: 'smooth' });
+                }, 150);
+                break;
+              }
+            }
+          };
+          d.cardPakan.appendChild(zakBadge);
+        }
+
+        const zakTxt = '1 Zak = ' + formatID(d.kgPerZak, 2) + ' kg ayam';
+        if (zakBadge.textContent !== zakTxt) zakBadge.textContent = zakTxt;
+
+        zakBadge.classList.remove('warning', 'danger');
+        if (d.kgPerZak < 31.65) zakBadge.classList.add('danger');
+        else if (d.kgPerZak < 32.89) zakBadge.classList.add('warning');
+      }
+    } finally {
+      isSyncing = false;
+    }
   }
 
   function injectSimulasiCalculator() {
     if (document.getElementById('bk-zak-converter-card')) return;
-
     const simHeaders = document.querySelectorAll('h1, h2, h3, h4, div');
     let targetContainer = null;
     for (let i = 0; i < simHeaders.length; i++) {
@@ -9231,44 +9251,42 @@ if (document.readyState === "loading") {
     }
     if (!targetContainer) return;
 
-    const data = getLiveMetrics();
-    const defaultZak = data.sisaZak > 0 ? data.sisaZak : 108;
-    const defaultYield = data.kgPerZak > 0 ? data.kgPerZak.toFixed(2) : '38.17';
+    const d = getLiveMetrics();
+    const bg = window.getComputedStyle(document.body).backgroundColor.match(/\d+/g);
+    const isLight = bg && ((parseInt(bg[0]) * 299 + parseInt(bg[1]) * 587 + parseInt(bg[2]) * 114) / 1000 > 140);
 
     const card = document.createElement('div');
     card.id = 'bk-zak-converter-card';
-    if (isLightBackground()) card.classList.add('bk-is-light');
+    if (isLight) card.classList.add('bk-is-light');
+
+    const defZak = d.sisaZak > 0 ? d.sisaZak : 108;
+    const defYield = d.kgPerZak > 0 ? d.kgPerZak.toFixed(2) : '38.17';
 
     card.innerHTML = `
       <h4>📦 Konversi Zak Pakan → Bobot Ayam (Standar PT)</h4>
-      <p class="bk-sub">Otomatis menggabungkan tonase ayam hidup & hasil penjarangan</p>
-      <div class="bk-sync-summary" id="bk-sync-summary-box">
-        • Ayam Hidup: <strong>${formatID(data.ayamHidup, 0)} ekor</strong> × ${formatID(data.abwHidupKg, 2)} kg = <strong>${formatID(data.tonaseHidupKg, 1)} kg</strong><br>
-        • Penjarangan: <strong>${formatID(data.panenEkor, 0)} ekor</strong> = <strong>${formatID(data.panenKg, 1)} kg</strong><br>
-        • Total Laporan PT: <strong>${formatID(data.totalTonaseKg, 1)} kg</strong> (ABW PT: <strong>${formatID(data.abwGabunganGr, 0)} gr</strong> • IP: <strong>${data.ipPt}</strong>)
-      </div>
+      <p class="bk-sub">Tersinkron otomatis dengan total tonase ayam hidup & penjarangan</p>
+      <div class="bk-sync-summary" id="bk-sync-summary-box"></div>
       <div class="bk-conv-grid">
         <div class="bk-conv-field">
           <label>Jumlah Pakan (Zak)</label>
-          <input type="number" id="bk-input-zak" step="0.5" value="${defaultZak}">
+          <input type="number" id="bk-input-zak" step="0.5" value="${defZak}">
         </div>
         <div class="bk-conv-field">
           <label>Hasil per 1 Zak (Kg)</label>
-          <input type="number" id="bk-input-yield" step="0.01" value="${defaultYield}">
+          <input type="number" id="bk-input-yield" step="0.01" value="${defYield}">
         </div>
       </div>
       <div class="bk-preset-row">
-        <button type="button" class="bk-preset-btn" id="bk-btn-sisa">Sync Data Terbaru (${formatID(defaultZak, 1)} Zak)</button>
+        <button type="button" class="bk-preset-btn" id="bk-btn-sisa">Sync Data Terbaru</button>
         <button type="button" class="bk-preset-btn" id="bk-btn-order">+30 Zak Order</button>
-        <button type="button" class="bk-preset-btn" id="bk-btn-fcr145">Target H-35 (34,48 kg/zak)</button>
+        <button type="button" class="bk-preset-btn" id="bk-btn-fcr145">Target FCR 1,45</button>
       </div>
       <div class="bk-conv-result">
-        <div style="font-size:11px;font-weight:600;color:#10b981;">Estimasi Tambahan Bobot Ayam</div>
+        <div style="font-size:11px;font-weight:600;color:#10b981;">Estimasi Bobot Ayam Dihasilkan</div>
         <div class="bk-res-main" id="bk-res-kg">0,0 kg</div>
-        <div class="bk-res-sub" id="bk-res-detail">Setara FCR 1,31</div>
+        <div class="bk-res-sub" id="bk-res-detail"></div>
       </div>
     `;
-
     targetContainer.parentElement.appendChild(card);
 
     const inpZak = document.getElementById('bk-input-zak');
@@ -9278,43 +9296,39 @@ if (document.readyState === "loading") {
     const syncBox = document.getElementById('bk-sync-summary-box');
 
     function recalc() {
-      const fresh = getLiveMetrics();
+      const f = getLiveMetrics();
       const z = parseFloat(inpZak.value) || 0;
       const y = parseFloat(inpYield.value) || 0;
       const totalKg = z * y;
-      const estFcr = y > 0 ? (50 / y) : 0;
-      const liveAbw = fresh.abwHidupKg || 2.0;
+      const estFcr = y > 0 ? 50 / y : 0;
+      const liveAbw = f.abwHidupKg || 2.0;
       const estEkor = liveAbw > 0 ? Math.round(totalKg / liveAbw) : 0;
 
-      if (syncBox) {
-        syncBox.innerHTML =
-          '• Ayam Hidup: <strong>' + formatID(fresh.ayamHidup, 0) + ' ekor</strong> × ' + formatID(fresh.abwHidupKg, 2) + ' kg = <strong>' + formatID(fresh.tonaseHidupKg, 1) + ' kg</strong><br>' +
-          '• Penjarangan: <strong>' + formatID(fresh.panenEkor, 0) + ' ekor</strong> = <strong>' + formatID(fresh.panenKg, 1) + ' kg</strong><br>' +
-          '• Total Laporan PT: <strong>' + formatID(fresh.totalTonaseKg, 1) + ' kg</strong> (ABW PT: <strong>' + formatID(fresh.abwGabunganGr, 0) + ' gr</strong> • IP: <strong>' + fresh.ipPt + '</strong>)';
-      }
+      syncBox.innerHTML =
+        '• Ayam Hidup: <strong>' + formatID(f.ayamHidup, 0) + ' ekor</strong> × ' + formatID(f.abwHidupKg, 2) + ' kg = <strong>' + formatID(f.tonaseHidupKg, 1) + ' kg</strong><br>' +
+        '• Penjarangan: <strong>' + formatID(f.panenEkor, 0) + ' ekor</strong> = <strong>' + formatID(f.panenKg, 1) + ' kg</strong><br>' +
+        '• Gabungan PT: <strong>' + formatID(f.totalTonaseKg, 1) + ' kg</strong> (ABW: <strong>' + formatID(f.abwGabunganGr, 0) + ' gr</strong> • FCR: <strong>' + f.fcrSync.toFixed(2) + '</strong> • IP: <strong>' + f.ipSync + '</strong>)';
 
       resKg.textContent = formatID(totalKg, 1) + ' kg';
       resDetail.textContent = 'Setara FCR ' + formatID(estFcr, 2) + ' • ±' + formatID(estEkor, 0) + ' ekor (@' + formatID(liveAbw, 2) + ' kg hidup)';
     }
 
-    inpZak.addEventListener('input', recalc);
-    inpYield.addEventListener('input', recalc);
-
-    document.getElementById('bk-btn-sisa').addEventListener('click', function () {
-      const fresh = getLiveMetrics();
-      inpZak.value = fresh.sisaZak > 0 ? fresh.sisaZak : 108;
-      if (fresh.kgPerZak > 0) inpYield.value = fresh.kgPerZak.toFixed(2);
+    inpZak.oninput = recalc;
+    inpYield.oninput = recalc;
+    document.getElementById('bk-btn-sisa').onclick = function () {
+      const f = getLiveMetrics();
+      inpZak.value = f.sisaZak > 0 ? f.sisaZak : 108;
+      if (f.kgPerZak > 0) inpYield.value = f.kgPerZak.toFixed(2);
       recalc();
-    });
-    document.getElementById('bk-btn-order').addEventListener('click', function () {
+    };
+    document.getElementById('bk-btn-order').onclick = function () {
       inpZak.value = 30;
       recalc();
-    });
-    document.getElementById('bk-btn-fcr145').addEventListener('click', function () {
+    };
+    document.getElementById('bk-btn-fcr145').onclick = function () {
       inpYield.value = '34.48';
       recalc();
-    });
-
+    };
     recalc();
   }
 
@@ -9322,28 +9336,17 @@ if (document.readyState === "loading") {
   function scheduleSync() {
     clearTimeout(timer);
     timer = setTimeout(function () {
-      updateDashboardBadges();
+      syncAllCards();
       injectSimulasiCalculator();
     }, 150);
   }
 
   window.addEventListener('load', scheduleSync);
   const observer = new MutationObserver(function (mutations) {
+    if (isSyncing) return;
     for (let i = 0; i < mutations.length; i++) {
       const t = mutations[i].target;
-      if (
-        t &&
-        (t.id === 'bk-yield-per-zak' ||
-          t.id === 'bk-combined-abw-badge' ||
-          t.id === 'bk-pt-ip-badge' ||
-          t.id === 'bk-toggle-abw-mode' ||
-          (t.hasAttribute && (t.hasAttribute('data-bk-injected-text') || t.hasAttribute('data-bk-injected-ip'))) ||
-          (t.closest &&
-            (t.closest('#bk-zak-converter-card') ||
-              t.closest('#bk-combined-abw-badge') ||
-              t.closest('#bk-pt-ip-badge') ||
-              t.closest('#bk-yield-per-zak'))))
-      ) {
+      if (t && (t.id === 'bk-yield-per-zak' || (t.closest && (t.closest('.bk-badge-info') || t.closest('#bk-zak-converter-card'))))) {
         return;
       }
     }
