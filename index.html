@@ -8763,5 +8763,366 @@ if (document.readyState === "loading") {
 })();
 </script>
 <!-- === SELESAI FITUR TEMA PUTIH & WATERMARK MASKOT BROILERKU (FULL) === -->
+    <!-- ========================================================= -->
+<!-- FITUR KONVERSI PAKAN (ZAK) KE BOBOT AYAM (KG) - BROILERKU -->
+<!-- ========================================================= -->
+<style>
+  #bk-yield-per-zak {
+    margin-top: 6px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-block;
+    background: #ecfdf5;
+    color: #059669;
+    border: 1px solid #a7f3d0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  #bk-yield-per-zak.warning {
+    background: #fffbeb;
+    color: #d97706;
+    border-color: #fde68a;
+  }
+  #bk-yield-per-zak.danger {
+    background: #fef2f2;
+    color: #dc2626;
+    border-color: #fecaca;
+  }
+  #bk-zak-converter-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 16px;
+    margin-top: 14px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    font-family: inherit;
+    color: #1e293b;
+  }
+  #bk-zak-converter-card h4 {
+    margin: 0 0 4px 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  #bk-zak-converter-card p.bk-sub {
+    margin: 0 0 12px 0;
+    font-size: 11px;
+    color: #64748b;
+  }
+  .bk-conv-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .bk-conv-field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 4px;
+  }
+  .bk-conv-field input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+    background: #f8fafc;
+  }
+  .bk-preset-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .bk-preset-btn {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 9px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .bk-preset-btn:active {
+    background: #e2e8f0;
+  }
+  .bk-conv-result {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .bk-conv-result .bk-res-main {
+    font-size: 18px;
+    font-weight: 800;
+    color: #059669;
+  }
+  .bk-conv-result .bk-res-sub {
+    font-size: 11px;
+    color: #475569;
+    margin-top: 2px;
+  }
+</style>
+
+<script>
+(function () {
+  function parseIndoInt(str) {
+    if (!str) return 0;
+    return parseFloat(str.replace(/\./g, '').replace(',', '.')) || 0;
+  }
+
+  function parseIndoDec(str) {
+    if (!str) return 0;
+    if (str.includes(',')) {
+      return parseFloat(str.replace(/\./g, '').replace(',', '.')) || 0;
+    }
+    return parseFloat(str) || 0;
+  }
+
+  function formatID(num, dec) {
+    return Number(num || 0).toLocaleString('id-ID', {
+      minimumFractionDigits: dec,
+      maximumFractionDigits: dec
+    });
+  }
+
+  function findCardByTitle(titleText, excludeText) {
+    const nodes = document.querySelectorAll('div, span, p, h3, h4, label');
+    for (let i = 0; i < nodes.length; i++) {
+      const el = nodes[i];
+      if (el.children.length === 0 && el.textContent.trim() === titleText) {
+        let box = el.parentElement;
+        for (let step = 0; step < 3 && box; step++) {
+          const txt = box.textContent || '';
+          if ((!excludeText || !txt.includes(excludeText)) && txt.length > titleText.length + 2) {
+            return box;
+          }
+          box = box.parentElement;
+        }
+      }
+    }
+    return null;
+  }
+
+  function getLiveMetrics() {
+    const cardPakan = findCardByTitle('Pakan Terpakai', 'Stok Sisa Gudang');
+    const cardHidup = findCardByTitle('Ayam Hidup', 'FCR Aktual');
+    const cardBobot = findCardByTitle('Bobot Rata-rata', 'ADG Harian');
+    const cardPanen = findCardByTitle('Total Terpanen', 'Mati + Afkir');
+    const cardFcr = findCardByTitle('FCR Aktual', 'Ayam Hidup');
+    const cardStok = findCardByTitle('Stok Sisa Gudang', 'Pakan Terpakai');
+
+    let pakanZak = 0;
+    if (cardPakan) {
+      const kgMatch = cardPakan.textContent.match(/([\d.,]+)\s*kg/i);
+      const zakMatch = cardPakan.textContent.match(/([\d.,]+)\s*Zak/i);
+      if (kgMatch) {
+        pakanZak = parseIndoInt(kgMatch[1]) / 50;
+      } else if (zakMatch) {
+        pakanZak = parseIndoDec(zakMatch[1]);
+      }
+    }
+
+    let ayamHidup = 0;
+    if (cardHidup) {
+      const m = cardHidup.textContent.match(/Ayam Hidup\s*([\d.]+)/i);
+      if (m) ayamHidup = parseIndoInt(m[1]);
+    }
+
+    let abwKg = 0;
+    if (cardBobot) {
+      const m = cardBobot.textContent.match(/Bobot Rata-rata\s*([\d.,]+)\s*gr/i);
+      if (m) abwKg = parseIndoInt(m[1]) / 1000;
+    }
+
+    let panenKg = 0;
+    if (cardPanen) {
+      const m = cardPanen.textContent.match(/([\d.,]+)\s*kg/i);
+      if (m) panenKg = parseIndoInt(m[1]);
+    }
+
+    let fcrAktual = 0;
+    if (cardFcr) {
+      const m = cardFcr.textContent.match(/FCR Aktual\s*(\d+[.,]\d+)/i);
+      if (m) fcrAktual = parseIndoDec(m[1]);
+    }
+
+    let sisaZak = 0;
+    if (cardStok) {
+      const m = cardStok.textContent.match(/Stok Sisa Gudang\s*([\d.,]+)\s*Zak/i);
+      if (m) sisaZak = parseIndoDec(m[1]);
+    }
+
+    const totalTonaseKg = (ayamHidup * abwKg) + panenKg;
+    let kgPerZak = 0;
+    if (pakanZak > 0 && totalTonaseKg > 0) {
+      kgPerZak = totalTonaseKg / pakanZak;
+    } else if (fcrAktual > 0) {
+      kgPerZak = 50 / fcrAktual;
+    }
+
+    return { cardPakan, pakanZak, sisaZak, abwKg, fcrAktual, kgPerZak };
+  }
+
+  function updateDashboardBadge() {
+    const data = getLiveMetrics();
+    if (!data.cardPakan || data.kgPerZak <= 0) return;
+
+    let badge = document.getElementById('bk-yield-per-zak');
+    if (!badge) {
+      badge = document.createElement('div');
+      badge.id = 'bk-yield-per-zak';
+      badge.title = 'Klik untuk buka kalkulator zak ke kg';
+      badge.addEventListener('click', function () {
+        const navBtns = document.querySelectorAll('button, a, div');
+        for (let i = 0; i < navBtns.length; i++) {
+          if (navBtns[i].textContent.trim() === 'Simulasi') {
+            navBtns[i].click();
+            setTimeout(() => {
+              const card = document.getElementById('bk-zak-converter-card');
+              if (card) card.scrollIntoView({ behavior: 'smooth' });
+            }, 150);
+            break;
+          }
+        }
+      });
+      data.cardPakan.appendChild(badge);
+    }
+
+    const newText = '1 Zak = ' + formatID(data.kgPerZak, 2) + ' kg ayam';
+    if (badge.textContent !== newText) {
+      badge.textContent = newText;
+    }
+
+    badge.classList.remove('warning', 'danger');
+    if (data.kgPerZak < 31.65) {
+      badge.classList.add('danger'); // Setara FCR > 1.58
+    } else if (data.kgPerZak < 32.89) {
+      badge.classList.add('warning'); // Setara FCR > 1.52
+    }
+  }
+
+  function injectSimulasiCalculator() {
+    if (document.getElementById('bk-zak-converter-card')) return;
+
+    // Cari area tab Simulasi yang sedang tampil
+    const simHeaders = document.querySelectorAll('h1, h2, h3, h4, div');
+    let targetContainer = null;
+    for (let i = 0; i < simHeaders.length; i++) {
+      const el = simHeaders[i];
+      const txt = el.textContent.trim();
+      if ((txt.includes('Simulasi Panen') || txt.includes('Simulasi FCR') || txt.includes('Kalkulator')) && el.offsetParent !== null) {
+        targetContainer = el.closest('section, .card, main') || el.parentElement;
+        break;
+      }
+    }
+    if (!targetContainer) return;
+
+    const data = getLiveMetrics();
+    const defaultZak = data.sisaZak > 0 ? data.sisaZak : 90;
+    const defaultYield = data.kgPerZak > 0 ? data.kgPerZak.toFixed(2) : '35.95';
+
+    const card = document.createElement('div');
+    card.id = 'bk-zak-converter-card';
+    card.innerHTML = `
+      <h4>📦 Konversi Zak Pakan → Bobot Ayam</h4>
+      <p class="bk-sub">Hitung estimasi perolehan bobot hidup dari jumlah zak pakan</p>
+      <div class="bk-conv-grid">
+        <div class="bk-conv-field">
+          <label>Jumlah Pakan (Zak)</label>
+          <input type="number" id="bk-input-zak" step="0.5" value="${defaultZak}">
+        </div>
+        <div class="bk-conv-field">
+          <label>Hasil per 1 Zak (Kg)</label>
+          <input type="number" id="bk-input-yield" step="0.01" value="${defaultYield}">
+        </div>
+      </div>
+      <div class="bk-preset-row">
+        <button type="button" class="bk-preset-btn" id="bk-btn-sisa">Sisa Gudang (${formatID(defaultZak, 1)} Zak)</button>
+        <button type="button" class="bk-preset-btn" id="bk-btn-order">+90 Zak Order</button>
+        <button type="button" class="bk-preset-btn" id="bk-btn-fcr145">Target H-35 (34,48 kg/zak)</button>
+      </div>
+      <div class="bk-conv-result">
+        <div>
+          <div style="font-size:11px;font-weight:600;color:#166534;">Estimasi Bobot Ayam Dihasilkan</div>
+          <div class="bk-res-main" id="bk-res-kg">0,0 kg</div>
+          <div class="bk-res-sub" id="bk-res-detail">Setara FCR 1,39</div>
+        </div>
+      </div>
+    `;
+
+    targetContainer.parentElement.appendChild(card);
+
+    const inpZak = document.getElementById('bk-input-zak');
+    const inpYield = document.getElementById('bk-input-yield');
+    const resKg = document.getElementById('bk-res-kg');
+    const resDetail = document.getElementById('bk-res-detail');
+
+    function recalc() {
+      const z = parseFloat(inpZak.value) || 0;
+      const y = parseFloat(inpYield.value) || 0;
+      const totalKg = z * y;
+      const estFcr = y > 0 ? (50 / y) : 0;
+      const liveAbw = getLiveMetrics().abwKg || 2.0;
+      const estEkor = liveAbw > 0 ? Math.round(totalKg / liveAbw) : 0;
+
+      resKg.textContent = formatID(totalKg, 1) + ' kg';
+      resDetail.textContent = 'Setara FCR ' + formatID(estFcr, 2) + ' • ±' + formatID(estEkor, 0) + ' ekor (@' + formatID(liveAbw, 2) + ' kg)';
+    }
+
+    inpZak.addEventListener('input', recalc);
+    inpYield.addEventListener('input', recalc);
+
+    document.getElementById('bk-btn-sisa').addEventListener('click', function () {
+      const fresh = getLiveMetrics();
+      inpZak.value = fresh.sisaZak > 0 ? fresh.sisaZak : 71;
+      if (fresh.kgPerZak > 0) inpYield.value = fresh.kgPerZak.toFixed(2);
+      recalc();
+    });
+    document.getElementById('bk-btn-order').addEventListener('click', function () {
+      inpZak.value = 90;
+      recalc();
+    });
+    document.getElementById('bk-btn-fcr145').addEventListener('click', function () {
+      inpYield.value = '34.48';
+      recalc();
+    });
+
+    recalc();
+  }
+
+  let timer = null;
+  function scheduleSync() {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      updateDashboardBadge();
+      injectSimulasiCalculator();
+    }, 150);
+  }
+
+  window.addEventListener('load', scheduleSync);
+  const observer = new MutationObserver(function (mutations) {
+    for (let i = 0; i < mutations.length; i++) {
+      const t = mutations[i].target;
+      if (t && (t.id === 'bk-yield-per-zak' || (t.closest && t.closest('#bk-zak-converter-card')))) {
+        return;
+      }
+    }
+    scheduleSync();
+  });
+  observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+})();
+</script>
 </body>
 </html>
