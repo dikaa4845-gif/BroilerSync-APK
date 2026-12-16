@@ -1954,9 +1954,18 @@ function recalculateAndRenderAll() {
 
         const curTotalDeplesi = totalMati + totalAfkir;
         const curLive = Math.max(0, popAwal - curTotalDeplesi - totalPanenEkor);
+        const curCombinedBirds = curLive + totalPanenEkor;
         const curSisaGudang = Number((totalPakanMasukZak - totalZak).toFixed(2));
         const curCumFeedKg = totalZak * 50;
-        const curBiomassKg = ((curLive * (latestBw || 0)) / 1000) + totalPanenKg;
+        const curLiveBiomassKg = (curLive * (latestBw || 0)) / 1000;
+        const curBiomassKg = curLiveBiomassKg + totalPanenKg;
+
+        // Bobot rata-rata gabungan (Populasi Hidup + Penjarangan)
+        const curCombinedBwGr = (curCombinedBirds > 0 && curBiomassKg > 0 && latestBw > 0)
+            ? Math.round((curBiomassKg * 1000) / curCombinedBirds)
+            : (latestBw > 0 ? latestBw : null);
+
+        // FCR tersinkron dari total pakan dibagi total tonase (hidup + penjarangan)
         const curFcr = (curBiomassKg > 0 && latestBw > 0 && curCumFeedKg > 0)
             ? Number((curCumFeedKg / curBiomassKg).toFixed(3))
             : null;
@@ -1964,13 +1973,19 @@ function recalculateAndRenderAll() {
             ? BROILER_STD[dayNum].fcr
             : null;
 
+        // IP tersinkron menggunakan ABW gabungan (hidup + penjarangan) & FCR terpadu
         let curIp = null;
-        if (curFcr && curFcr > 0 && dayNum > 0 && latestBw > 0) {
+        if (curFcr && curFcr > 0 && dayNum > 0 && curCombinedBwGr && curCombinedBwGr > 0) {
             const curDeplesiPct = popAwal > 0 ? (curTotalDeplesi / popAwal) * 100 : 0;
             const curLivability = Math.max(0, 100 - curDeplesiPct);
-            const curBwKg = latestBw / 1000;
-            curIp = Math.round(((curLivability * curBwKg) / (curFcr * dayNum)) * 100);
+            const curCombinedBwKg = curCombinedBwGr / 1000;
+            curIp = Math.round(((curLivability * curCombinedBwKg) / (curFcr * dayNum)) * 100);
         }
+
+        // Konversi 1 zak pakan menjadi berapa kg bobot ayam
+        const curKgPerZak = (totalZak > 0 && curBiomassKg > 0)
+            ? Number((curBiomassKg / totalZak).toFixed(2))
+            : null;
 
         window._dailySeries.push({
             day: dayNum,
@@ -1979,15 +1994,18 @@ function recalculateAndRenderAll() {
             afkir: a,
             deplesiHarian: m + a,
             livePop: curLive,
+            combinedPop: curCombinedBirds,
             pakanMasuk: pMasuk,
             pakanPakai: z,
             sisaGudang: curSisaGudang,
             bw: curBw > 0 ? curBw : null,
             effectiveBw: latestBw > 0 ? latestBw : null,
+            combinedBw: curCombinedBwGr,
             adg: dayAdg,
             fcr: curFcr,
             stdFcr: curStdFcr,
             ip: curIp,
+            kgPerZak: curKgPerZak,
             panenEkor: pEkor,
             panenKg: pKg,
             updatedBy: l.updatedBy || "-",
@@ -1997,20 +2015,74 @@ function recalculateAndRenderAll() {
 
     const totalDeplesi = totalMati + totalAfkir;
     const liveBirds = Math.max(0, popAwal - totalDeplesi - totalPanenEkor);
-    const deplesiPct = popAwal > 0 ? ((totalDeplesi / popAwal) * 100).toFixed(2) : "0.00";
+    const totalCombinedBirds = liveBirds + totalPanenEkor;
+    const deplesiPctNum = popAwal > 0 ? (totalDeplesi / popAwal) * 100 : 0;
+    const deplesiPct = deplesiPctNum.toFixed(2);
+    const livability = Math.max(0, 100 - deplesiPctNum);
     const totalPakanKg = totalZak * 50;
     const sisaStokZak = Number((totalPakanMasukZak - totalZak).toFixed(2));
 
+    // Tonase hidup + penjarangan (gabungan)
     const liveBiomassKg = (liveBirds * latestBw) / 1000;
     const totalBiomassKg = liveBiomassKg + totalPanenKg;
-    const fcr = totalBiomassKg > 0 ? (totalPakanKg / totalBiomassKg).toFixed(2) : "0.00";
 
-    let ipScore = 0;
-    if (parseFloat(fcr) > 0 && latestDay > 0 && latestBw > 0) {
-        const livability = 100 - parseFloat(deplesiPct);
-        const bwKg = latestBw / 1000;
-        ipScore = Math.round(((livability * bwKg) / (parseFloat(fcr) * latestDay)) * 100);
+    // Bobot rata-rata gabungan (Populasi Hidup + Penjarangan)
+    const combinedBwGr = (totalCombinedBirds > 0 && totalBiomassKg > 0 && latestBw > 0)
+        ? Math.round((totalBiomassKg * 1000) / totalCombinedBirds)
+        : latestBw;
+    const combinedBwKg = combinedBwGr / 1000;
+    const liveBwKg = latestBw / 1000;
+
+    // FCR tersinkron dengan total tonase (hidup + penjarangan)
+    const fcrNum = totalBiomassKg > 0 ? (totalPakanKg / totalBiomassKg) : 0;
+    const fcr = fcrNum > 0 ? fcrNum.toFixed(2) : "0.00";
+
+    // IP tersinkron memakai ABW gabungan & FCR terpadu
+    let ipCombined = 0;
+    let ipLiveOnly = 0;
+    if (fcrNum > 0 && latestDay > 0 && combinedBwKg > 0) {
+        ipCombined = Math.round(((livability * combinedBwKg) / (fcrNum * latestDay)) * 100);
     }
+    if (fcrNum > 0 && latestDay > 0 && liveBwKg > 0) {
+        ipLiveOnly = Math.round(((livability * liveBwKg) / (fcrNum * latestDay)) * 100);
+    }
+
+    // 1 zak pakan (50 kg) menjadi berapa kg bobot ayam
+    const kgPerZak = (totalZak > 0 && totalBiomassKg > 0)
+        ? (totalBiomassKg / totalZak)
+        : (fcrNum > 0 ? 50 / fcrNum : 0);
+
+    // Simpan snapshot metrik terpadu agar sinkron di semua kartu, grafik, export & kalkulator
+    window._broilerMetrics = {
+        popAwal,
+        liveBirds,
+        totalMati,
+        totalAfkir,
+        totalDeplesi,
+        deplesiPct: deplesiPctNum,
+        livability,
+        panenEkor: totalPanenEkor,
+        panenKg: totalPanenKg,
+        totalCombinedBirds,
+        liveBwGr: latestBw,
+        liveBwKg,
+        liveBiomassKg,
+        totalBiomassKg,
+        combinedBwGr,
+        combinedBwKg,
+        pakanZak: totalZak,
+        pakanKg: totalPakanKg,
+        sisaZak: sisaStokZak,
+        fcr: fcrNum,
+        ipCombined,
+        ipLiveOnly,
+        kgPerZak,
+        usiaHari: latestDay
+    };
+
+    const showLiveOnly = Boolean(window.__bkShowLiveOnly);
+    const activeDisplayBwGr = (!showLiveOnly && totalPanenEkor > 0) ? combinedBwGr : latestBw;
+    const activeDisplayIp = (!showLiveOnly && totalPanenEkor > 0) ? ipCombined : ipLiveOnly;
 
     const stdObj = BROILER_STD[latestDay] || { bw: "-", fcr: "-" };
 
@@ -2021,19 +2093,22 @@ function recalculateAndRenderAll() {
     document.getElementById("kpiFcr").textContent = fcr;
     document.getElementById("kpiFcrTarget").textContent = `Std H-${latestDay}: ${stdObj.fcr}`;
 
-    document.getElementById("kpiBw").textContent = `${latestBw.toLocaleString("id-ID")} gr`;
-    document.getElementById("kpiBwTarget").textContent = `Std H-${latestDay}: ${stdObj.bw} gr`;
+    document.getElementById("kpiBw").textContent = `${activeDisplayBwGr.toLocaleString("id-ID")} gr`;
+    document.getElementById("kpiBwTarget").textContent = totalPanenEkor > 0
+        ? `Std H-${latestDay}: ${stdObj.bw} gr • Hidup: ${latestBw.toLocaleString("id-ID")} gr`
+        : `Std H-${latestDay}: ${stdObj.bw} gr`;
 
-    const avgAdg = (latestDay > 0 && latestBw > 42) ? Math.round((latestBw - 42) / latestDay) : 0;
+    const basisAdgBw = activeDisplayBwGr > 42 ? activeDisplayBwGr : latestBw;
+    const avgAdg = (latestDay > 0 && basisAdgBw > 42) ? Math.round((basisAdgBw - 42) / latestDay) : 0;
     document.getElementById("kpiAdg").textContent = `${latestAdg > 0 ? latestAdg : avgAdg} gr/hr`;
     document.getElementById("kpiAdgAvg").textContent = `Rata-rata siklus: ${avgAdg} gr/hr`;
 
-    document.getElementById("kpiIp").textContent = ipScore;
+    document.getElementById("kpiIp").textContent = activeDisplayIp;
     document.getElementById("kpiIpLabel").textContent =
-        ipScore >= 400 ? "Istimewa (>400)" :
-        ipScore >= 350 ? "Sangat Baik" :
-        ipScore >= 300 ? "Cukup Baik" :
-        ipScore > 0 ? "Perlu Evaluasi" : "Menunggu data bobot";
+        activeDisplayIp >= 400 ? "Istimewa (>400)" :
+        activeDisplayIp >= 350 ? "Sangat Baik" :
+        activeDisplayIp >= 300 ? "Cukup Baik" :
+        activeDisplayIp > 0 ? "Perlu Evaluasi" : "Menunggu data bobot";
 
     document.getElementById("kpiTotalPakan").textContent = `${totalZak.toFixed(1)} Zak`;
     document.getElementById("kpiPakanKg").textContent = `${totalPakanKg.toLocaleString("id-ID")} kg`;
@@ -2058,16 +2133,23 @@ function recalculateAndRenderAll() {
     document.getElementById("kpiTotalPanen").textContent = `${totalPanenEkor.toLocaleString("id-ID")} Ekor`;
     document.getElementById("kpiPanenKg").textContent = `${totalPanenKg.toLocaleString("id-ID")} kg`;
 
-    if (latestDay > 0 && latestBw > 0 && stdObj.bw !== "-") {
-        const diffBw = latestBw - stdObj.bw;
+    if (latestDay > 0 && activeDisplayBwGr > 0 && stdObj.bw !== "-") {
+        const diffBw = activeDisplayBwGr - stdObj.bw;
         const statusBw = diffBw >= 0 ? `lebih berat +${diffBw} gr di atas standar` : `tertinggal ${Math.abs(diffBw)} gr di bawah standar`;
+        const zakYieldTxt = kgPerZak > 0 ? ` Efisiensi pakan <b>1 zak = ${kgPerZak.toFixed(2)} kg</b> bobot ayam.` : "";
+        const panenNote = totalPanenEkor > 0
+            ? ` (gabungan <b>${liveBirds.toLocaleString("id-ID")} ekor</b> hidup + <b>${totalPanenEkor.toLocaleString("id-ID")} ekor</b> penjarangan, total tonase <b>${totalBiomassKg.toLocaleString("id-ID", { maximumFractionDigits: 1 })} kg</b>)`
+            : "";
         document.getElementById("dailyInsightText").innerHTML =
-            `Pada usia <b>${latestDay} hari</b>, bobot rata-rata ayam (<b>${latestBw} gr</b>) tercatat <b>${statusBw}</b> (${stdObj.bw} gr). FCR aktual berada di angka <b>${fcr}</b> dengan sisa populasi hidup <b>${liveBirds.toLocaleString('id-ID')} ekor</b> dan sisa stok pakan <b>${sisaStokZak.toFixed(1)} zak</b>.`;
+            `Pada usia <b>${latestDay} hari</b>, bobot rata-rata ayam${panenNote} adalah <b>${activeDisplayBwGr.toLocaleString("id-ID")} gr</b> (<b>${statusBw}</b> ${stdObj.bw} gr). FCR aktual tersinkron di angka <b>${fcr}</b> dengan IP <b>${activeDisplayIp}</b>.${zakYieldTxt} Sisa stok pakan <b>${sisaStokZak.toFixed(1)} zak</b>.`;
     }
 
     renderGrowthChart();
     renderHistoryList();
     runHarvestSimulation();
+    if (typeof window.__bkSyncAllCards === "function") {
+        window.__bkSyncAllCards();
+    }
 }
 
 function renderGrowthChart() {
@@ -2338,7 +2420,10 @@ function runHarvestSimulation() {
     if (!activeKandang) return;
     const popAwal = Number(activeKandang.populasiAwal) || 0;
     const totalDeplesi = activeLogs.reduce((s, l) => s + Number(l.mati || 0) + Number(l.afkir || 0), 0);
-    const estEkorPanen = Math.max(0, popAwal - totalDeplesi);
+    const totalPanenEkor = activeLogs.reduce((s, l) => s + Number(l.panenEkor || 0), 0);
+    const totalPanenKg = activeLogs.reduce((s, l) => s + Number(l.panenKg || 0), 0);
+    const sisaEkorHidup = Math.max(0, popAwal - totalDeplesi - totalPanenEkor);
+    const totalEkorPanenGabungan = sisaEkorHidup + totalPanenEkor;
 
     const targetBw = parseFloat(document.getElementById("simTargetBw").value) || 2.0;
     const targetFcr = parseFloat(document.getElementById("simTargetFcr").value) || 1.5;
@@ -2347,7 +2432,8 @@ function runHarvestSimulation() {
     const hargaDoc = parseFloat(document.getElementById("simHargaDoc").value) || 0;
     const biayaOps = parseFloat(document.getElementById("simBiayaOps").value) || 0;
 
-    const tonaseKg = estEkorPanen * targetBw;
+    // Tonase gabungan = (sisa ayam hidup * target bobot panen akhir) + tonase penjarangan yang sudah terpanen
+    const tonaseKg = (sisaEkorHidup * targetBw) + totalPanenKg;
     const totalPakanKg = tonaseKg * targetFcr;
     const totalZak = totalPakanKg / 50;
 
@@ -2357,7 +2443,9 @@ function runHarvestSimulation() {
     const totalModal = biayaDoc + biayaPakan + biayaOps;
     const profit = omzet - totalModal;
 
-    document.getElementById("simOutEkor").textContent = `${estEkorPanen.toLocaleString("id-ID")} Ekor`;
+    document.getElementById("simOutEkor").textContent = totalPanenEkor > 0
+        ? `${totalEkorPanenGabungan.toLocaleString("id-ID")} Ekor (${sisaEkorHidup.toLocaleString("id-ID")} hidup + ${totalPanenEkor.toLocaleString("id-ID")} jarangan)`
+        : `${sisaEkorHidup.toLocaleString("id-ID")} Ekor`;
     document.getElementById("simOutTonase").textContent = `${Math.round(tonaseKg).toLocaleString("id-ID")} Kg`;
     document.getElementById("simOutPakan").textContent = `${Math.round(totalPakanKg).toLocaleString("id-ID")} Kg (${totalZak.toFixed(0)} Zak)`;
     document.getElementById("simOutOmzet").textContent = `Rp ${Math.round(omzet).toLocaleString("id-ID")}`;
@@ -2378,16 +2466,19 @@ function exportLogsCSV() {
         ? [...window._dailySeries].sort((a, b) => a.day - b.day)
         : [...activeLogs].sort((a, b) => Number(a.day) - Number(b.day));
 
-    let csv = "Hari,Tanggal,Mati,Afkir,Mati_Afkir,Populasi,Pakan_Masuk_Zak,Pakan_Pakai_Zak,Sisa_Gudang_Zak,Bobot_Gram,FCR_Aktual,Std_FCR,IP,Panen_Ekor,Panen_Kg,Petugas,Catatan\n";
+    let csv = "Hari,Tanggal,Mati,Afkir,Mati_Afkir,Populasi_Hidup,Populasi_Gabungan,Pakan_Masuk_Zak,Pakan_Pakai_Zak,Sisa_Gudang_Zak,Bobot_Hidup_Gram,ABW_Gabungan_Gram,Kg_Daging_Per_Zak,FCR_Aktual,Std_FCR,IP_Sinkron,Panen_Ekor,Panen_Kg,Petugas,Catatan\n";
     rowsToExport.forEach(s => {
         const mati = Number(s.mati || 0);
         const afkir = Number(s.afkir || 0);
         const deplesi = s.deplesiHarian !== undefined ? s.deplesiHarian : (mati + afkir);
         const livePop = s.livePop ?? "";
+        const combinedPop = s.combinedPop ?? livePop;
         const pakanMasuk = Number(s.pakanMasuk ?? s.pakanMasukZak ?? s.masukZak ?? 0);
         const pakanPakai = Number(s.pakanPakai ?? s.pakanZak ?? 0);
         const sisaGudang = typeof s.sisaGudang === "number" ? s.sisaGudang.toFixed(2) : "";
         const bw = s.bw || 0;
+        const combinedBw = s.combinedBw || bw;
+        const kgPerZak = s.kgPerZak ? Number(s.kgPerZak).toFixed(2) : "";
         const fcrVal = s.fcr ? Number(s.fcr).toFixed(3) : "";
         const stdFcrVal = s.stdFcr ? Number(s.stdFcr).toFixed(2) : "";
         const ipVal = s.ip || "";
@@ -2396,7 +2487,7 @@ function exportLogsCSV() {
         const petugas = String(s.updatedBy || "").replace(/"/g, '""');
         const catatan = String(s.note || "").replace(/"/g, '""');
 
-        csv += `${s.day},${s.date || ""},${mati},${afkir},${deplesi},${livePop},${pakanMasuk},${pakanPakai},${sisaGudang},${bw},${fcrVal},${stdFcrVal},${ipVal},${panenEkor},${panenKg},"${petugas}","${catatan}"\n`;
+        csv += `${s.day},${s.date || ""},${mati},${afkir},${deplesi},${livePop},${combinedPop},${pakanMasuk},${pakanPakai},${sisaGudang},${bw},${combinedBw},${kgPerZak},${fcrVal},${stdFcrVal},${ipVal},${panenEkor},${panenKg},"${petugas}","${catatan}"\n`;
     });
 
     const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
@@ -8928,21 +9019,8 @@ if (document.readyState === "loading") {
 
 <script>
 (function () {
-  window.__bkShowLiveOnly = false;
+  window.__bkShowLiveOnly = Boolean(window.__bkShowLiveOnly);
   let isSyncing = false;
-
-  function parseIndoInt(str) {
-    if (!str) return 0;
-    return parseFloat(str.replace(/\./g, '').replace(',', '.')) || 0;
-  }
-
-  function parseKgSmart(str) {
-    if (!str) return 0;
-    str = str.trim();
-    if (str.includes(',')) return parseFloat(str.replace(/\./g, '').replace(',', '.')) || 0;
-    if (/\.\d{3}$/.test(str)) return parseFloat(str.replace(/\./g, '')) || 0;
-    return parseFloat(str) || 0;
-  }
 
   function formatID(num, dec) {
     return Number(num || 0).toLocaleString('id-ID', {
@@ -8951,159 +9029,36 @@ if (document.readyState === "loading") {
     });
   }
 
-  function findCardByTitle(titleText, excludeText) {
-    const nodes = document.querySelectorAll('div, span, p, h3, h4, label');
-    for (let i = 0; i < nodes.length; i++) {
-      const el = nodes[i];
-      if (el.children.length === 0 && el.textContent.trim() === titleText) {
-        let box = el.parentElement;
-        for (let step = 0; step < 3 && box; step++) {
-          const txt = box.textContent || '';
-          if ((!excludeText || !txt.includes(excludeText)) && txt.length > titleText.length + 2) {
-            return box;
-          }
-          box = box.parentElement;
-        }
-      }
-    }
-    return null;
-  }
+  function getUnifiedMetrics() {
+    const m = window._broilerMetrics || {};
+    const cardPakan = document.getElementById('kpiTotalPakan') ? document.getElementById('kpiTotalPakan').parentElement : null;
+    const cardBobot = document.getElementById('kpiBw') ? document.getElementById('kpiBw').parentElement : null;
+    const cardFcr = document.getElementById('kpiFcr') ? document.getElementById('kpiFcr').parentElement : null;
+    const cardIp = document.getElementById('kpiIp') ? document.getElementById('kpiIp').parentElement : null;
 
-  function findValueElement(card, regex) {
-    if (!card) return null;
-    const candidates = card.querySelectorAll('div, span, p, h1, h2, h3, strong, b');
-    for (let i = 0; i < candidates.length; i++) {
-      const el = candidates[i];
-      if (el.closest && el.closest('.bk-badge-info')) continue;
-      if (el.children.length === 0 && regex.test(el.textContent.trim())) {
-        return el;
-      }
-    }
-    return null;
-  }
-
-  function readRawOrSaved(el, attrRaw, attrInjected, parserFn) {
-    if (!el) return 0;
-    const cur = el.textContent.trim();
-    const inj = el.getAttribute(attrInjected);
-    if (!inj || cur !== inj) {
-      const val = parserFn(cur);
-      if (val > 0) el.setAttribute(attrRaw, String(val));
-    }
-    return parseFloat(el.getAttribute(attrRaw)) || parserFn(cur);
-  }
-
-  function getLiveMetrics() {
-    const cardPakan = findCardByTitle('Pakan Terpakai', 'Stok Sisa Gudang');
-    const cardHidup = findCardByTitle('Ayam Hidup', 'FCR Aktual');
-    const cardBobot = findCardByTitle('Bobot Rata-rata', 'ADG Harian');
-    const cardPanen = findCardByTitle('Total Terpanen', 'Mati + Afkir');
-    const cardFcr = findCardByTitle('FCR Aktual', 'Ayam Hidup');
-    const cardStok = findCardByTitle('Stok Sisa Gudang', 'Pakan Terpakai');
-    const cardIp = findCardByTitle('Indeks Performa (IP)', 'Bobot Rata-rata');
-    const cardDeplesi = findCardByTitle('Mati + Afkir', 'Total Terpanen');
-    const cardDoc = findCardByTitle('POPULASI AWAL', 'Ayam Hidup');
-
-    // 1. Pakan terpakai (kg & zak)
-    let pakanKg = 0;
-    let pakanZak = 0;
-    if (cardPakan) {
-      const cleanTxt = cardPakan.textContent.replace(/1 Zak\s*=\s*[\d.,]+\s*kg ayam/i, '');
-      const kgMatch = cleanTxt.match(/([\d.,]+)\s*kg/i);
-      const zakMatch = cleanTxt.match(/([\d.,]+)\s*Zak/i);
-      if (kgMatch) {
-        pakanKg = parseKgSmart(kgMatch[1]);
-        pakanZak = pakanKg / 50;
-      } else if (zakMatch) {
-        pakanZak = parseKgSmart(zakMatch[1]);
-        pakanKg = pakanZak * 50;
-      }
-    }
-
-    // 2. Populasi hidup & deplesi
-    let ayamHidup = 0;
-    let deplesiPct = 0;
-    if (cardHidup) {
-      const m = cardHidup.textContent.match(/Ayam Hidup\s*([\d.]+)/i);
-      if (m) ayamHidup = parseIndoInt(m[1]);
-      const d = cardHidup.textContent.match(/Deplesi:\s*([\d.,]+)%/i);
-      if (d) deplesiPct = parseKgSmart(d[1]);
-    }
-    if (cardDoc && cardDeplesi) {
-      const mDoc = cardDoc.textContent.match(/([\d.]+)\s*Ekor/i);
-      const mDep = cardDeplesi.textContent.match(/([\d.]+)\s*Ekor/i);
-      if (mDoc && mDep) {
-        const docVal = parseIndoInt(mDoc[1]);
-        const depVal = parseIndoInt(mDep[1]);
-        if (docVal > 0) deplesiPct = (depVal / docVal) * 100;
-      }
-    }
-
-    // 3. Bobot rata-rata ayam hidup (input dasar)
-    const abwEl = findValueElement(cardBobot, /^\s*[\d.,]+\s*gr\s*$/i);
-    const abwHidupGr = readRawOrSaved(abwEl, 'data-bk-raw-abw', 'data-bk-inj-abw', parseIndoInt);
+    const ayamHidup = Number(m.liveBirds || 0);
+    const abwHidupGr = Number(m.liveBwGr || 0);
     const abwHidupKg = abwHidupGr / 1000;
-
-    // 4. Data penjarangan / terpanen
-    let panenEkor = 0;
-    let panenKg = 0;
-    if (cardPanen) {
-      const mEkor = cardPanen.textContent.match(/([\d.]+)\s*Ekor/i);
-      const mKg = cardPanen.textContent.match(/([\d.,]+)\s*kg/i);
-      if (mEkor) panenEkor = parseIndoInt(mEkor[1]);
-      if (mKg) panenKg = parseKgSmart(mKg[1]);
-    }
-
-    // 5. Usia tercatat
-    let usiaHari = 33;
-    const usiaMatch = document.body.textContent.match(/Usia Tercatat:\s*(\d+)\s*Hari/i);
-    if (usiaMatch) usiaHari = parseInt(usiaMatch[1], 10) || 33;
-
-    // 6. Stok sisa gudang
-    let sisaZak = 0;
-    if (cardStok) {
-      const m = cardStok.textContent.match(/Stok Sisa Gudang\s*([\d.,]+)\s*Zak/i);
-      if (m) sisaZak = parseKgSmart(m[1]);
-    }
-
-    // 7. Elemen FCR & IP bawaan
-    const fcrEl = findValueElement(cardFcr, /^\s*\d+[.,]\d+\s*$/);
-    const fcrRaw = readRawOrSaved(fcrEl, 'data-bk-raw-fcr', 'data-bk-inj-fcr', parseKgSmart);
-
-    const ipEl = findValueElement(cardIp, /^\s*\d+\s*$/);
-    const ipRaw = readRawOrSaved(ipEl, 'data-bk-raw-ip', 'data-bk-inj-ip', (s) => parseInt(s, 10) || 0);
-
-    // =================================================================
-    // PERHITUNGAN TERPADU (MASA HIDUP + PENJARANGAN)
-    // =================================================================
-    const tonaseHidupKg = ayamHidup * abwHidupKg;
-    const totalTonaseKg = tonaseHidupKg + panenKg;
-    const totalEkor = ayamHidup + panenEkor;
-
-    // Bobot rata-rata gabungan (PT)
-    const abwGabunganKg = totalEkor > 0 ? totalTonaseKg / totalEkor : abwHidupKg;
-    const abwGabunganGr = Math.round(abwGabunganKg * 1000);
-
-    // FCR disesuaikan dari total pakan dibagi total tonase (hidup + penjarangan)
-    const fcrSync = totalTonaseKg > 0 ? (pakanKg / totalTonaseKg) : fcrRaw;
-
-    // IP disesuaikan memakai ABW gabungan & FCR tersinkron
-    const dayaHidup = 100 - deplesiPct;
-    const ipSync = (fcrSync > 0 && usiaHari > 0 && abwGabunganKg > 0)
-      ? Math.round(((dayaHidup * abwGabunganKg) / (fcrSync * usiaHari)) * 100)
-      : ipRaw;
-
-    // IP versi ayam hidup saja (pembanding)
-    const ipHidupOnly = (fcrSync > 0 && usiaHari > 0 && abwHidupKg > 0)
-      ? Math.round(((dayaHidup * abwHidupKg) / (fcrSync * usiaHari)) * 100)
-      : ipRaw;
-
-    // 1 Zak menjadi berapa kilo bobot ayam
-    const kgPerZak = pakanZak > 0 ? (totalTonaseKg / pakanZak) : (fcrSync > 0 ? 50 / fcrSync : 0);
+    const panenEkor = Number(m.panenEkor || 0);
+    const panenKg = Number(m.panenKg || 0);
+    const tonaseHidupKg = Number(m.liveBiomassKg || (ayamHidup * abwHidupKg));
+    const totalTonaseKg = Number(m.totalBiomassKg || (tonaseHidupKg + panenKg));
+    const totalEkor = Number(m.totalCombinedBirds || (ayamHidup + panenEkor));
+    const abwGabunganGr = Number(m.combinedBwGr || (totalEkor > 0 ? Math.round((totalTonaseKg * 1000) / totalEkor) : abwHidupGr));
+    const abwGabunganKg = abwGabunganGr / 1000;
+    const pakanZak = Number(m.pakanZak || 0);
+    const pakanKg = Number(m.pakanKg || (pakanZak * 50));
+    const sisaZak = Number(m.sisaZak || 0);
+    const fcrSync = Number(m.fcr || (totalTonaseKg > 0 ? pakanKg / totalTonaseKg : 0));
+    const ipSync = Number(m.ipCombined || 0);
+    const ipHidupOnly = Number(m.ipLiveOnly || 0);
+    const kgPerZak = Number(m.kgPerZak || (pakanZak > 0 ? totalTonaseKg / pakanZak : (fcrSync > 0 ? 50 / fcrSync : 0)));
 
     return {
       cardPakan, cardBobot, cardFcr, cardIp,
-      abwEl, fcrEl, ipEl,
+      abwEl: document.getElementById('kpiBw'),
+      fcrEl: document.getElementById('kpiFcr'),
+      ipEl: document.getElementById('kpiIp'),
       ayamHidup, abwHidupGr, abwHidupKg,
       panenEkor, panenKg,
       tonaseHidupKg, totalTonaseKg, totalEkor,
@@ -9128,14 +9083,13 @@ if (document.readyState === "loading") {
     if (isSyncing) return;
     isSyncing = true;
     try {
-      const d = getLiveMetrics();
+      const d = getUnifiedMetrics();
 
-      // A. Kartu Bobot Rata-rata (Gabungan Hidup + Penjarangan)
+      // A. Kartu Bobot Rata-rata (Gabungan Populasi Hidup + Penjarangan)
       if (d.cardBobot && d.abwHidupGr > 0) {
         if (d.abwEl) {
           const targetGr = (!window.__bkShowLiveOnly && d.panenEkor > 0) ? d.abwGabunganGr : d.abwHidupGr;
           const targetTxt = formatID(targetGr, 0) + ' gr';
-          d.abwEl.setAttribute('data-bk-inj-abw', targetTxt);
           if (d.abwEl.textContent.trim() !== targetTxt) d.abwEl.textContent = targetTxt;
         }
 
@@ -9164,7 +9118,11 @@ if (document.readyState === "loading") {
               btn.onclick = function (e) {
                 e.stopPropagation();
                 window.__bkShowLiveOnly = !window.__bkShowLiveOnly;
-                syncAllCards();
+                if (typeof recalculateAndRenderAll === 'function') {
+                  recalculateAndRenderAll();
+                } else {
+                  syncAllCards();
+                }
               };
             }
           }
@@ -9175,12 +9133,12 @@ if (document.readyState === "loading") {
       if (d.cardFcr && d.fcrSync > 0) {
         if (d.fcrEl) {
           const fcrTxt = d.fcrSync.toFixed(2);
-          d.fcrEl.setAttribute('data-bk-inj-fcr', fcrTxt);
           if (d.fcrEl.textContent.trim() !== fcrTxt) d.fcrEl.textContent = fcrTxt;
         }
         const fcrBadge = ensureBadge(d.cardFcr, 'bk-fcr-sync-badge', 'bk-badge-info');
         if (fcrBadge) {
-          const fcrHtml = 'Tonase Total: <strong>' + formatID(d.totalTonaseKg, 1) + ' kg</strong><span class="bk-sub-note">Hidup + Penjarangan</span>';
+          const fcrHtml = 'Tonase Total: <strong>' + formatID(d.totalTonaseKg, 1) + ' kg</strong><span class="bk-sub-note">' +
+            (d.panenEkor > 0 ? 'Hidup + Penjarangan' : 'Populasi Hidup') + '</span>';
           if (fcrBadge.innerHTML !== fcrHtml) fcrBadge.innerHTML = fcrHtml;
         }
       }
@@ -9190,14 +9148,18 @@ if (document.readyState === "loading") {
         if (d.ipEl) {
           const dispIp = (!window.__bkShowLiveOnly && d.panenEkor > 0) ? d.ipSync : d.ipHidupOnly;
           const ipTxt = String(dispIp);
-          d.ipEl.setAttribute('data-bk-inj-ip', ipTxt);
           if (d.ipEl.textContent.trim() !== ipTxt) d.ipEl.textContent = ipTxt;
         }
         const ipBadge = ensureBadge(d.cardIp, 'bk-pt-ip-badge', 'bk-badge-info');
-        if (ipBadge && d.panenEkor > 0) {
-          const ipHtml = !window.__bkShowLiveOnly
-            ? 'IP Standar PT (ABW ' + formatID(d.abwGabunganKg, 3) + ' kg)<span class="bk-sub-note">IP BB Hidup saja: <strong>' + d.ipHidupOnly + '</strong></span>'
-            : 'IP BB Hidup (ABW ' + formatID(d.abwHidupKg, 2) + ' kg)<span class="bk-sub-note">IP Standar PT: <strong>' + d.ipSync + '</strong></span>';
+        if (ipBadge) {
+          let ipHtml = '';
+          if (d.panenEkor > 0) {
+            ipHtml = !window.__bkShowLiveOnly
+              ? 'IP Standar PT (ABW ' + formatID(d.abwGabunganKg, 3) + ' kg)<span class="bk-sub-note">IP BB Hidup saja: <strong>' + d.ipHidupOnly + '</strong></span>'
+              : 'IP BB Hidup (ABW ' + formatID(d.abwHidupKg, 2) + ' kg)<span class="bk-sub-note">IP Standar PT: <strong>' + d.ipSync + '</strong></span>';
+          } else {
+            ipHtml = 'ABW: <strong>' + formatID(d.abwHidupKg, 2) + ' kg</strong> • FCR: <strong>' + d.fcrSync.toFixed(2) + '</strong>';
+          }
           if (ipBadge.innerHTML !== ipHtml) ipBadge.innerHTML = ipHtml;
         }
       }
@@ -9208,19 +9170,19 @@ if (document.readyState === "loading") {
         if (!zakBadge) {
           zakBadge = document.createElement('div');
           zakBadge.id = 'bk-yield-per-zak';
-          zakBadge.title = 'Klik untuk buka kalkulator zak ke kg';
+          zakBadge.title = 'Klik untuk buka kalkulator konversi zak ke kg daging ayam';
           zakBadge.onclick = function () {
-            const navBtns = document.querySelectorAll('button, a, div');
-            for (let i = 0; i < navBtns.length; i++) {
-              if (navBtns[i].textContent.trim() === 'Simulasi') {
-                navBtns[i].click();
-                setTimeout(() => {
-                  const card = document.getElementById('bk-zak-converter-card');
-                  if (card) card.scrollIntoView({ behavior: 'smooth' });
-                }, 150);
-                break;
-              }
+            if (typeof switchTab === 'function') {
+              switchTab('simulator');
+            } else {
+              const simBtn = document.getElementById('nav-simulator');
+              if (simBtn) simBtn.click();
             }
+            setTimeout(function () {
+              injectSimulasiCalculator();
+              const card = document.getElementById('bk-zak-converter-card');
+              if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 150);
           };
           d.cardPakan.appendChild(zakBadge);
         }
@@ -9232,62 +9194,63 @@ if (document.readyState === "loading") {
         if (d.kgPerZak < 31.65) zakBadge.classList.add('danger');
         else if (d.kgPerZak < 32.89) zakBadge.classList.add('warning');
       }
+
+      // Update ringkasan di dalam kalkulator simulasi jika sudah terpasang
+      if (typeof window.__bkRefreshSimCalculator === 'function') {
+        window.__bkRefreshSimCalculator();
+      }
     } finally {
       isSyncing = false;
     }
   }
 
-  function injectSimulasiCalculator() {
-    if (document.getElementById('bk-zak-converter-card')) return;
-    const simHeaders = document.querySelectorAll('h1, h2, h3, h4, div');
-    let targetContainer = null;
-    for (let i = 0; i < simHeaders.length; i++) {
-      const el = simHeaders[i];
-      const txt = el.textContent.trim();
-      if ((txt.includes('Simulasi Panen') || txt.includes('Simulasi FCR') || txt.includes('Kalkulator')) && el.offsetParent !== null) {
-        targetContainer = el.closest('section, .card, main') || el.parentElement;
-        break;
-      }
-    }
-    if (!targetContainer) return;
+  window.__bkSyncAllCards = syncAllCards;
 
-    const d = getLiveMetrics();
-    const bg = window.getComputedStyle(document.body).backgroundColor.match(/\d+/g);
-    const isLight = bg && ((parseInt(bg[0]) * 299 + parseInt(bg[1]) * 587 + parseInt(bg[2]) * 114) / 1000 > 140);
+  function injectSimulasiCalculator() {
+    const simSection = document.getElementById('view-simulator');
+    if (!simSection) return;
+    if (document.getElementById('bk-zak-converter-card')) {
+      if (typeof window.__bkRefreshSimCalculator === 'function') window.__bkRefreshSimCalculator();
+      return;
+    }
+
+    const d = getUnifiedMetrics();
+    const isLight = document.body.classList.contains('bk-theme-light') || document.documentElement.classList.contains('bk-theme-light');
 
     const card = document.createElement('div');
     card.id = 'bk-zak-converter-card';
     if (isLight) card.classList.add('bk-is-light');
 
-    const defZak = d.sisaZak > 0 ? d.sisaZak : 108;
-    const defYield = d.kgPerZak > 0 ? d.kgPerZak.toFixed(2) : '38.17';
+    const defZak = d.pakanZak > 0 ? d.pakanZak : (d.sisaZak > 0 ? d.sisaZak : 100);
+    const defYield = d.kgPerZak > 0 ? d.kgPerZak.toFixed(2) : '33.33';
 
     card.innerHTML = `
-      <h4>📦 Konversi Zak Pakan → Bobot Ayam (Standar PT)</h4>
-      <p class="bk-sub">Tersinkron otomatis dengan total tonase ayam hidup & penjarangan</p>
+      <h4>📦 Konversi 1 Zak Pakan → Kg Bobot Ayam (Standar PT)</h4>
+      <p class="bk-sub">Tersinkron otomatis dengan total tonase populasi hidup & penjarangan</p>
       <div class="bk-sync-summary" id="bk-sync-summary-box"></div>
       <div class="bk-conv-grid">
         <div class="bk-conv-field">
-          <label>Jumlah Pakan (Zak)</label>
+          <label>Jumlah Pakan (Zak @50 kg)</label>
           <input type="number" id="bk-input-zak" step="0.5" value="${defZak}">
         </div>
         <div class="bk-conv-field">
-          <label>Hasil per 1 Zak (Kg)</label>
+          <label>Hasil per 1 Zak (Kg Ayam)</label>
           <input type="number" id="bk-input-yield" step="0.01" value="${defYield}">
         </div>
       </div>
       <div class="bk-preset-row">
-        <button type="button" class="bk-preset-btn" id="bk-btn-sisa">Sync Data Terbaru</button>
+        <button type="button" class="bk-preset-btn" id="bk-btn-sync-used">Pakan Terpakai</button>
+        <button type="button" class="bk-preset-btn" id="bk-btn-sisa">Sisa Gudang</button>
         <button type="button" class="bk-preset-btn" id="bk-btn-order">+30 Zak Order</button>
         <button type="button" class="bk-preset-btn" id="bk-btn-fcr145">Target FCR 1,45</button>
       </div>
       <div class="bk-conv-result">
-        <div style="font-size:11px;font-weight:600;color:#10b981;">Estimasi Bobot Ayam Dihasilkan</div>
+        <div style="font-size:11px;font-weight:600;color:#10b981;">Estimasi Total Bobot Ayam Dihasilkan</div>
         <div class="bk-res-main" id="bk-res-kg">0,0 kg</div>
         <div class="bk-res-sub" id="bk-res-detail"></div>
       </div>
     `;
-    targetContainer.parentElement.appendChild(card);
+    simSection.appendChild(card);
 
     const inpZak = document.getElementById('bk-input-zak');
     const inpYield = document.getElementById('bk-input-yield');
@@ -9295,41 +9258,53 @@ if (document.readyState === "loading") {
     const resDetail = document.getElementById('bk-res-detail');
     const syncBox = document.getElementById('bk-sync-summary-box');
 
-    function recalc() {
-      const f = getLiveMetrics();
+    function recalc(syncInputs) {
+      const f = getUnifiedMetrics();
+      if (syncInputs) {
+        if (f.pakanZak > 0) inpZak.value = f.pakanZak;
+        if (f.kgPerZak > 0) inpYield.value = f.kgPerZak.toFixed(2);
+      }
       const z = parseFloat(inpZak.value) || 0;
       const y = parseFloat(inpYield.value) || 0;
       const totalKg = z * y;
       const estFcr = y > 0 ? 50 / y : 0;
-      const liveAbw = f.abwHidupKg || 2.0;
-      const estEkor = liveAbw > 0 ? Math.round(totalKg / liveAbw) : 0;
+      const refAbw = f.abwGabunganKg > 0 ? f.abwGabunganKg : (f.abwHidupKg || 2.0);
+      const estEkor = refAbw > 0 ? Math.round(totalKg / refAbw) : 0;
 
       syncBox.innerHTML =
-        '• Ayam Hidup: <strong>' + formatID(f.ayamHidup, 0) + ' ekor</strong> × ' + formatID(f.abwHidupKg, 2) + ' kg = <strong>' + formatID(f.tonaseHidupKg, 1) + ' kg</strong><br>' +
+        '• Populasi Hidup: <strong>' + formatID(f.ayamHidup, 0) + ' ekor</strong> × ' + formatID(f.abwHidupKg, 2) + ' kg = <strong>' + formatID(f.tonaseHidupKg, 1) + ' kg</strong><br>' +
         '• Penjarangan: <strong>' + formatID(f.panenEkor, 0) + ' ekor</strong> = <strong>' + formatID(f.panenKg, 1) + ' kg</strong><br>' +
-        '• Gabungan PT: <strong>' + formatID(f.totalTonaseKg, 1) + ' kg</strong> (ABW: <strong>' + formatID(f.abwGabunganGr, 0) + ' gr</strong> • FCR: <strong>' + f.fcrSync.toFixed(2) + '</strong> • IP: <strong>' + f.ipSync + '</strong>)';
+        '• Gabungan (Hidup + Jarangan): <strong>' + formatID(f.totalTonaseKg, 1) + ' kg</strong> (' + formatID(f.totalEkor, 0) + ' ekor • ABW: <strong>' + formatID(f.abwGabunganGr, 0) + ' gr</strong> • FCR: <strong>' + f.fcrSync.toFixed(2) + '</strong> • IP: <strong>' + f.ipSync + '</strong> • 1 Zak = <strong>' + formatID(f.kgPerZak, 2) + ' kg</strong>)';
 
       resKg.textContent = formatID(totalKg, 1) + ' kg';
-      resDetail.textContent = 'Setara FCR ' + formatID(estFcr, 2) + ' • ±' + formatID(estEkor, 0) + ' ekor (@' + formatID(liveAbw, 2) + ' kg hidup)';
+      resDetail.textContent = 'Setara FCR ' + formatID(estFcr, 2) + ' • ±' + formatID(estEkor, 0) + ' ekor (@' + formatID(refAbw, 2) + ' kg ABW)';
     }
 
-    inpZak.oninput = recalc;
-    inpYield.oninput = recalc;
+    window.__bkRefreshSimCalculator = function () {
+      recalc(false);
+    };
+
+    inpZak.oninput = function () { recalc(false); };
+    inpYield.oninput = function () { recalc(false); };
+    document.getElementById('bk-btn-sync-used').onclick = function () {
+      recalc(true);
+    };
     document.getElementById('bk-btn-sisa').onclick = function () {
-      const f = getLiveMetrics();
-      inpZak.value = f.sisaZak > 0 ? f.sisaZak : 108;
+      const f = getUnifiedMetrics();
+      inpZak.value = f.sisaZak > 0 ? f.sisaZak : 50;
       if (f.kgPerZak > 0) inpYield.value = f.kgPerZak.toFixed(2);
-      recalc();
+      recalc(false);
     };
     document.getElementById('bk-btn-order').onclick = function () {
-      inpZak.value = 30;
-      recalc();
+      const f = getUnifiedMetrics();
+      inpZak.value = (f.pakanZak || 0) + 30;
+      recalc(false);
     };
     document.getElementById('bk-btn-fcr145').onclick = function () {
       inpYield.value = '34.48';
-      recalc();
+      recalc(false);
     };
-    recalc();
+    recalc(true);
   }
 
   let timer = null;
@@ -9338,10 +9313,12 @@ if (document.readyState === "loading") {
     timer = setTimeout(function () {
       syncAllCards();
       injectSimulasiCalculator();
-    }, 150);
+    }, 120);
   }
 
   window.addEventListener('load', scheduleSync);
+  document.addEventListener('DOMContentLoaded', scheduleSync);
+
   const observer = new MutationObserver(function (mutations) {
     if (isSyncing) return;
     for (let i = 0; i < mutations.length; i++) {
@@ -9352,7 +9329,13 @@ if (document.readyState === "loading") {
     }
     scheduleSync();
   });
-  observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: ['class']
+  });
 })();
 </script>
 </body>
