@@ -9337,6 +9337,270 @@ if (document.readyState === "loading") {
     attributeFilter: ['class']
   });
 })();
-</script>
+</script
+    <!-- Panel Daftar Riwayat Siklus (taruh di dalam tab Riwayat / Menu) -->
+<section id="cycleHistorySection" class="space-y-3">
+  <div class="flex items-center justify-between">
+    <h3 class="text-base font-semibold text-white">Riwayat Siklus Selesai</h3>
+    <span id="archiveCountBadge" class="text-xs px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300">0 Siklus</span>
+  </div>
+  <div id="cycleHistoryList" class="space-y-2.5"></div>
+</section>
+
+<!-- Modal Detail Siklus (Read-Only) -->
+<div id="cycleDetailModal" class="hidden fixed inset-0 z-50 bg-black/80 p-4 overflow-y-auto">
+  <div class="max-w-lg mx-auto bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-4">
+    <div class="flex items-start justify-between">
+      <div>
+        <h3 id="detailCycleTitle" class="text-lg font-bold text-white">-</h3>
+        <p id="detailCycleMeta" class="text-xs text-zinc-400 mt-0.5">-</p>
+      </div>
+      <button onclick="closeCycleDetail()" class="text-zinc-400 hover:text-white text-xl leading-none">&times;</button>
+    </div>
+
+    <!-- Ringkasan KPI Arsip -->
+    <div id="detailCycleKpi" class="grid grid-cols-2 gap-2.5 text-sm"></div>
+
+    <!-- Tabel Log Harian Arsip -->
+    <div class="overflow-x-auto border border-zinc-800 rounded-xl">
+      <table class="w-full text-xs text-left text-zinc-300">
+        <thead class="bg-zinc-800/80 text-zinc-400">
+          <tr>
+            <th class="px-2.5 py-2">Hari</th>
+            <th class="px-2.5 py-2">Tanggal</th>
+            <th class="px-2.5 py-2">Mati/Afkir</th>
+            <th class="px-2.5 py-2">Bobot (gr)</th>
+            <th class="px-2.5 py-2">Pakan (Zak)</th>
+          </tr>
+        </thead>
+        <tbody id="detailCycleLogsBody" class="divide-y divide-zinc-800"></tbody>
+      </table>
+    </div>
+
+    <div class="flex gap-2">
+      <button id="btnExportArchiveCsv" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-zinc-950 font-semibold text-sm">
+        Export CSV Siklus
+      </button>
+      <button id="btnRestoreCycle" class="px-4 py-2.5 rounded-xl bg-zinc-800 text-zinc-200 text-sm">
+        Pulihkan
+      </button>
+    </div>
+  </div>
+</div>
+// Penyimpanan arsip (sesuaikan dengan key localStorage / node Firebase Anda)
+const ARCHIVE_KEY = 'broilerku_cycle_archives';
+let cycleArchives = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '[]');
+
+// Helper aman agar teks nama kandang tidak merusak HTML
+function escHtml(str) {
+  return String(str ?? '').replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
+}
+
+// 1. Panggil fungsi ini saat klik "Selesai Siklus" atau "Simpan Kandang" dengan status Selesai Panen (Arsip)
+async function finishCycle(coopId) {
+  const coop = coops.find(c => c.id === coopId); // sesuaikan nama array kandang Anda
+  if (!coop) return;
+
+  // Hitung KPI terakhir memakai fungsi kalkulasi yang sudah ada di aplikasi Anda
+  const summary = getCoopSummary(coop);
+  const warnings = [];
+  if (summary.ayamHidup > 0) warnings.push(`• Sisa ayam hidup tercatat: ${summary.ayamHidup} ekor`);
+  if (summary.sisaGudangZak > 0) warnings.push(`• Sisa stok pakan gudang: ${summary.sisaGudangZak.toFixed(1)} Zak`);
+
+  const confirmMsg =
+    `Akhiri siklus "${coop.nama}"?\n` +
+    (warnings.length ? `\nCatatan sebelum arsip:\n${warnings.join('\n')}\n` : '') +
+    `\nDasbor akan dikosongkan dan data siklus disimpan ke Riwayat Siklus.`;
+
+  if (!confirm(confirmMsg)) return;
+
+  // Deep copy agar data arsip beku & tidak berubah oleh siklus berikutnya
+  const archiveRecord = {
+    archiveId: 'arc_' + Date.now(),
+    originalCoopId: coop.id,
+    nama: coop.nama,
+    strain: coop.strain || '-',
+    populasiAwal: Number(coop.populasiAwal || 0),
+    tanggalChickIn: coop.tanggalChickIn || '-',
+    tanggalSelesai: new Date().toISOString().slice(0, 10),
+    usiaAkhir: summary.usiaAkhir || 0,
+    summary: {
+      ayamHidup: summary.ayamHidup || 0,
+      deplesiPct: summary.deplesiPct || 0,
+      fcrAktual: summary.fcrAktual || 0,
+      bobotRataRata: summary.bobotRataRata || 0,
+      adgHarian: summary.adgHarian || 0,
+      ip: summary.ip || 0,
+      tonaseTotalKg: summary.tonaseTotalKg || 0,
+      pakanMasukZak: summary.pakanMasukZak || 0,
+      pakanTerpakaiZak: summary.pakanTerpakaiZak || 0,
+      sisaGudangZak: summary.sisaGudangZak || 0
+    },
+    logs: JSON.parse(JSON.stringify(coop.logs || [])),
+    harvests: JSON.parse(JSON.stringify(coop.harvests || []))
+  };
+
+  // Simpan ke arsip terbaru di urutan paling atas
+  cycleArchives.unshift(archiveRecord);
+  localStorage.setItem(ARCHIVE_KEY, JSON.stringify(cycleArchives));
+
+  // Tandai / keluarkan dari daftar aktif (jangan tampilkan lagi di dropdown aktif)
+  coop.status = 'archived';
+  saveCoops(); // fungsi simpan lokal Anda
+
+  // Opsional: sinkronisasi ke Firebase jika aktif
+  if (typeof syncArchiveToFirebase === 'function') {
+    await syncArchiveToFirebase(archiveRecord, coop.id);
+  }
+
+  // Pindah ke kandang aktif lain jika ada; jika tidak ada, kosongkan dasbor
+  const remainingActive = coops.filter(c => c.status !== 'archived');
+  activeCoopId = remainingActive.length > 0 ? remainingActive[0].id : null;
+  localStorage.setItem('broilerku_active_coop_id', activeCoopId || '');
+
+  closeCoopSettingsModal();
+  renderCycleHistoryList();
+  recalculateAndRenderAll();
+}
+
+// 2. Kaitkan ke handler "Simpan Kandang" di Pengaturan Kandang
+// Di dalam submit form Pengaturan Kandang:
+// if (selectedStatus === 'selesai') {
+//   await finishCycle(currentEditingCoopId);
+//   return;
+// }
+
+// 3. Wajib ditambahkan di bagian paling atas recalculateAndRenderAll()
+function renderEmptyDashboardIfNeeded() {
+  const activeCoops = coops.filter(c => c.status !== 'archived');
+  const activeCoop = activeCoops.find(c => c.id === activeCoopId);
+
+  if (activeCoop) return false; // lanjutkan render normal
+
+  // Dropdown kandang kosong
+  const dropdown = document.getElementById('coopSelector');
+  if (dropdown) {
+    dropdown.innerHTML = `<option value="">-- Belum ada siklus aktif --</option>`;
+  }
+
+  // Reset semua angka KPI di dasbor ke kosong / 0
+  const emptyFields = {
+    dashCoopName: 'Belum Ada Siklus Aktif',
+    dashCoopMeta: 'Klik "+ Kandang" untuk memulai siklus baru',
+    dashPopulasiAwal: '0 Ekor',
+    kpiAyamHidup: '0',
+    kpiDeplesi: 'Deplesi: -',
+    kpiFcr: '-',
+    kpiTonase: 'Tonase Total: -',
+    kpiBobot: '-',
+    kpiAdg: '-',
+    kpiIp: '-',
+    kpiPakanTerpakai: '0.0 Zak',
+    kpiSisaGudang: '0.0 Zak'
+  };
+  Object.entries(emptyFields).forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  });
+
+  // Cegah error/input nyasar saat belum ada siklus aktif
+  return true;
+}
+
+// 4. Render kartu-kartu Riwayat Siklus yang bisa diklik
+function renderCycleHistoryList() {
+  const listEl = document.getElementById('cycleHistoryList');
+  const badgeEl = document.getElementById('archiveCountBadge');
+  if (!listEl) return;
+
+  if (badgeEl) badgeEl.textContent = `${cycleArchives.length} Siklus`;
+
+  if (cycleArchives.length === 0) {
+    listEl.innerHTML = `
+      <div class="p-4 rounded-xl bg-zinc-900 border border-zinc-800 text-center text-xs text-zinc-400">
+        Belum ada siklus yang selesai / diarsipkan.
+      </div>`;
+    return;
+  }
+
+  listEl.innerHTML = cycleArchives.map(arc => `
+    <button type="button" onclick="openCycleDetail('${arc.archiveId}')"
+      class="w-full text-left p-3.5 rounded-xl bg-zinc-900 hover:bg-zinc-800/80 border border-zinc-800 transition">
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-semibold text-white text-sm">${escHtml(arc.nama)}</span>
+        <span class="text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-medium">
+          IP ${arc.summary.ip || '-'}
+        </span>
+      </div>
+      <div class="text-xs text-zinc-400 mt-1">
+        ${escHtml(arc.tanggalChickIn)} s/d ${escHtml(arc.tanggalSelesai)} • ${arc.populasiAwal.toLocaleString('id-ID')} ekor • Usia ${arc.usiaAkhir} hr
+      </div>
+      <div class="grid grid-cols-3 gap-2 mt-2.5 pt-2 border-t border-zinc-800 text-xs">
+        <div><span class="text-zinc-500 block">FCR</span><span class="text-zinc-200 font-semibold">${Number(arc.summary.fcrAktual).toFixed(2)}</span></div>
+        <div><span class="text-zinc-500 block">ABW</span><span class="text-zinc-200 font-semibold">${arc.summary.bobotRataRata} gr</span></div>
+        <div><span class="text-zinc-500 block">Tonase</span><span class="text-zinc-200 font-semibold">${Number(arc.summary.tonaseTotalKg).toLocaleString('id-ID')} kg</span></div>
+      </div>
+    </button>
+  `).join('');
+}
+
+// 5. Buka Detail Siklus saat kartu diklik
+function openCycleDetail(archiveId) {
+  const arc = cycleArchives.find(a => a.archiveId === archiveId);
+  if (!arc) return;
+
+  document.getElementById('detailCycleTitle').textContent = arc.nama;
+  document.getElementById('detailCycleMeta').textContent =
+    `${arc.strain} • Chick-In: ${arc.tanggalChickIn} • Selesai: ${arc.tanggalSelesai} • Usia: ${arc.usiaAkhir} Hari`;
+
+  const s = arc.summary;
+  document.getElementById('detailCycleKpi').innerHTML = `
+    <div class="p-3 rounded-xl bg-zinc-800/60"><div class="text-xs text-zinc-400">Populasi Awal</div><div class="font-bold text-white">${arc.populasiAwal.toLocaleString('id-ID')} Ekor</div></div>
+    <div class="p-3 rounded-xl bg-zinc-800/60"><div class="text-xs text-zinc-400">Deplesi / Sisa Hidup</div><div class="font-bold text-rose-400">${Number(s.deplesiPct).toFixed(2)}% / ${s.ayamHidup}</div></div>
+    <div class="p-3 rounded-xl bg-zinc-800/60"><div class="text-xs text-zinc-400">FCR Aktual</div><div class="font-bold text-emerald-400">${Number(s.fcrAktual).toFixed(2)}</div></div>
+    <div class="p-3 rounded-xl bg-zinc-800/60"><div class="text-xs text-zinc-400">Indeks Performa (IP)</div><div class="font-bold text-amber-400">${s.ip}</div></div>
+    <div class="p-3 rounded-xl bg-zinc-800/60"><div class="text-xs text-zinc-400">Bobot Rata-rata / ADG</div><div class="font-bold text-sky-400">${s.bobotRataRata} gr • ${s.adgHarian} gr/hr</div></div>
+    <div class="p-3 rounded-xl bg-zinc-800/60"><div class="text-xs text-zinc-400">Pakan Pakai / Sisa</div><div class="font-bold text-zinc-200">${Number(s.pakanTerpakaiZak).toFixed(1)} / ${Number(s.sisaGudangZak).toFixed(1)} Zak</div></div>
+  `;
+
+  const tbody = document.getElementById('detailCycleLogsBody');
+  tbody.innerHTML = (arc.logs || []).map(row => `
+    <tr>
+      <td class="px-2.5 py-2">${row.umur ?? '-'}</td>
+      <td class="px-2.5 py-2">${escHtml(row.tanggal ?? '-')}</td>
+      <td class="px-2.5 py-2">${(Number(row.mati || 0) + Number(row.afkir || 0))}</td>
+      <td class="px-2.5 py-2">${row.bobot ?? '-'}</td>
+      <td class="px-2.5 py-2">${row.pakanPakaiZak ?? '-'}</td>
+    </tr>
+  `).join('') || `<tr><td colspan="5" class="px-3 py-4 text-center text-zinc-500">Tidak ada log harian</td></tr>`;
+
+  document.getElementById('btnExportArchiveCsv').onclick = () => exportLogsCSV(arc.logs, arc.nama);
+  document.getElementById('btnRestoreCycle').onclick = () => restoreArchivedCycle(arc.archiveId);
+  document.getElementById('cycleDetailModal').classList.remove('hidden');
+}
+
+function closeCycleDetail() {
+  document.getElementById('cycleDetailModal').classList.add('hidden');
+}
+
+function restoreArchivedCycle(archiveId) {
+  const idx = cycleArchives.findIndex(a => a.archiveId === archiveId);
+  if (idx === -1) return;
+  const arc = cycleArchives[idx];
+
+  const existing = coops.find(c => c.id === arc.originalCoopId);
+  if (existing) {
+    existing.status = 'active';
+    activeCoopId = existing.id;
+  }
+  cycleArchives.splice(idx, 1);
+  localStorage.setItem(ARCHIVE_KEY, JSON.stringify(cycleArchives));
+  saveCoops();
+  closeCycleDetail();
+  renderCycleHistoryList();
+  recalculateAndRenderAll();
+}
 </body>
 </html>
