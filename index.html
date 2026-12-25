@@ -9387,6 +9387,7 @@ if (document.readyState === "loading") {
     </div>
   </div>
 </div>
+    <script>
 // Penyimpanan arsip (sesuaikan dengan key localStorage / node Firebase Anda)
 const ARCHIVE_KEY = 'broilerku_cycle_archives';
 let cycleArchives = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '[]');
@@ -9602,5 +9603,6 @@ function restoreArchivedCycle(archiveId) {
   renderCycleHistoryList();
   recalculateAndRenderAll();
 }
+    </script>
 </body>
 </html>
