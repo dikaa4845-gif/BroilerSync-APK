@@ -1541,6 +1541,11 @@ async function saveKandangData() {
     if (!nama || populasiAwal <= 0 || !chickIn) {
         return showToast("Lengkapi nama, populasi, dan tanggal chick-in!", true);
     }
+if (editId && status === "panen_selesai") {
+  closeModal("kandangModal");
+  await finishCycle(editId);
+  return;
+}
 
     const payload = { nama, populasiAwal, chickIn, strain, status };
 
@@ -9401,113 +9406,69 @@ function escHtml(str) {
 
 // 1. Panggil fungsi ini saat klik "Selesai Siklus" atau "Simpan Kandang" dengan status Selesai Panen (Arsip)
 async function finishCycle(coopId) {
-  const coop = coops.find(c => c.id === coopId); // sesuaikan nama array kandang Anda
+  const coop = kandangList.find(k => k.id === coopId);
   if (!coop) return;
-
-  // Hitung KPI terakhir memakai fungsi kalkulasi yang sudah ada di aplikasi Anda
-  const summary = getCoopSummary(coop);
-  const warnings = [];
-  if (summary.ayamHidup > 0) warnings.push(`• Sisa ayam hidup tercatat: ${summary.ayamHidup} ekor`);
-  if (summary.sisaGudangZak > 0) warnings.push(`• Sisa stok pakan gudang: ${summary.sisaGudangZak.toFixed(1)} Zak`);
 
   const confirmMsg =
     `Akhiri siklus "${coop.nama}"?\n` +
-    (warnings.length ? `\nCatatan sebelum arsip:\n${warnings.join('\n')}\n` : '') +
-    `\nDasbor akan dikosongkan dan data siklus disimpan ke Riwayat Siklus.`;
-
+    `Data akan dipindahkan ke Riwayat Siklus dan dasbor akan dikosongkan.`;
   if (!confirm(confirmMsg)) return;
 
-  // Deep copy agar data arsip beku & tidak berubah oleh siklus berikutnya
+  // Deep copy agar data arsip beku
   const archiveRecord = {
     archiveId: 'arc_' + Date.now(),
     originalCoopId: coop.id,
     nama: coop.nama,
     strain: coop.strain || '-',
     populasiAwal: Number(coop.populasiAwal || 0),
-    tanggalChickIn: coop.tanggalChickIn || '-',
+    tanggalChickIn: coop.chickIn || '-',
     tanggalSelesai: new Date().toISOString().slice(0, 10),
-    usiaAkhir: summary.usiaAkhir || 0,
+    usiaAkhir: 0,
     summary: {
-      ayamHidup: summary.ayamHidup || 0,
-      deplesiPct: summary.deplesiPct || 0,
-      fcrAktual: summary.fcrAktual || 0,
-      bobotRataRata: summary.bobotRataRata || 0,
-      adgHarian: summary.adgHarian || 0,
-      ip: summary.ip || 0,
-      tonaseTotalKg: summary.tonaseTotalKg || 0,
-      pakanMasukZak: summary.pakanMasukZak || 0,
-      pakanTerpakaiZak: summary.pakanTerpakaiZak || 0,
-      sisaGudangZak: summary.sisaGudangZak || 0
+      ayamHidup: 0, deplesiPct: 0, fcrAktual: 0, bobotRataRata: 0,
+      adgHarian: 0, ip: 0, tonaseTotalKg: 0, pakanMasukZak: 0,
+      pakanTerpakaiZak: 0, sisaGudangZak: 0
     },
     logs: JSON.parse(JSON.stringify(coop.logs || [])),
     harvests: JSON.parse(JSON.stringify(coop.harvests || []))
   };
 
-  // Simpan ke arsip terbaru di urutan paling atas
+  // Simpan ke arsip lokal terbaru di atas
   cycleArchives.unshift(archiveRecord);
   localStorage.setItem(ARCHIVE_KEY, JSON.stringify(cycleArchives));
 
-  // Tandai / keluarkan dari daftar aktif (jangan tampilkan lagi di dropdown aktif)
-  coop.status = 'archived';
-  saveCoops(); // fungsi simpan lokal Anda
-
-  // Opsional: sinkronisasi ke Firebase jika aktif
-  if (typeof syncArchiveToFirebase === 'function') {
-    await syncArchiveToFirebase(archiveRecord, coop.id);
+  // Tandai status di kandangList & simpan ke lokal / Firebase
+  coop.status = "panen_selesai";
+  if (isOfflineDemoMode || !db) {
+    localStorage.setItem("broilersync_local_kandangs", JSON.stringify(kandangList));
+  } else {
+    try {
+      await db.collection("kandangs").doc(coop.id).update({ status: "panen_selesai" });
+    } catch (e) {
+      showToast("Gagal update Firebase: " + e.message, true);
+    }
   }
 
   // Pindah ke kandang aktif lain jika ada; jika tidak ada, kosongkan dasbor
-  const remainingActive = coops.filter(c => c.status !== 'archived');
-  activeCoopId = remainingActive.length > 0 ? remainingActive[0].id : null;
-  localStorage.setItem('broilerku_active_coop_id', activeCoopId || '');
-
-  closeCoopSettingsModal();
-  renderCycleHistoryList();
-  recalculateAndRenderAll();
-}
-
-// 2. Kaitkan ke handler "Simpan Kandang" di Pengaturan Kandang
-// Di dalam submit form Pengaturan Kandang:
-// if (selectedStatus === 'selesai') {
-//   await finishCycle(currentEditingCoopId);
-//   return;
-// }
-
-// 3. Wajib ditambahkan di bagian paling atas recalculateAndRenderAll()
-function renderEmptyDashboardIfNeeded() {
-  const activeCoops = coops.filter(c => c.status !== 'archived');
-  const activeCoop = activeCoops.find(c => c.id === activeCoopId);
-
-  if (activeCoop) return false; // lanjutkan render normal
-
-  // Dropdown kandang kosong
-  const dropdown = document.getElementById('coopSelector');
-  if (dropdown) {
-    dropdown.innerHTML = `<option value="">-- Belum ada siklus aktif --</option>`;
+  const remainingActive = kandangList.filter(k => k.status === "aktif");
+  if (remainingActive.length > 0) {
+    activeKandang = remainingActive[0];
+    localStorage.setItem("broilersync_active_kandang", activeKandang.id);
+    switchKandang(activeKandang.id);
+  } else {
+    activeKandang = null;
+    localStorage.setItem("broilersync_active_kandang", "");
+    const titleEl = document.getElementById("dashKandangTitle");
+    if (titleEl) titleEl.textContent = "Belum Ada Siklus Aktif";
+    const popEl = document.getElementById("dashPopAwal");
+    if (popEl) popEl.textContent = "0 Ekor";
+    const statusEl = document.getElementById("dashStatusPill");
+    if (statusEl) statusEl.textContent = "SELESAI";
   }
 
-  // Reset semua angka KPI di dasbor ke kosong / 0
-  const emptyFields = {
-    dashCoopName: 'Belum Ada Siklus Aktif',
-    dashCoopMeta: 'Klik "+ Kandang" untuk memulai siklus baru',
-    dashPopulasiAwal: '0 Ekor',
-    kpiAyamHidup: '0',
-    kpiDeplesi: 'Deplesi: -',
-    kpiFcr: '-',
-    kpiTonase: 'Tonase Total: -',
-    kpiBobot: '-',
-    kpiAdg: '-',
-    kpiIp: '-',
-    kpiPakanTerpakai: '0.0 Zak',
-    kpiSisaGudang: '0.0 Zak'
-  };
-  Object.entries(emptyFields).forEach(([id, val]) => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = val;
-  });
-
-  // Cegah error/input nyasar saat belum ada siklus aktif
-  return true;
+  renderCycleHistoryList();
+  renderKandangSelector();
+  showToast("Siklus selesai & masuk ke Riwayat Siklus!");
 }
 
 // 4. Render kartu-kartu Riwayat Siklus yang bisa diklik
