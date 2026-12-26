@@ -1317,29 +1317,38 @@ async function loadKandangList() {
 }
 
 function renderKandangSelector() {
-    const selector = document.getElementById("kandangSelector");
-    if (kandangList.length === 0) {
-        activeKandang = null;
-        activeLogs = [];
-        selector.innerHTML = `<option value="">Belum ada akses kandang — Minta Owner tambahkan email Anda di menu Tim</option>`;
-        document.getElementById("dashKandangTitle").textContent = "Menunggu Akses Kandang";
-        document.getElementById("dashPeriodeInfo").textContent = "Hubungi Pemilik Kandang untuk menambahkan email Anda di menu Tim";
-        document.getElementById("dashPopAwal").textContent = "0 Ekor";
-        document.getElementById("btnEditKandang").classList.add("hidden");
-        document.getElementById("btnTeamHeader").classList.add("hidden");
-        return;
-    }
+  const selector = document.getElementById("kandangSelector");
+  const activeList = kandangList.filter(k => k.status === "aktif");
 
-    selector.innerHTML = kandangList.map(k =>
-        `<option value="${k.id}">${k.nama} (${Number(k.populasiAwal).toLocaleString('id-ID')} ekor)</option>`
-    ).join("");
+  if (activeList.length === 0) {
+    activeKandang = null;
+    activeLogs = [];
+    localStorage.setItem("broilersync_active_kandang", "");
+    selector.innerHTML = `<option value="">-- Belum ada siklus aktif --</option>`;
+    document.getElementById("dashKandangTitle").textContent = "Belum Ada Siklus Aktif";
+    document.getElementById("dashPeriodeInfo").textContent = "Klik + Kandang untuk memulai siklus baru";
+    document.getElementById("dashPopAwal").textContent = "0 Ekor";
+    const statusEl = document.getElementById("dashStatusPill");
+    if (statusEl) statusEl.textContent = "SELESAI";
+    document.getElementById("btnEditKandang").classList.add("hidden");
+    document.getElementById("btnTeamHeader").classList.add("hidden");
 
-    const savedId = localStorage.getItem("broilersync_active_kandang");
-    const found = kandangList.find(k => k.id === savedId) || kandangList[0];
-    if (found) {
-        selector.value = found.id;
-        switchKandang(found.id);
-    }
+    // Sembunyikan banner pengingat sampling saat tidak ada siklus aktif
+    const bannerSmp = document.getElementById("banner-pengingat-sampling");
+    if (bannerSmp) bannerSmp.style.display = "none";
+    return;
+  }
+
+  selector.innerHTML = activeList.map(k =>
+    `<option value="${k.id}">${k.nama} (${Number(k.populasiAwal).toLocaleString('id-ID')} ekor)</option>`
+  ).join("");
+
+  const savedId = localStorage.getItem("broilersync_active_kandang");
+  const found = activeList.find(k => k.id === savedId) || activeList[0];
+  if (found) {
+    selector.value = found.id;
+    switchKandang(found.id);
+  }
 }
 async function refreshHistoryLogs() {
   const btn = document.getElementById("btnRefreshHistory");
@@ -4620,6 +4629,11 @@ if (document.readyState === "loading") {
     let populasi = 12500;
     let strain = "Cobb";
 
+      if (typeof activeKandang !== "undefined" && (!activeKandang || activeKandang.status !== "aktif")) {
+  const bannerSmp = document.getElementById("banner-pengingat-sampling");
+  if (bannerSmp) bannerSmp.style.display = "none";
+  return null;
+      }
     if (typeof currentKandang !== "undefined" && currentKandang) {
       if (currentKandang.chickIn) chickIn = currentKandang.chickIn;
       if (currentKandang.populasiAwal) populasi = Number(currentKandang.populasiAwal) || populasi;
@@ -9414,7 +9428,26 @@ async function finishCycle(coopId) {
     `Data akan dipindahkan ke Riwayat Siklus dan dasbor akan dikosongkan.`;
   if (!confirm(confirmMsg)) return;
 
-  // Deep copy agar data arsip beku
+    // Ambil angka KPI langsung dari teks yang sedang tampil di dasbor saat ini
+  const parseNum = (txt) => {
+    const clean = String(txt || "0").replace(/\./g, "").replace(",", ".").replace(/[^0-9.\-]/g, "");
+    return parseFloat(clean) || 0;
+  };
+
+  const fcrVal = document.getElementById("kpiFcr")?.textContent || "0";
+  const ipVal = document.getElementById("kpiIp")?.textContent || "0";
+  const bobotVal = document.getElementById("kpiBobot")?.textContent || "0";
+  const adgVal = document.getElementById("kpiAdg")?.textContent || "0";
+  const ayamHidupVal = document.getElementById("kpiAyamHidup")?.textContent || "0";
+  const deplesiVal = document.getElementById("kpiDeplesi")?.textContent || "0";
+  const tonaseVal = document.getElementById("kpiTonase")?.textContent || "0";
+  const pakanPakaiVal = document.getElementById("kpiPakanTerpakai")?.textContent || "0";
+  const sisaGudangVal = document.getElementById("kpiSisaGudang")?.textContent || "0";
+
+  const savedLogs = (typeof activeLogs !== "undefined" && Array.isArray(activeLogs) && activeLogs.length > 0)
+    ? activeLogs
+    : (coop.logs || []);
+
   const archiveRecord = {
     archiveId: 'arc_' + Date.now(),
     originalCoopId: coop.id,
@@ -9423,13 +9456,20 @@ async function finishCycle(coopId) {
     populasiAwal: Number(coop.populasiAwal || 0),
     tanggalChickIn: coop.chickIn || '-',
     tanggalSelesai: new Date().toISOString().slice(0, 10),
-    usiaAkhir: 0,
+    usiaAkhir: savedLogs.length > 0 ? (savedLogs[savedLogs.length - 1].umur || 0) : 0,
     summary: {
-      ayamHidup: 0, deplesiPct: 0, fcrAktual: 0, bobotRataRata: 0,
-      adgHarian: 0, ip: 0, tonaseTotalKg: 0, pakanMasukZak: 0,
-      pakanTerpakaiZak: 0, sisaGudangZak: 0
+      ayamHidup: parseNum(ayamHidupVal),
+      deplesiPct: parseNum(deplesiVal),
+      fcrAktual: parseNum(fcrVal),
+      bobotRataRata: parseNum(bobotVal),
+      adgHarian: parseNum(adgVal),
+      ip: parseNum(ipVal),
+      tonaseTotalKg: parseNum(tonaseVal),
+      pakanMasukZak: 0,
+      pakanTerpakaiZak: parseNum(pakanPakaiVal),
+      sisaGudangZak: parseNum(sisaGudangVal)
     },
-    logs: JSON.parse(JSON.stringify(coop.logs || [])),
+    logs: JSON.parse(JSON.stringify(savedLogs)),
     harvests: JSON.parse(JSON.stringify(coop.harvests || []))
   };
 
